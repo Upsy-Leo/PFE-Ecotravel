@@ -22,7 +22,6 @@ const PICTOS = {
   avion: '<path d="M10 2.5c.8 0 1.3.9 1.3 2v3.2l5.2 3.3v1.6l-5.2-1.6v3.2l1.7 1.3v1.2L10 16l-3 .7v-1.2l1.7-1.3V11l-5.2 1.6V11l5.2-3.3V4.5c0-1.1.5-2 1.3-2z"/>',
 };
 
-const LIBELLES_NIVEAUX = { A: "très faible", B: "faible", C: "moyen", D: "élevé", E: "très élevé" };
 
 const formulaire = document.getElementById("recherche");
 const champs = {
@@ -273,7 +272,45 @@ function construireValeur(nom, contenu) {
   return ligne;
 }
 
-function construireOption(option, badges, facteurs) {
+// Petite échelle A à E : seul le niveau de l'option est en couleur vive et bordé.
+// Elle est décorative pour un lecteur d'écran : le niveau est écrit en toutes lettres juste au-dessus.
+function construireEchelle(niveauActif, niveaux) {
+  const echelle = creer("div", "mini-echelle");
+  echelle.setAttribute("aria-hidden", "true");
+  for (const niveau of niveaux) {
+    const actif = niveau.lettre === niveauActif;
+    echelle.append(creer("span", `lettre mini lettre-${niveau.lettre.toLowerCase()}${actif ? "" : " inactif"}`, niveau.lettre));
+  }
+  return echelle;
+}
+
+// Part du budget carbone annuel : le pourcentage est écrit, la barre ne fait que l'illustrer.
+function construireBudget(part, budget) {
+  const bloc = creer("div", "budget");
+  let pourcentage = `${nombre(part, part < 10 ? 1 : 0)} %`;
+  if (part < 0.1) pourcentage = "Moins de 0,1 %"; // sinon un petit trajet en train afficherait « 0 % »
+  const texte = part > 100
+    ? `Dépasse le budget carbone annuel : ${nombre(part)} % d'un budget de ${nombre(budget.valeur_kg_par_an)} kg`
+    : `${pourcentage} d'un budget carbone annuel de ${nombre(budget.valeur_kg_par_an)} kg`;
+  bloc.append(creer("span", "precision", texte));
+  const barre = creer("div", "budget-barre");
+  barre.setAttribute("aria-hidden", "true");
+  const remplissage = creer("div", "budget-remplissage");
+  remplissage.style.width = `${Math.min(part, 100)}%`;
+  barre.append(remplissage);
+  bloc.append(barre);
+  return bloc;
+}
+
+// Nom court d'une source, à afficher sous la valeur : « Transitous (cache du …) » -> « Transitous ».
+// Le texte complet reste dans « Sources des valeurs ».
+function sourceCourte(source) {
+  if (!source) return "non précisée";
+  return source.replace(/ \(cache du [^)]*\)/, "").split(/, | : /)[0];
+}
+
+function construireOption(option, badges, reponse) {
+  const facteurs = reponse.facteurs;
   const mode = MODES[option.mode];
   const carte = creer("li", "carte option");
 
@@ -293,7 +330,8 @@ function construireOption(option, badges, facteurs) {
   // Prix : toujours une fourchette, toujours dit « indicatif ».
   valeurs.append(construireValeur("Prix", [
     creer("span", "chiffre", `${nombre(option.prix_min)} à ${nombre(option.prix_max)} €`),
-    creer("span", "precision", option.type_prix === "reel" ? "Prix réel" : "Prix indicatif, par personne"),
+    creer("span", "precision", option.type_prix === "reel" ? "Prix réel, par personne" : "Prix indicatif, par personne"),
+    creer("span", "precision", `Source : ${sourceCourte(option.source.prix)}`),
   ]));
 
   // Durée
@@ -301,36 +339,47 @@ function construireOption(option, badges, facteurs) {
   valeurs.append(construireValeur("Durée", [
     creer("span", "chiffre", ecrireDuree(option.duree_min)),
     creer("span", "precision", `${dureeEstimee ? "Estimation. " : ""}${mode.note}`),
+    creer("span", "precision", `Source : ${sourceCourte(option.source.duree)}`),
   ]));
 
-  // CO2 : la lettre, le niveau en toutes lettres et les kg. Jamais la couleur seule.
+  // CO2 : la lettre, le niveau en mots et les kg (jamais la couleur seule), puis les
+  // repères qui aident à comprendre le chiffre. Ils sont calculés par le serveur (reperes.py).
+  const reperes = option.reperes || {};
   const co2 = creer("div", "co2");
   const texteCo2 = creer("div");
   texteCo2.append(
     creer("span", "chiffre", `${ecrireKg(option.co2_kg)} CO₂e`),
-    creer("span", "precision", `Niveau ${option.niveau}, ${LIBELLES_NIVEAUX[option.niveau]} · ${nombre(option.intensite_g_pkm, 1)} g par km`),
+    creer("span", "precision", `Niveau ${option.niveau}, ${reperes.niveau_libelle} · ${nombre(option.intensite_g_pkm, 1)} g par km`),
   );
-  if (option.incertitude) {
-    texteCo2.append(creer("span", "precision", `Entre ${ecrireKg(option.incertitude[0])} et ${ecrireKg(option.incertitude[1])} selon les hypothèses`));
+  co2.append(construireLettre(option.niveau), texteCo2);
+  const blocCo2 = [co2, construireEchelle(option.niveau, reponse.niveaux)];
+  // Phrase de comparaison avec les autres options, puis classement.
+  if (reperes.comparaison) blocCo2.push(creer("p", "comparaison", reperes.comparaison));
+  if (reperes.classement) blocCo2.push(creer("span", "precision", reperes.classement));
+  // Fourchette d'incertitude, toujours à côté de la valeur.
+  blocCo2.push(creer("span", "precision", option.incertitude
+    ? `Fourchette : ${ecrireKg(option.incertitude[0])} à ${ecrireKg(option.incertitude[1])} selon les hypothèses`
+    : "Fourchette d'incertitude non disponible pour cette valeur"));
+  // Part du budget carbone annuel : seulement si l'équipe a fourni ce budget et sa source.
+  if (reponse.budget_carbone && reperes.part_budget_pct !== null && reperes.part_budget_pct !== undefined) {
+    blocCo2.push(construireBudget(reperes.part_budget_pct, reponse.budget_carbone));
   }
   if (estEstimee(option.source.co2)) {
-    texteCo2.append(creer("span", "precision", "Estimation de repli."));
+    blocCo2.push(creer("span", "precision", "Estimation de repli."));
   }
-  if (facteurs && /ADEME/.test(option.source.co2)) {
-    // Date à laquelle le facteur d'émission a été récupéré auprès de l'ADEME.
-    texteCo2.append(creer("span", "precision", `Facteur ADEME récupéré le ${ecrireJour(facteurs.date)}`));
-  }
+  blocCo2.push(creer("span", "precision", facteurs && /ADEME/.test(option.source.co2)
+    ? `Source : ${sourceCourte(option.source.co2)}, facteur récupéré le ${ecrireJour(facteurs.date)}`
+    : `Source : ${sourceCourte(option.source.co2)}`));
   if (option.co2_indicatif) {
     // Seconde estimation, par une autre méthode : affichée pour information seulement.
-    const autreMethode = option.co2_indicatif.source.split(",")[0];
-    texteCo2.append(creer("span", "precision",
-      `À titre indicatif : ${ecrireKg(option.co2_indicatif.co2_kg)} selon ${autreMethode}. Cette valeur ne sert ni au niveau ni au classement.`));
+    blocCo2.push(creer("span", "precision",
+      `À titre indicatif : ${ecrireKg(option.co2_indicatif.co2_kg)} selon ${sourceCourte(option.co2_indicatif.source)}. Cette valeur ne sert ni au niveau ni au classement.`));
   }
-  co2.append(construireLettre(option.niveau), texteCo2);
-  valeurs.append(construireValeur("CO₂ par personne", [co2]));
+  valeurs.append(construireValeur("CO₂ par personne", blocCo2));
 
   valeurs.append(construireValeur("Distance", [
     creer("span", "", `${nombre(option.distance_km)} km${estEstimee(option.source.distance) ? " (estimation)" : ""}`),
+    creer("span", "precision", `Source : ${sourceCourte(option.source.distance)}`),
   ]));
 
   // Sources : une ligne par valeur, dans un bloc dépliable.
@@ -396,7 +445,8 @@ function afficherResultats(reponse) {
   }
 
   const liste = document.getElementById("options");
-  liste.replaceChildren(...options.map((option) => construireOption(option, badges[option.mode], reponse.facteurs)));
+  liste.replaceChildren(...options.map((option) => construireOption(option, badges[option.mode], reponse)));
+  afficherEchelle(reponse);
 
   // Modes sans option : on le dit, avec la raison.
   const absents = Object.entries(reponse.sans_option || {});
@@ -419,28 +469,24 @@ function afficherResultats(reponse) {
   titre.focus(); // amène le clavier et le lecteur d'écran au début des résultats
 }
 
-// Légende A à E : les seuils viennent de la configuration du serveur, pas de ce fichier.
-async function afficherEchelle() {
-  try {
-    const reference = await (await fetch("/reference")).json();
-    const niveaux = reference.niveaux_co2.niveaux;
-    const lignes = niveaux.map((niveau, rang) => {
-      const ligne = creer("li");
-      const mini = rang === 0 ? null : niveaux[rang - 1].en_dessous_de;
-      let seuils = `${mini} g par km et plus`;
-      if (mini === null) seuils = `moins de ${niveau.en_dessous_de} g par km`;
-      else if (niveau.en_dessous_de !== null) seuils = `de ${mini} à moins de ${niveau.en_dessous_de} g par km`;
-      ligne.append(
-        construireLettre(niveau.lettre),
-        creer("span", "", `${niveau.lettre}, ${LIBELLES_NIVEAUX[niveau.lettre] || ""} : ${seuils}`),
-      );
-      return ligne;
-    });
-    document.getElementById("echelle").replaceChildren(...lignes);
-  } catch (erreur) {
-    // Sans la légende, les résultats restent lisibles (lettre + niveau écrit) : on ne bloque pas.
-    document.getElementById("echelle").replaceChildren(creer("li", "", "Seuils indisponibles pour le moment."));
-  }
+// Légende A à E : lettres, libellés et seuils viennent de la configuration du serveur.
+function afficherEchelle(reponse) {
+  const niveaux = reponse.niveaux;
+  const lignes = niveaux.map((niveau, rang) => {
+    const ligne = creer("li");
+    const mini = rang === 0 ? null : niveaux[rang - 1].en_dessous_de;
+    let seuils = `${mini} g par km et plus`;
+    if (mini === null) seuils = `moins de ${niveau.en_dessous_de} g par km`;
+    else if (niveau.en_dessous_de !== null) seuils = `de ${mini} à moins de ${niveau.en_dessous_de} g par km`;
+    ligne.append(construireLettre(niveau.lettre), creer("span", "", `${niveau.lettre}, ${niveau.libelle} : ${seuils}`));
+    return ligne;
+  });
+  document.getElementById("echelle").replaceChildren(...lignes);
+
+  const budget = reponse.budget_carbone;
+  document.getElementById("note-budget").textContent = budget
+    ? `Budget carbone annuel utilisé : ${nombre(budget.valeur_kg_par_an)} kg de CO₂e par personne. Source : ${budget.source}`
+    : "";
 }
 
 function afficherErreur(message) {
@@ -498,7 +544,6 @@ if (parametres.has("depart") || parametres.has("arrivee") || parametres.has("dat
     if (parametres.get(`${nom}_point`)) memoriserPosition(nom, parametres.get(`${nom}_point`));
   }
   if (verifierFormulaire() === null) {
-    afficherEchelle();
     comparer(parametres.toString());
   }
 }

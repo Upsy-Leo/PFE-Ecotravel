@@ -14,8 +14,9 @@ range leurs réponses. Le résultat est un dictionnaire prêt à être envoyé e
 import dataclasses
 from datetime import date as Date
 
+from backend import reperes
 from backend.adaptateurs import aeroports, commun, ors, sncf, tim, transitous
-from backend.moteur_co2 import releve_des_facteurs
+from backend.moteur_co2 import charger_niveaux, releve_des_facteurs
 
 AVERTISSEMENTS = [
     "La date ne sert qu'à la durée en train et en bus. Prix, CO2 et durées en voiture et en avion n'en dépendent pas.",
@@ -89,11 +90,17 @@ def comparer(depart, arrivee, date, cles, point_depart=None, point_arrivee=None)
             "Pas d'itinéraire routier proposé par OpenRouteService (mer à traverser ou trajet de plus de 6 000 km).",
         ),
     }
+    options = [dataclasses.asdict(option) for option, _ in trouvees.values() if option is not None]
     return {
         "depart": lieu_depart,
         "arrivee": lieu_arrivee,
         "date": date,
-        "options": [dataclasses.asdict(option) for option, _ in trouvees.values() if option is not None],
+        # Chaque option reçoit ses repères de lecture : libellé du niveau, classement,
+        # phrase de comparaison, part du budget carbone annuel (voir reperes.py).
+        "options": reperes.ajouter_reperes(options),
+        # Échelle A à E (lettre, libellé, seuil) et budget annuel, pour la légende de la page.
+        "niveaux": charger_niveaux(),
+        "budget_carbone": reperes.charger_budget(),
         # Modes sans option, avec la raison : le site doit le dire plutôt que de les cacher.
         "sans_option": {mode: raison for mode, (option, raison) in trouvees.items() if option is None},
         # Source et date de récupération des facteurs d'émission ADEME, à afficher avec le CO2.

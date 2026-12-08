@@ -40,6 +40,7 @@ Chaque option de transport, quelle que soit sa source, contient :
 | source | origine de chaque valeur (API, fichier, barème) : un texte par valeur, sous les clés `distance`, `duree`, `prix`, `co2` |
 | co2_indicatif | seconde estimation du CO₂ par une autre méthode, avec sa source ; affichée pour information, **ne sert ni au niveau, ni au classement, ni aux totaux** (vide s'il n'y en a pas) |
 | remarques | mises en garde à afficher sur l'option (par exemple : vol direct non vérifié) |
+| reperes | repères de lecture du CO₂, ajoutés par `backend/reperes.py` quand les options d'un trajet sont réunies : `niveau_libelle` (le niveau en mots), `rang_co2` et `classement`, `comparaison` (phrase calculée), `part_budget_pct` (vide tant que le budget n'est pas fourni) |
 
 Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre.
 
@@ -49,8 +50,10 @@ Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre.
 
 - Formule unique pour tous les modes : **distance × facteur d'émission ADEME**.
 - Vols : **calcul ADEME, comme les autres modes** (décision de l'équipe du 24 novembre 2026, étape 10). La valeur du Travel Impact Model est jointe à titre indicatif. Le choix est dans `backend/donnees/methode.json` (`co2_avion.methode` : `ademe` ou `tim`), pas dans le code.
-- Niveaux provisoires (g CO₂e/passager·km) : A < 10, B 10–50, C 50–120, D 120–200, E > 200. **À garder en configuration, pas en dur.** Ils sont dans `backend/donnees/niveaux_co2.json`. Une valeur pile sur un seuil passe au niveau le plus émetteur (200 donne E).
-- Affichage : kg totaux + niveau A–E + part d'un budget carbone annuel (valeur de référence encore à sourcer). **La part du budget annuel n'est pas affichée** tant que l'équipe n'a pas fourni la valeur et sa source (étape 11).
+- Niveaux provisoires (g CO₂e/passager·km) : A < 10, B 10–50, C 50–120, D 120–200, E > 200. **À garder en configuration, pas en dur.** Ils sont dans `backend/donnees/niveaux_co2.json`, avec un libellé en mots par niveau (très faible, faible, moyen, élevé, très élevé). Une valeur pile sur un seuil passe au niveau le plus émetteur (200 donne E). **Seuils et libellés restent à valider par l'équipe.**
+- Repères de lecture affichés sur chaque option (étape 11, `backend/reperes.py`) : lettre et libellé du niveau, petite échelle A–E, phrase de comparaison, classement de la moins à la plus émettrice, fourchette d'incertitude, source courte de chaque valeur. **Tout est calculé, aucune phrase n'est écrite à la main.**
+- Phrase de comparaison : chaque option est comparée à la plus émettrice du trajet, la plus émettrice à la moins émettrice. « N fois moins » à partir du double, un pourcentage en dessous, « à peu près autant » sous 5 % d'écart.
+- **Budget carbone annuel : toujours à fournir par l'équipe.** Le paramètre est prêt dans `backend/donnees/budget_carbone.json` (`valeur_kg_par_an` et `source`). Tant que l'un des deux manque, le site n'affiche pas ce repère. Ne pas inventer la valeur : la maquette de la DA suppose 2 000 kg, sans source.
 - Les facteurs d'émission doivent venir de la Base Empreinte ADEME et être **validés par l'équipe** avant d'être considérés comme définitifs. Ne pas inventer de facteur : mettre une valeur marquée « à valider » et le signaler.
 - État réel des facteurs (`backend/donnees/facteurs_emission.json`) : récupérés sur l'API Impact CO2 par `scripts/actualiser_facteurs.py`, qui réécrit le fichier avec la date de récupération (dernière : 24 novembre 2026). **Le site lit toujours ce fichier, jamais l'API.** La date s'affiche sur chaque carte et dans « Méthode et limites ». **Tous encore « à valider »** : récupéré ne veut pas dire validé par l'équipe.
 - Trains distingués par l'API (g/passager·km, relevé du 24 novembre 2026) : TGV 2,3 ; Intercités 5,8 ; RER ou Transilien 6,6 ; TER 22,9. Le site n'utilise que le TGV.
@@ -142,14 +145,14 @@ La page « Méthode et limites » l'explique aux utilisateurs.
 
 ## Où en est le projet (24 novembre 2026)
 
-Les étapes 1 à 8 de `PLAN_SUITE.md` sont faites, ainsi qu'une étape 8 bis de corrections (menu de villes et choix entre homonymes, durée de vie du cache pour les réponses « rien trouvé », serveur qui ne se bloque plus) et **l'étape 10** (méthode de l'avion). **L'étape 9 est faite en version allégée** : un script récupère les facteurs sur l'API Impact CO2 et réécrit le fichier JSON ; le site continue de lire ce fichier (pas d'adaptateur `impact_co2.py`, pas d'appel à l'API pendant une recherche).
+Les étapes 1 à 8 de `PLAN_SUITE.md` sont faites, ainsi qu'une étape 8 bis de corrections (menu de villes et choix entre homonymes, durée de vie du cache pour les réponses « rien trouvé », serveur qui ne se bloque plus) , **l'étape 10** (méthode de l'avion) et **l'étape 11** (repères de lecture du CO₂, sauf le budget carbone annuel, en attente de la valeur de l'équipe). **L'étape 9 est faite en version allégée** : un script récupère les facteurs sur l'API Impact CO2 et réécrit le fichier JSON ; le site continue de lire ce fichier (pas d'adaptateur `impact_co2.py`, pas d'appel à l'API pendant une recherche).
 
 Ce qui fonctionne : recherche d'un trajet, quatre modes, prix, durée, kg de CO₂e, niveau A–E, source de chaque valeur, page « Méthode et limites ».
 
 Ce qui manque par rapport aux « Must have » du portfolio :
 
 - l'itinéraire en plusieurs segments (étape 12) ;
-- la part d'un budget carbone annuel (étape 11) ;
+- la part d'un budget carbone annuel : le code est prêt, il manque la valeur et sa source (`budget_carbone.json`) ;
 - la conformité WCAG 2.2 AA, **pas encore mesurée** : ni audit automatique, ni lecteur d'écran, ni parcours complet au clavier (étape 14).
 
 Défauts connus, non corrigés :
@@ -175,6 +178,7 @@ backend/
   moteur_co2.py        # calcul local : distance × facteur, niveau A–E, incertitude
   modeles.py           # Option (format commun) ; Voyage et Segment restent à écrire
   comparateur.py       # assemble les quatre options d'un trajet, gère les villes homonymes
+  reperes.py           # repères de lecture du CO2 : libellés, classement, phrase de comparaison, budget
   serveur.py           # serveur web local : /comparer, /lieux, /reference et les fichiers du site
   adaptateurs/
     commun.py          # appel HTTP, cache, repli, barèmes, fabrication d'une Option
@@ -184,7 +188,7 @@ backend/
     sncf.py            # fichier des tarifs SNCF
     aeroports.py       # fichier OurAirports : aéroports proches d'une ville
   donnees/             # methode.json (choix de méthode de l'équipe), facteurs_emission.json,
-                       # niveaux_co2.json, bareme.json, bareme_prix.json,
+                       # niveaux_co2.json, budget_carbone.json, bareme.json, bareme_prix.json,
                        # trajets_reference.json, tarifs_sncf.csv, aeroports.csv
   cache/               # réponses des sources (ignoré par Git)
   tests/               # un fichier de tests par module, sources toujours simulées
@@ -210,7 +214,7 @@ python -m backend.serveur             # site sur http://localhost:8000/
 
 ## Tâches
 
-Les quatre premières tâches (structure, moteur, validation des sources, écran de comparaison) sont faites. La suite est dans `PLAN_SUITE.md` : étapes restantes : 11 à 15, **une étape à la fois**.
+Les quatre premières tâches (structure, moteur, validation des sources, écran de comparaison) sont faites. La suite est dans `PLAN_SUITE.md` : étapes restantes : 12 à 15, **une étape à la fois**. Critère de fin de l'étape 11 encore à vérifier par l'équipe : une personne extérieure classe correctement les quatre options en regardant l'écran.
 
 ## Façon de travailler
 

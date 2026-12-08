@@ -200,6 +200,24 @@ main > section, main > form { margin-bottom: 2rem; }
 .lettre-d { background: var(--niveau-d); }
 .lettre-e { background: var(--niveau-e); }
 
+/* Petite échelle A à E d'une option : le niveau de l'option en couleur vive, les autres en pastel. */
+.mini-echelle { display: flex; gap: 0.3rem; margin: 0.6rem 0 0.5rem; }
+.lettre.mini { width: 1.75rem; height: 1.75rem; font-size: 0.875rem; border-width: 2px; }
+.lettre.inactif { border-color: transparent; }
+.lettre-a.inactif { background: #B7DBCA; }
+.lettre-b.inactif { background: #D5E1BC; }
+.lettre-c.inactif { background: #E9E2B8; }
+.lettre-d.inactif { background: #EED4BC; }
+.lettre-e.inactif { background: #E8C9CE; }
+
+/* Phrase de comparaison : le repère le plus important de la carte. */
+.comparaison { margin: 0 0 0.25rem; font-weight: 700; color: var(--foret); }
+
+/* Part du budget carbone annuel : le pourcentage est écrit, la barre l'illustre. */
+.budget { margin-top: 0.35rem; }
+.budget-barre { height: 0.5rem; background: var(--pastille); border: 1px solid var(--bord-champ); border-radius: 0.25rem; overflow: hidden; }
+.budget-remplissage { height: 100%; background: var(--foret); }
+
 /* Sources : dépliables, pour ne pas noyer la carte. */
 .sources { margin-top: 1rem; border-top: 1px solid var(--filet); padding-top: 0.5rem; }
 .sources summary { cursor: pointer; font-weight: 700; color: var(--foret); padding: 0.6rem 0; min-height: 2.75rem; }

@@ -91,7 +91,7 @@ def lire_reference():
     donnees = RACINE / "backend" / "donnees"
     return {
         nom: json.loads((donnees / f"{nom}.json").read_text(encoding="utf-8"))
-        for nom in ("facteurs_emission", "niveaux_co2", "bareme", "bareme_prix", "methode", "trajets_reference")
+        for nom in ("facteurs_emission", "niveaux_co2", "bareme", "bareme_prix", "methode", "trajets_reference", "budget_carbone")
     }
 
 

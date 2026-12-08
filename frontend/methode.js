@@ -3,7 +3,6 @@
 // (facteurs d'émission, seuils des niveaux, barèmes). Rien n'est recopié ici.
 
 const NOMS_MODES = { train: "Train", bus: "Car", voiture: "Voiture", avion: "Avion" };
-const LIBELLES_NIVEAUX = { A: "Très faible", B: "Faible", C: "Moyen", D: "Élevé", E: "Très élevé" };
 
 function creer(balise, texte) {
   const element = document.createElement(balise);
@@ -101,8 +100,16 @@ function afficher(reference) {
     let seuils = `${nombre(mini ?? 0)} et plus`;
     if (mini === null) seuils = `Moins de ${nombre(niveau.en_dessous_de)}`;
     else if (niveau.en_dessous_de !== null) seuils = `De ${nombre(mini)} à moins de ${nombre(niveau.en_dessous_de)}`;
-    return ligne([niveau.lettre, LIBELLES_NIVEAUX[niveau.lettre] || "", seuils]);
+    // Le libellé vient du fichier de configuration ; on lui met une majuscule pour le tableau.
+    return ligne([niveau.lettre, niveau.libelle.charAt(0).toUpperCase() + niveau.libelle.slice(1), seuils]);
   }));
+
+  // Budget carbone annuel : affiché seulement si l'équipe a fourni la valeur et sa source.
+  const budget = reference.budget_carbone;
+  document.getElementById("budget-carbone").textContent =
+    typeof budget.valeur_kg_par_an === "number" && budget.source
+      ? `le trajet est rapporté à un budget de ${nombre(budget.valeur_kg_par_an)} kg de CO₂e par personne et par an. Source : ${budget.source}`
+      : "ce repère n'est pas encore affiché, parce que l'équipe n'a pas encore arrêté la valeur de référence et sa source.";
 
   // Barème de distance et de durée
   const bareme = reference.bareme;

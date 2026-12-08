@@ -70,6 +70,28 @@ class TestComparer(TestAdaptateur):
         self.assertEqual(facteurs, releve_des_facteurs())
         self.assertRegex(facteurs["date"], r"^\d{4}-\d{2}-\d{2}$")
 
+    def test_reperes_de_lecture_joints_a_chaque_option(self):
+        self.simuler_sources(fausses_sources)
+        resultat = comparer("Paris", "Lyon", DATE, CLES)
+
+        reperes_par_mode = {option["mode"]: option["reperes"] for option in resultat["options"]}
+        self.assertEqual(reperes_par_mode["train"]["niveau_libelle"], "très faible")
+        self.assertEqual(reperes_par_mode["train"]["rang_co2"], 1)
+        self.assertEqual(reperes_par_mode["avion"]["rang_co2"], 4)
+        self.assertIn("fois moins de CO₂ que l'avion", reperes_par_mode["train"]["comparaison"])
+        self.assertIn("Option la plus émettrice", reperes_par_mode["avion"]["comparaison"])
+        # Chaque option a une fourchette d'incertitude à afficher à côté de son CO2.
+        for option in resultat["options"]:
+            with self.subTest(mode=option["mode"]):
+                bas, haut = option["incertitude"]
+                self.assertLessEqual(bas, option["co2_kg"])
+                self.assertGreaterEqual(haut, option["co2_kg"])
+        # L'échelle complète accompagne la réponse, avec un libellé en mots par niveau.
+        self.assertEqual([niveau["lettre"] for niveau in resultat["niveaux"]], ["A", "B", "C", "D", "E"])
+        self.assertTrue(all(niveau["libelle"] for niveau in resultat["niveaux"]))
+        self.assertIn("budget_carbone", resultat)
+        json.dumps(resultat)
+
     def test_train_au_tarif_sncf(self):
         self.simuler_sources(fausses_sources)
         train = comparer("Paris", "Lyon", DATE, CLES)["options"][1]
