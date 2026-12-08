@@ -40,5 +40,9 @@
   "a_verifier": [
     "La vitesse du train (185 km/h) vient d'une ligne à grande vitesse : elle est trop optimiste pour un train classique.",
     "Le barème ne sait pas si le trajet existe vraiment (pas de route ou de train entre deux continents)."
-  ]
+  ],
+  "voyage": {
+    "attente_entre_segments_min": 60,
+    "hypothese": "Temps d'attente compté entre deux segments d'un voyage (changer de gare, attendre le départ suivant). NON VÉRIFIÉ : c'est une convention unique, à valider en équipe. En réalité, on peut aussi bien enchaîner en 20 minutes que passer la nuit sur place."
+  }
 }

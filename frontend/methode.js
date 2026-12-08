@@ -104,6 +104,10 @@ function afficher(reference) {
     return ligne([niveau.lettre, niveau.libelle.charAt(0).toUpperCase() + niveau.libelle.slice(1), seuils]);
   }));
 
+  // Attente comptée entre deux segments d'un voyage (bareme.json).
+  document.getElementById("attente-segments").textContent =
+    `${nombre(bareme.voyage.attente_entre_segments_min)} minutes par changement de segment`;
+
   // Budget carbone annuel : affiché seulement si l'équipe a fourni la valeur et sa source.
   const budget = reference.budget_carbone;
   document.getElementById("budget-carbone").textContent =

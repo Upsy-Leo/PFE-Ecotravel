@@ -33,7 +33,7 @@ TOLERANCE_IMPACT = 0.02
 # Méthode vérifiée le 2026-11-12 dans le document officiel de l'API :
 # https://travelimpactmodel.googleapis.com/$discovery/rest?version=v1
 URL_TIM = "https://travelimpactmodel.googleapis.com/v1/flights:computeTypicalFlightEmissions"
-URL_ORS = "https://api.openrouteservice.org/v2/directions/driving-car"
+URL_ORS = "https://api.heigit.org/openrouteservice/v2/directions/driving-car"
 
 # Coordonnées approximatives des centres-villes.
 # Attention : OpenRouteService attend l'ordre [longitude, latitude].

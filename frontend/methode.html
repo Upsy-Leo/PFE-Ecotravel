@@ -46,6 +46,7 @@
           <li><a href="#ecart">L'avion : méthode retenue et écart avec Google Flights</a></li>
           <li><a href="#durees">Les durées</a></li>
           <li><a href="#prix">Les prix</a></li>
+          <li><a href="#voyage">Les voyages en plusieurs étapes</a></li>
           <li><a href="#fiabilite">Provenance et repli</a></li>
           <li><a href="#exclusions">Ce qui n'est pas compté</a></li>
           <li><a href="#limites">Limites connues</a></li>
@@ -158,6 +159,16 @@
       <h3>Hypothèses du barème de prix</h3>
       <div id="hypotheses-prix"></div>
 
+      <h2 id="voyage">Les voyages en plusieurs étapes</h2>
+      <p>Un voyage peut passer par des étapes, jusqu'à cinq entre le départ et l'arrivée. Chaque trajet entre deux étapes est un <strong>segment</strong> : Paris → Barcelone → Madrid en compte deux. Le site compare les modes segment par segment, et vous choisissez un mode pour chacun.</p>
+      <ul class="liste">
+        <li><strong>Le total</strong> additionne le prix, la durée et le CO₂ des modes choisis. Rien d'autre n'est ajouté au prix ni au CO₂.</li>
+        <li><strong>La durée</strong> compte en plus une attente entre deux segments : <span id="attente-segments">une durée fixe, indiquée dans la configuration</span>. C'est une convention unique, à valider : en réalité, on peut enchaîner en vingt minutes ou passer la nuit sur place.</li>
+        <li><strong>Le niveau A à E du voyage</strong> vient de son intensité moyenne (CO₂ total ÷ distance totale), pas de la moyenne des lettres des segments.</li>
+        <li><strong>Les trois voyages proposés</strong> (« le moins émetteur », « le plus rapide », « le moins cher ») prennent la meilleure option de chaque segment. Comme les prix sont des fourchettes, « le moins cher » compare le milieu des fourchettes.</li>
+        <li><strong>Une seule date</strong> sert pour tous les segments : le site ne sait pas encore étaler un voyage sur plusieurs jours.</li>
+      </ul>
+
       <h2 id="fiabilite">Provenance et repli</h2>
       <p>Chaque valeur porte sa provenance : sur chaque option, « Sources des valeurs » indique d'où viennent le prix, la durée, le CO₂ et la distance.</p>
       <p>Quand une source ne répond pas, le site ne s'arrête pas : il dégrade la précision et le dit. Trois niveaux, dans cet ordre :</p>
@@ -180,7 +191,8 @@
 
       <h2 id="limites">Limites connues</h2>
       <ul class="liste">
-        <li><strong>Un seul trajet à la fois</strong>, sans étape, pour une seule personne.</li>
+        <li><strong>Une seule personne</strong>, en aller simple, et six segments au plus par voyage.</li>
+        <li><strong>Une seule date pour tout le voyage</strong>, et une attente forfaitaire entre deux segments.</li>
         <li><strong>La date</strong> ne sert qu'à la durée en train et en car. Une date lointaine, pour laquelle les horaires ne sont pas publiés, peut donner « aucun trajet ».</li>
         <li><strong>Vol direct non vérifié</strong> : aucune de nos sources ne dit si un vol direct relie deux aéroports. La durée et le prix de l'avion sont ceux d'un vol direct ; avec une escale, il faut compter davantage. La carte « Avion » le rappelle.</li>
         <li><strong>Le choix des aéroports</strong> : le grand aéroport le plus proche de chaque ville, à moins de 100 km. Il ne sert qu'à mesurer la distance du vol.</li>

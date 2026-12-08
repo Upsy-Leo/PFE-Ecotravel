@@ -1,8 +1,11 @@
-"""Comparaison d'un trajet : assemble les quatre options (avion, train, bus, voiture).
+"""Comparaison d'un voyage : pour chaque segment, les quatre options (avion, train, bus, voiture).
 
-    from backend.comparateur import comparer
+    from backend.comparateur import comparer, comparer_voyage
 
-    resultat = comparer("Paris", "Lyon", "2026-12-01", cles)
+    resultat = comparer("Paris", "Lyon", "2026-12-01", cles)        # un seul segment
+    resultat = comparer_voyage([{"cle": "depart", "nom": "Paris"},  # plusieurs segments
+                                {"cle": "etape1", "nom": "Barcelone"},
+                                {"cle": "arrivee", "nom": "Madrid"}], "2026-12-01", cles)
 
 « cles » est le dictionnaire lu dans le fichier .env (voir serveur.py) :
 ORS_API_Key (obligatoire), TIM_API_Key et TRANSITOUS_CONTACT (sinon repli sur le barème).
@@ -12,9 +15,10 @@ range leurs réponses. Le résultat est un dictionnaire prêt à être envoyé e
 """
 
 import dataclasses
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date as Date
 
-from backend import reperes
+from backend import reperes, voyage
 from backend.adaptateurs import aeroports, commun, ors, sncf, tim, transitous
 from backend.moteur_co2 import charger_niveaux, releve_des_facteurs
 
@@ -33,23 +37,30 @@ class ErreurDemande(Exception):
         self.code = code
 
 
-def comparer(depart, arrivee, date, cles, point_depart=None, point_arrivee=None):
-    """Renvoie les options de transport entre deux villes pour un jour donné.
+def comparer_voyage(etapes, date, cles):
+    """Compare les modes de transport sur chaque segment d'un voyage.
 
-    depart, arrivee  noms de villes, par exemple « Paris » ou « Brest, Finistère, France »
-    date             jour du voyage, au format « 2026-12-01 »
-    point_depart, point_arrivee
-                     position « longitude,latitude » de la ville, quand l'utilisateur
-                     l'a choisie dans une liste proposée par le site. Elle évite toute
-                     ambiguïté, et un appel au géocodage.
+    etapes  les lieux du voyage, dans l'ordre : au moins le départ et l'arrivée, au plus
+            7 lieux (6 segments). Chaque lieu est un dictionnaire :
+            {"cle": "depart", "nom": "Paris", "point": "2.34,48.85" ou None}
+            - « cle » est le nom du champ du formulaire (depart, etape1..., arrivee) ;
+            - « point » est la position « longitude,latitude » quand l'utilisateur a
+              choisi la ville dans une liste : elle évite toute ambiguïté et un géocodage.
+    date    jour du voyage, au format « 2026-12-01 »
 
-    Sans position, la ville est cherchée par son nom. Si ce nom désigne plusieurs
-    villes, la fonction ne compare rien : elle renvoie
-    {"a_preciser": {"depart": [lieux…]}} pour que le site pose la question.
+    Renvoie un dictionnaire avec un élément par segment (ses options, ses modes sans
+    option), les totaux des trois raccourcis et les réglages utiles à l'affichage.
+
+    Si un nom désigne plusieurs villes et qu'aucune position n'est fournie, rien n'est
+    comparé : la fonction renvoie {"a_preciser": {"depart": [lieux…]}} pour que le site
+    pose la question.
     """
-    depart, arrivee, date = (depart or "").strip(), (arrivee or "").strip(), (date or "").strip()
-    if not depart or not arrivee or not date:
+    date = (date or "").strip()
+    etapes = [{**etape, "nom": (etape.get("nom") or "").strip()} for etape in etapes]
+    if len(etapes) < 2 or not date or any(not etape["nom"] for etape in etapes):
         raise ErreurDemande(400, "Il faut les trois paramètres : depart, arrivee et date.")
+    if len(etapes) - 1 > voyage.SEGMENTS_MAX:
+        raise ErreurDemande(400, f"Un voyage compte au plus {voyage.SEGMENTS_MAX} segments ({voyage.SEGMENTS_MAX - 1} étapes entre le départ et l'arrivée).")
     try:
         jour = Date.fromisoformat(date)
     except ValueError:
@@ -61,21 +72,76 @@ def comparer(depart, arrivee, date, cles, point_depart=None, point_arrivee=None)
     if not cle_ors:
         raise ErreurDemande(503, "La clé ORS_API_Key manque dans le fichier .env : impossible de situer les villes.")
 
-    lieu_depart, homonymes_depart = _situer(depart, cle_ors, point_depart)
-    lieu_arrivee, homonymes_arrivee = _situer(arrivee, cle_ors, point_arrivee)
-    a_preciser = {}
-    if lieu_depart is None:
-        a_preciser["depart"] = homonymes_depart
-    if lieu_arrivee is None:
-        a_preciser["arrivee"] = homonymes_arrivee
+    # 1. Situer chaque lieu. S'il y a des homonymes, on s'arrête là et on demande.
+    lieux, a_preciser = [], {}
+    for etape in etapes:
+        lieu, homonymes = _situer(etape["nom"], cle_ors, etape.get("point"))
+        lieux.append(lieu)
+        if lieu is None:
+            a_preciser[etape["cle"]] = homonymes
     if a_preciser:
         return {"a_preciser": a_preciser, "date": date}
 
+    # 2. Un segment entre chaque paire de lieux qui se suivent.
+    paires = list(zip(lieux, lieux[1:]))
+    for depart, arrivee in paires:
+        if commun.distance_vol_oiseau_km([depart["lon"], depart["lat"]], [arrivee["lon"], arrivee["lat"]]) < 1:
+            raise ErreurDemande(400, "Le départ et l'arrivée sont au même endroit." if len(paires) == 1
+                                else f"Deux étapes qui se suivent sont au même endroit : {depart['nom']}.")
+
+    # 3. Les segments sont calculés en même temps (3 à la fois) : chacun interroge
+    #    plusieurs sources, et les faire l'un après l'autre serait long avec 6 segments.
+    with ThreadPoolExecutor(max_workers=3) as groupe:
+        segments = list(groupe.map(lambda paire: _comparer_segment(paire[0], paire[1], date, cles), paires))
+
+    return {
+        "etapes": lieux,
+        "date": date,
+        "segments": segments,
+        # Totaux des trois raccourcis (meilleure option de chaque segment). None si un
+        # segment n'a aucune option.
+        "raccourcis": voyage.calculer_raccourcis(segments),
+        "attente_entre_segments_min": voyage.charger_attente_min(),
+        # Échelle A à E (lettre, libellé, seuil) et budget annuel, pour la légende de la page.
+        "niveaux": charger_niveaux(),
+        "budget_carbone": reperes.charger_budget(),
+        # Source et date de récupération des facteurs d'émission ADEME, à afficher avec le CO2.
+        "facteurs": releve_des_facteurs(),
+        "avertissements": AVERTISSEMENTS,
+    }
+
+
+def comparer(depart, arrivee, date, cles, point_depart=None, point_arrivee=None):
+    """Compare les modes sur un trajet simple, d'une ville à une autre.
+
+    C'est un voyage d'un seul segment : cette fonction appelle comparer_voyage et
+    présente le résultat à plat ({"depart", "arrivee", "options", "sans_option"…}).
+    """
+    resultat = comparer_voyage(
+        [{"cle": "depart", "nom": depart, "point": point_depart}, {"cle": "arrivee", "nom": arrivee, "point": point_arrivee}],
+        date,
+        cles,
+    )
+    if "a_preciser" in resultat:
+        return resultat
+    segment = resultat["segments"][0]
+    return {
+        "depart": segment["depart"],
+        "arrivee": segment["arrivee"],
+        "date": resultat["date"],
+        "options": segment["options"],
+        "niveaux": resultat["niveaux"],
+        "budget_carbone": resultat["budget_carbone"],
+        "sans_option": segment["sans_option"],
+        "facteurs": resultat["facteurs"],
+        "avertissements": resultat["avertissements"],
+    }
+
+
+def _comparer_segment(lieu_depart, lieu_arrivee, date, cles):
+    """Renvoie un segment : {"depart", "arrivee", "options", "sans_option"}."""
     a = [lieu_depart["lon"], lieu_depart["lat"]]
     b = [lieu_arrivee["lon"], lieu_arrivee["lat"]]
-    if commun.distance_vol_oiseau_km(a, b) < 1:
-        raise ErreurDemande(400, "Le départ et l'arrivée sont au même endroit.")
-
     contact = cles.get("TRANSITOUS_CONTACT")
     train = transitous.option_train(a, b, contact, date)
     train = sncf.appliquer_tarif(train, lieu_depart["ville"], lieu_arrivee["ville"])
@@ -86,7 +152,7 @@ def comparer(depart, arrivee, date, cles, point_depart=None, point_arrivee=None)
         "train": (train, "Aucun trajet en train trouvé par Transitous ce jour-là."),
         "bus": (transitous.option_bus(a, b, contact, date), "Aucun trajet en car trouvé par Transitous ce jour-là."),
         "voiture": (
-            ors.option_voiture(a, b, cle_ors),
+            ors.option_voiture(a, b, cles["ORS_API_Key"]),
             "Pas d'itinéraire routier proposé par OpenRouteService (mer à traverser ou trajet de plus de 6 000 km).",
         ),
     }
@@ -94,18 +160,11 @@ def comparer(depart, arrivee, date, cles, point_depart=None, point_arrivee=None)
     return {
         "depart": lieu_depart,
         "arrivee": lieu_arrivee,
-        "date": date,
         # Chaque option reçoit ses repères de lecture : libellé du niveau, classement,
         # phrase de comparaison, part du budget carbone annuel (voir reperes.py).
         "options": reperes.ajouter_reperes(options),
-        # Échelle A à E (lettre, libellé, seuil) et budget annuel, pour la légende de la page.
-        "niveaux": charger_niveaux(),
-        "budget_carbone": reperes.charger_budget(),
         # Modes sans option, avec la raison : le site doit le dire plutôt que de les cacher.
         "sans_option": {mode: raison for mode, (option, raison) in trouvees.items() if option is None},
-        # Source et date de récupération des facteurs d'émission ADEME, à afficher avec le CO2.
-        "facteurs": releve_des_facteurs(),
-        "avertissements": AVERTISSEMENTS,
     }
 
 

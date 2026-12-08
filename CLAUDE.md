@@ -17,7 +17,7 @@ Comparateur web qui aide un voyageur à arbitrer entre **prix, durée et emprein
 - **Backend : Python.** Rôle : garder les clés d'API, calculer le CO₂, ramener toutes les sources à un format commun.
 - **Front : HTML, CSS, JavaScript sans framework**, responsive, conforme **WCAG 2.2 niveau AA** (la couleur n'est jamais le seul porteur d'information, contrastes 4,5:1, champs étiquetés, navigation clavier).
 - **Premier incrément : un seul segment (A → B) et quatre modes** : avion, train, bus, voiture. **Fait.**
-- Le **modèle de données est multi-segments dès le départ** (Voyage → Segments → Options), même si l'interface n'en gère qu'un pour l'instant. Plafond prévu : 6 segments. **Aujourd'hui, seule la classe `Option` existe** ; `Voyage` et `Segment` restent à écrire (étape 12).
+- Le **modèle de données est multi-segments** (Voyage → Segments → Options), et l'interface aussi depuis l'étape 12 : jusqu'à 5 étapes entre le départ et l'arrivée, soit 6 segments. `Option` est une classe ; le voyage et ses segments sont les dictionnaires renvoyés par `comparateur.comparer_voyage` (décrits dans `modeles.py`).
 - Ferry, vélo, marche, tri/filtres, pondération des critères : plus tard.
 - **Aucune dépendance** : bibliothèque standard de Python uniquement, y compris pour le serveur web (`http.server`). `pytest` sert seulement à lancer les tests.
 - **Interface d'après la direction artistique** du dossier `DA/` : une carte par mode, police Manrope hébergée sur le site. Le nom du site est encore « [NOM] ». Le mode `bus` s'affiche « Car ».
@@ -43,6 +43,16 @@ Chaque option de transport, quelle que soit sa source, contient :
 | reperes | repères de lecture du CO₂, ajoutés par `backend/reperes.py` quand les options d'un trajet sont réunies : `niveau_libelle` (le niveau en mots), `rang_co2` et `classement`, `comparaison` (phrase calculée), `part_budget_pct` (vide tant que le budget n'est pas fourni) |
 
 Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre.
+
+Voyage en plusieurs segments (étape 12, `backend/voyage.py`) :
+
+- l'utilisateur choisit un mode par segment ; le total additionne prix, durée et CO₂ des modes choisis ;
+- la durée ajoute une attente entre deux segments : `voyage.attente_entre_segments_min` dans `bareme.json`, **60 min, convention non vérifiée, « à valider »** ;
+- le niveau A–E du voyage vient de l'intensité moyenne (CO₂ total ÷ distance totale) ;
+- trois raccourcis (« le moins émetteur », « le plus rapide », « le moins cher ») prennent la meilleure option de chaque segment ; « le moins cher » compare le milieu des fourchettes de prix (convention à valider) ;
+- une seule date pour tout le voyage ;
+- route : `/comparer?depart=Paris&etape1=Barcelone&arrivee=Madrid&date=…` (étapes `etape1` à `etape5`, chacune avec son `_point` facultatif). La réponse contient toujours `etapes`, `segments` et `raccourcis`, même pour un trajet simple ;
+- les segments sont calculés trois à la fois (fils d'exécution), toutes les réponses passent par le cache.
 
 État réel : `type_prix` vaut toujours `indicatif` (aucune source de prix réel).
 
@@ -92,7 +102,8 @@ Ce qui reste une estimation même quand toutes les sources répondent : tous les
 
 ### OpenRouteService
 
-- Plan gratuit : 2 000 itinéraires/jour (40/min), 1 000 géocodages/jour. Mettre les réponses en cache.
+- **Adresse : `https://api.heigit.org`** (`/pelias/v1/search` et `/pelias/v1/autocomplete` pour les villes, `/openrouteservice/v2/directions/driving-car` pour la voiture). L'ancienne adresse `api.openrouteservice.org` a été fermée fin novembre 2026 (« 410 Gone ») ; la clé et les formats n'ont pas changé.
+- Plan gratuit : 2 000 itinéraires/jour, 3 000 géocodages/jour (en-têtes de quota relevés le 8 décembre 2026). Mettre les réponses en cache.
 - Coordonnées dans l'ordre `[longitude, latitude]`.
 - Géocodage : on demande 10 villes (`layers=locality`, `lang=fr`). Presque toutes les grandes villes ont des homonymes (7 « Paris », 10 « Londres ») et le premier résultat n'est pas toujours le bon (« Brest » donnait la Biélorussie). **Le site ne garde donc jamais le premier résultat en silence** :
   - pendant la frappe, à partir de 3 lettres, un menu propose des villes avec leur région et leur pays (route `/lieux`, méthode `autocomplete` de la source) ;
@@ -145,13 +156,12 @@ La page « Méthode et limites » l'explique aux utilisateurs.
 
 ## Où en est le projet (24 novembre 2026)
 
-Les étapes 1 à 8 de `PLAN_SUITE.md` sont faites, ainsi qu'une étape 8 bis de corrections (menu de villes et choix entre homonymes, durée de vie du cache pour les réponses « rien trouvé », serveur qui ne se bloque plus) , **l'étape 10** (méthode de l'avion) et **l'étape 11** (repères de lecture du CO₂, sauf le budget carbone annuel, en attente de la valeur de l'équipe). **L'étape 9 est faite en version allégée** : un script récupère les facteurs sur l'API Impact CO2 et réécrit le fichier JSON ; le site continue de lire ce fichier (pas d'adaptateur `impact_co2.py`, pas d'appel à l'API pendant une recherche).
+Les étapes 1 à 8 de `PLAN_SUITE.md` sont faites, ainsi qu'une étape 8 bis de corrections (menu de villes et choix entre homonymes, durée de vie du cache pour les réponses « rien trouvé », serveur qui ne se bloque plus) , **l'étape 10** (méthode de l'avion) , **l'étape 11** (repères de lecture du CO₂, sauf le budget carbone annuel, en attente de la valeur de l'équipe) et **l'étape 12** (voyage en plusieurs segments, vérifié sur Paris → Barcelone → Madrid). **L'étape 9 est faite en version allégée** : un script récupère les facteurs sur l'API Impact CO2 et réécrit le fichier JSON ; le site continue de lire ce fichier (pas d'adaptateur `impact_co2.py`, pas d'appel à l'API pendant une recherche).
 
 Ce qui fonctionne : recherche d'un trajet, quatre modes, prix, durée, kg de CO₂e, niveau A–E, source de chaque valeur, page « Méthode et limites ».
 
 Ce qui manque par rapport aux « Must have » du portfolio :
 
-- l'itinéraire en plusieurs segments (étape 12) ;
 - la part d'un budget carbone annuel : le code est prêt, il manque la valeur et sa source (`budget_carbone.json`) ;
 - la conformité WCAG 2.2 AA, **pas encore mesurée** : ni audit automatique, ni lecteur d'écran, ni parcours complet au clavier (étape 14).
 
@@ -176,9 +186,10 @@ Défauts connus, non corrigés :
 ```
 backend/
   moteur_co2.py        # calcul local : distance × facteur, niveau A–E, incertitude
-  modeles.py           # Option (format commun) ; Voyage et Segment restent à écrire
-  comparateur.py       # assemble les quatre options d'un trajet, gère les villes homonymes
+  modeles.py           # Option (format commun) ; forme d'un voyage et d'un segment
+  comparateur.py       # pour chaque segment d'un voyage, assemble les quatre options ; villes homonymes
   reperes.py           # repères de lecture du CO2 : libellés, classement, phrase de comparaison, budget
+  voyage.py            # voyage en plusieurs segments : totaux, attente, raccourcis
   serveur.py           # serveur web local : /comparer, /lieux, /reference et les fichiers du site
   adaptateurs/
     commun.py          # appel HTTP, cache, repli, barèmes, fabrication d'une Option
@@ -214,7 +225,7 @@ python -m backend.serveur             # site sur http://localhost:8000/
 
 ## Tâches
 
-Les quatre premières tâches (structure, moteur, validation des sources, écran de comparaison) sont faites. La suite est dans `PLAN_SUITE.md` : étapes restantes : 12 à 15, **une étape à la fois**. Critère de fin de l'étape 11 encore à vérifier par l'équipe : une personne extérieure classe correctement les quatre options en regardant l'écran.
+Les quatre premières tâches (structure, moteur, validation des sources, écran de comparaison) sont faites. La suite est dans `PLAN_SUITE.md` : étapes restantes : 13 à 15, **une étape à la fois**. Critère de fin de l'étape 11 encore à vérifier par l'équipe : une personne extérieure classe correctement les quatre options en regardant l'écran.
 
 ## Façon de travailler
 

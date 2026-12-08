@@ -8,7 +8,8 @@
     option = ors.option_voiture([paris["lon"], paris["lat"]], [lyon["lon"], lyon["lat"]], cle)
 
 Rappels : OpenRouteService attend les points dans l'ordre [longitude, latitude].
-Plan gratuit : 2 000 itinéraires et 1 000 géocodages par jour, d'où le cache.
+Plan gratuit : 2 000 itinéraires et 3 000 géocodages par jour (en-têtes de quota
+relevés le 2026-12-08), d'où le cache.
 """
 
 import json
@@ -16,9 +17,15 @@ import urllib.parse
 
 from backend.adaptateurs import commun
 
-URL_GEOCODAGE = "https://api.openrouteservice.org/geocode/search"
-URL_SUGGESTIONS = "https://api.openrouteservice.org/geocode/autocomplete"
-URL_ITINERAIRE ="https://api.openrouteservice.org/v2/directions/driving-car"
+# Adresses du service. L'ancienne adresse, api.openrouteservice.org, a été fermée fin
+# novembre 2026 (réponse « 410 Gone ») au profit de api.heigit.org. Correspondance lue
+# dans l'annonce officielle et vérifiée sur des réponses réelles le 2026-12-08 :
+#   /geocode        -> /pelias/v1
+#   /v2/directions  -> /openrouteservice/v2/directions
+# La clé, le format des demandes et celui des réponses n'ont pas changé.
+URL_GEOCODAGE = "https://api.heigit.org/pelias/v1/search"
+URL_SUGGESTIONS = "https://api.heigit.org/pelias/v1/autocomplete"
+URL_ITINERAIRE = "https://api.heigit.org/openrouteservice/v2/directions/driving-car"
 # Codes d'erreur relevés le 2026-11-13 : 2004 = trajet de plus de 6 000 km (Paris-Bangkok),
 # 2009 = aucune route entre les deux points (Paris-New York), 2010 = point loin de toute route.
 CODES_SANS_ROUTE = (2004, 2009, 2010)

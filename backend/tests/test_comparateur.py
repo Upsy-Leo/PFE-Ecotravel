@@ -25,7 +25,7 @@ VILLES = {
 
 def fausses_sources(url, corps=None, entetes=None):
     """Joue le rôle des quatre services, d'après l'adresse appelée."""
-    if "geocode" in url:
+    if "pelias" in url:
         for ville, resultats in VILLES.items():
             if f"text={ville}" in url:
                 return {"features": resultats}
@@ -148,7 +148,7 @@ class TestComparer(TestAdaptateur):
 
     def test_sources_en_panne_sauf_geocodage_repli_sur_les_baremes(self):
         def panne(url, corps=None, entetes=None):
-            if "geocode" in url:
+            if "pelias" in url:
                 return fausses_sources(url)
             raise commun.ErreurSource("panne simulée")
 
@@ -198,7 +198,7 @@ class TestHomonymes(TestAdaptateur):
             ["Brest, Biélorussie", "Brest, Finistère, France"],
         )
         # Aucun quota dépensé en itinéraires ou en horaires avant le choix.
-        self.assertTrue(all("geocode" in appel.args[0] for appel in faux_appel.call_args_list))
+        self.assertTrue(all("pelias" in appel.args[0] for appel in faux_appel.call_args_list))
         json.dumps(resultat)
 
     def test_ville_choisie_dans_une_liste(self):
@@ -212,7 +212,7 @@ class TestHomonymes(TestAdaptateur):
         self.assertAlmostEqual(resultat["depart"]["lat"], 48.3904)
         self.assertTrue(resultat["options"])
         # Brest n'est plus cherché par son nom : un seul géocodage, celui de Lyon.
-        geocodages = [appel.args[0] for appel in faux_appel.call_args_list if "geocode" in appel.args[0]]
+        geocodages = [appel.args[0] for appel in faux_appel.call_args_list if "pelias" in appel.args[0]]
         self.assertEqual(len(geocodages), 1)
         self.assertIn("text=Lyon", geocodages[0])
 
@@ -239,8 +239,8 @@ class TestHomonymes(TestAdaptateur):
         demande = {**demande, "depart": "Brest, Finistère, France", "depart_point": POINT_BREST_FRANCE}
         code, reponse = serveur.repondre_a_comparer(demande, CLES)
         self.assertEqual(code, 200)
-        self.assertEqual(reponse["depart"]["nom"], "Brest, Finistère, France")
-        self.assertEqual(len(reponse["options"]), 4)
+        self.assertEqual(reponse["etapes"][0]["nom"], "Brest, Finistère, France")
+        self.assertEqual(len(reponse["segments"][0]["options"]), 4)
 
 
 class TestRouteLieux(TestAdaptateur):
@@ -270,7 +270,9 @@ class TestRoute(TestAdaptateur):
         self.simuler_sources(fausses_sources)
         code, reponse = serveur.repondre_a_comparer({"depart": "Paris", "arrivee": "Lyon", "date": DATE}, CLES)
         self.assertEqual(code, 200)
-        self.assertEqual(len(reponse["options"]), 4)
+        # La route répond toujours par segments ; un trajet simple en a un seul.
+        self.assertEqual(len(reponse["segments"]), 1)
+        self.assertEqual(len(reponse["segments"][0]["options"]), 4)
 
     def test_parametre_manquant(self):
         code, reponse = serveur.repondre_a_comparer({"depart": "Paris"}, CLES)

@@ -8,8 +8,10 @@ Puis, dans un navigateur :
 
     http://localhost:8000/index.html?depart=Paris&arrivee=Lyon&date=2026-12-01
 
-- /comparer renvoie les options en JSON, ou la liste des villes homonymes à
-  départager (la position choisie revient alors dans depart_point ou arrivee_point) ;
+- /comparer renvoie, pour chaque segment du voyage, les options en JSON ; ou la liste
+  des villes homonymes à départager (la position choisie revient alors dans
+  depart_point, etape1_point... ou arrivee_point). Un voyage avec étapes s'écrit
+  ?depart=Paris&etape1=Barcelone&arrivee=Madrid&date=2026-12-01 ;
 - /lieux?texte=Bre renvoie les villes proposées pendant la frappe ;
 - /reference renvoie les facteurs, seuils et barèmes (pour la page « Méthode et limites ») ;
 - toute autre adresse sert les fichiers du dossier frontend/ (index.html, style.css, app.js).
@@ -26,7 +28,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from backend.adaptateurs import ors
-from backend.comparateur import ErreurDemande, comparer
+from backend.comparateur import ErreurDemande, comparer_voyage
+from backend.voyage import SEGMENTS_MAX
 
 RACINE = Path(__file__).parent.parent
 FICHIER_ENV = RACINE / ".env"
@@ -52,15 +55,16 @@ def lire_env(chemin=FICHIER_ENV):
 
 def repondre_a_comparer(parametres, cles):
     """Traite une demande /comparer. Renvoie (code HTTP, dictionnaire à envoyer en JSON)."""
+    # Les lieux du voyage, dans l'ordre : départ, étapes facultatives (etape1 à etape5),
+    # arrivée. Une étape laissée vide est ignorée.
+    champs = ["depart"] + [f"etape{numero}" for numero in range(1, SEGMENTS_MAX)] + ["arrivee"]
+    etapes = [
+        {"cle": champ, "nom": parametres.get(champ), "point": parametres.get(f"{champ}_point")}
+        for champ in champs
+        if champ in ("depart", "arrivee") or (parametres.get(champ) or "").strip()
+    ]
     try:
-        return 200, comparer(
-            parametres.get("depart"),
-            parametres.get("arrivee"),
-            parametres.get("date"),
-            cles,
-            point_depart=parametres.get("depart_point"),
-            point_arrivee=parametres.get("arrivee_point"),
-        )
+        return 200, comparer_voyage(etapes, parametres.get("date"), cles)
     except ErreurDemande as erreur:
         return erreur.code, {"erreur": str(erreur)}
     except Exception:

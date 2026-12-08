@@ -1,17 +1,22 @@
 // Page de comparaison : vérifie le formulaire, interroge /comparer et affiche les options.
 //
-// Fonctionnement : le formulaire recharge la page avec ?depart=…&arrivee=…&date=… .
-// Au chargement, si ces trois paramètres sont dans l'adresse, on lance la comparaison.
+// Fonctionnement : le formulaire recharge la page avec ?depart=…&arrivee=…&date=…
+// (et etape1=…, etape2=… s'il y a des étapes). Au chargement, si ces paramètres sont
+// dans l'adresse, on lance la comparaison.
+//
+// Un voyage est une suite de segments : Paris → Barcelone → Madrid en compte deux.
+// Pour chaque segment, le serveur renvoie les options ; l'utilisateur en choisit une
+// par segment et la page additionne le prix, la durée et le CO₂.
 //
 // Sécurité : les textes reçus du serveur sont toujours insérés avec « textContent »,
 // jamais avec « innerHTML » (ils viennent de services extérieurs).
 
 // Ordre d'affichage et libellés des modes (ordre de la direction artistique).
 const MODES = {
-  train: { nom: "Train", note: "De centre à centre" },
-  bus: { nom: "Car", note: "Car longue distance, de centre à centre" },
-  voiture: { nom: "Voiture", note: "Une personne à bord, voiture thermique" },
-  avion: { nom: "Avion", note: "De centre à centre : trajets vers et depuis l'aéroport et temps d'aéroport compris" },
+  train: { nom: "Train", article: "le train", note: "De centre à centre" },
+  bus: { nom: "Car", article: "le car", note: "Car longue distance, de centre à centre" },
+  voiture: { nom: "Voiture", article: "la voiture", note: "Une personne à bord, voiture thermique" },
+  avion: { nom: "Avion", article: "l'avion", note: "De centre à centre : trajets vers et depuis l'aéroport et temps d'aéroport compris" },
 };
 
 // Pictogrammes décoratifs (le nom du mode est toujours écrit à côté).
@@ -22,8 +27,14 @@ const PICTOS = {
   avion: '<path d="M10 2.5c.8 0 1.3.9 1.3 2v3.2l5.2 3.3v1.6l-5.2-1.6v3.2l1.7 1.3v1.2L10 16l-3 .7v-1.2l1.7-1.3V11l-5.2 1.6V11l5.2-3.3V4.5c0-1.1.5-2 1.3-2z"/>',
 };
 
+// Les trois raccourcis d'un voyage, dans l'ordre d'affichage (mêmes noms que le serveur).
+const RACCOURCIS = { moins_emetteur: "Le moins émetteur", plus_rapide: "Le plus rapide", moins_cher: "Le moins cher" };
+
+// 5 étapes au plus entre le départ et l'arrivée, soit 6 segments (même plafond que le serveur).
+const ETAPES_MAX = 5;
 
 const formulaire = document.getElementById("recherche");
+// Tous les champs du formulaire, par nom. Les étapes (etape1, etape2…) s'y ajoutent.
 const champs = {
   depart: document.getElementById("depart"),
   arrivee: document.getElementById("arrivee"),
@@ -33,7 +44,8 @@ const etat = document.getElementById("etat");
 const encartErreur = document.getElementById("erreur");
 // Zone du formulaire où l'on demande « quelle ville ? » quand un nom en désigne plusieurs.
 const zoneChoix = document.getElementById("choix-lieux");
-const ROLES = { depart: "de départ", arrivee: "d'arrivée" };
+const boutonAjouter = document.getElementById("ajouter-etape");
+const champArrivee = document.getElementById("champ-arrivee");
 
 // --- Petits outils ---
 
@@ -85,6 +97,25 @@ function estEstimee(source) {
   return /barème|repli/i.test(source || "");
 }
 
+// --- Lieux du voyage : départ, étapes, arrivée ---
+
+// Noms des étapes présentes dans le formulaire : ["etape1", "etape2"…].
+function nomsDesEtapes() {
+  return Object.keys(champs).filter((nom) => nom.startsWith("etape")).sort();
+}
+
+// Noms de tous les champs de ville, dans l'ordre du voyage.
+function nomsDesVilles() {
+  return ["depart", ...nomsDesEtapes(), "arrivee"];
+}
+
+// « de départ », « de l'étape 2 », « d'arrivée » : pour les questions et les messages.
+function roleDuLieu(nom) {
+  if (nom === "depart") return "de départ";
+  if (nom === "arrivee") return "d'arrivée";
+  return `de l'étape ${nom.replace("etape", "")}`;
+}
+
 // --- Formulaire ---
 
 function montrerErreurChamp(nom, message) {
@@ -103,11 +134,12 @@ function montrerErreurChamp(nom, message) {
 
 // Renvoie le premier champ en erreur, ou null si tout est correct.
 function verifierFormulaire() {
-  const erreurs = {
-    depart: champs.depart.value.trim() ? "" : "Renseignez une ville de départ.",
-    arrivee: champs.arrivee.value.trim() ? "" : "Renseignez une ville d'arrivée.",
-    date: "",
-  };
+  const erreurs = { depart: champs.depart.value.trim() ? "" : "Renseignez une ville de départ." };
+  for (const nom of nomsDesEtapes()) {
+    erreurs[nom] = champs[nom].value.trim() ? "" : "Renseignez cette étape, ou retirez-la.";
+  }
+  erreurs.arrivee = champs.arrivee.value.trim() ? "" : "Renseignez une ville d'arrivée.";
+  erreurs.date = "";
   if (!champs.date.value) {
     erreurs.date = "Choisissez la date du voyage.";
   } else if (champs.date.value < aujourdhui()) {
@@ -157,6 +189,11 @@ function memoriserPosition(nom, position) {
   zoneChoix.append(cache);
 }
 
+function positionMemorisee(nom) {
+  const cache = zoneChoix.querySelector(`input[name="${nom}_point"]`);
+  return cache ? cache.value : null;
+}
+
 function oublierQuestion(nom) {
   zoneChoix.querySelectorAll(`fieldset[data-champ="${nom}"]`).forEach((element) => element.remove());
 }
@@ -169,8 +206,9 @@ async function chargerPropositions(nom, texte) {
   } catch (erreur) {
     return; // pas de propositions : on peut toujours taper le nom en entier
   }
-  // Les réponses peuvent arriver dans le désordre : on ignore celle d'un texte déjà modifié.
-  if (champs[nom].value.trim() !== texte) return;
+  // Les réponses peuvent arriver dans le désordre : on ignore celle d'un texte déjà modifié
+  // (ou d'un champ retiré entre-temps).
+  if (!champs[nom] || champs[nom].value.trim() !== texte) return;
   propositions[nom] = new Map(lieux.map((lieu) => [lieu.nom, lieu]));
   const menu = document.getElementById(`propositions-${nom}`);
   menu.replaceChildren(...lieux.map((lieu) => {
@@ -207,7 +245,7 @@ function afficherChoix(aPreciser) {
     const groupe = creer("fieldset", "choix");
     groupe.dataset.champ = nom;
     groupe.setAttribute("aria-describedby", `erreur-choix-${nom}`);
-    groupe.append(creer("legend", "", `Plusieurs villes s'appellent « ${champs[nom].value.trim()} ». Laquelle est votre ville ${ROLES[nom]} ?`));
+    groupe.append(creer("legend", "", `Plusieurs villes s'appellent « ${champs[nom].value.trim()} ». Laquelle est votre ville ${roleDuLieu(nom)} ?`));
     lieux.forEach((lieu, rang) => {
       const ligne = creer("div", "choix-ligne");
       const bouton = creer("input");
@@ -237,6 +275,85 @@ function afficherChoix(aPreciser) {
   zoneChoix.querySelector("fieldset input").focus(); // amène le clavier sur la question
 }
 
+// --- Étapes : ajouter et retirer des lieux entre le départ et l'arrivée ---
+
+// Ce que contiennent les champs d'étape en ce moment : [{ nom, point }, …].
+function lireEtapes() {
+  return nomsDesEtapes().map((nom) => ({ nom: champs[nom].value, point: positionMemorisee(nom) }));
+}
+
+// Fabrique le champ d'une étape, sur le modèle des champs « Départ » et « Arrivée ».
+function construireChampEtape(numero, etape) {
+  const nom = `etape${numero}`;
+  const bloc = creer("div", "champ champ-etape");
+  const etiquette = creer("label", "", `Étape ${numero}`);
+  etiquette.htmlFor = nom;
+
+  const ligne = creer("div", "champ-ligne");
+  const champ = creer("input");
+  champ.id = nom;
+  champ.name = nom;
+  champ.type = "text";
+  champ.autocomplete = "off";
+  champ.placeholder = "Ville où vous passez";
+  champ.value = etape.nom;
+  champ.setAttribute("list", `propositions-${nom}`);
+  champ.setAttribute("aria-describedby", `aide-villes erreur-${nom}`);
+  champ.addEventListener("input", () => surSaisie(nom));
+
+  const retirer = creer("button", "bouton-retirer", "Retirer");
+  retirer.type = "button";
+  retirer.setAttribute("aria-label", `Retirer l'étape ${numero}`);
+  retirer.addEventListener("click", () => {
+    const etapes = lireEtapes();
+    etapes.splice(numero - 1, 1);
+    dessinerEtapes(etapes);
+    etat.textContent = `Étape ${numero} retirée. ${etapes.length} étape${etapes.length > 1 ? "s" : ""} entre le départ et l'arrivée.`;
+    boutonAjouter.focus(); // le bouton cliqué a disparu : on garde le clavier dans le formulaire
+  });
+  ligne.append(champ, retirer);
+
+  const menu = creer("datalist");
+  menu.id = `propositions-${nom}`;
+  const erreur = creer("p", "message-erreur");
+  erreur.id = `erreur-${nom}`;
+  erreur.hidden = true;
+  bloc.append(etiquette, ligne, menu, erreur);
+
+  champs[nom] = champ;
+  propositions[nom] = new Map();
+  if (etape.point) memoriserPosition(nom, etape.point);
+  return bloc;
+}
+
+// Redessine toutes les étapes à partir d'une liste : c'est ce qui les renumérote
+// proprement (etape1, etape2…) quand on en retire une au milieu.
+function dessinerEtapes(etapes) {
+  for (const nom of nomsDesEtapes()) {
+    oublierPosition(nom);
+    oublierQuestion(nom);
+    clearTimeout(minuteries[nom]);
+    delete champs[nom];
+    delete propositions[nom];
+  }
+  formulaire.querySelectorAll(".champ-etape").forEach((bloc) => bloc.remove());
+  etapes.forEach((etape, rang) => champArrivee.before(construireChampEtape(rang + 1, etape)));
+  // Au plafond, le bouton est désactivé et dit pourquoi.
+  boutonAjouter.disabled = etapes.length >= ETAPES_MAX;
+  document.getElementById("aide-etapes").textContent = etapes.length >= ETAPES_MAX
+    ? `Vous avez atteint le maximum de ${ETAPES_MAX} étapes.`
+    : `Facultatif : jusqu'à ${ETAPES_MAX} étapes entre le départ et l'arrivée.`;
+}
+
+boutonAjouter.addEventListener("click", () => {
+  const etapes = lireEtapes();
+  if (etapes.length >= ETAPES_MAX) return;
+  etapes.push({ nom: "", point: null });
+  dessinerEtapes(etapes);
+  etat.textContent = `Étape ${etapes.length} ajoutée.`;
+  champs[`etape${etapes.length}`].focus();
+});
+
 formulaire.addEventListener("submit", (evenement) => {
   const premierChampEnErreur = verifierFormulaire();
   if (premierChampEnErreur) {
@@ -246,7 +363,7 @@ formulaire.addEventListener("submit", (evenement) => {
   // Sinon on laisse le navigateur recharger la page avec les paramètres dans l'adresse.
 });
 
-// --- Affichage des résultats ---
+// --- Affichage d'une option ---
 
 function construirePicto(mode) {
   const pastille = creer("span", "picto");
@@ -309,15 +426,19 @@ function sourceCourte(source) {
   return source.replace(/ \(cache du [^)]*\)/, "").split(/, | : /)[0];
 }
 
-function construireOption(option, badges, reponse) {
+// Fabrique la carte d'une option.
+// « choix » n'est fourni que dans un voyage à plusieurs segments : il ajoute le bouton
+// radio qui sert à retenir ce mode pour le segment ({ groupe, libelle, surChoix }).
+function construireOption(option, badges, reponse, choix) {
   const facteurs = reponse.facteurs;
   const mode = MODES[option.mode];
   const carte = creer("li", "carte option");
+  carte.dataset.mode = option.mode;
 
   // En-tête : pictogramme, nom du mode, badges éventuels.
   const tete = creer("div", "option-tete");
   const nom = creer("div", "option-nom");
-  nom.append(creer("h3", "", mode.nom));
+  nom.append(creer("h4", "", mode.nom));
   if (badges.length) {
     const liste = creer("ul", "badges");
     badges.forEach((badge) => liste.append(creer("li", "badge", badge)));
@@ -396,6 +517,18 @@ function construireOption(option, badges, reponse) {
   sources.append(liste);
 
   carte.append(tete);
+  if (choix) {
+    // Bouton radio : un seul mode par segment. L'état « choisi » est porté par le bouton
+    // lui-même, le cadre plus épais de la carte ne fait que le souligner.
+    const ligne = creer("label", "choisir");
+    const bouton = creer("input");
+    bouton.type = "radio";
+    bouton.name = choix.groupe;
+    bouton.value = option.mode;
+    bouton.addEventListener("change", choix.surChoix);
+    ligne.append(bouton, creer("span", "", choix.libelle));
+    carte.append(ligne);
+  }
   // Mises en garde propres à cette option (par exemple : vol direct non vérifié).
   for (const remarque of option.remarques || []) {
     const bloc = creer("p", "remarque");
@@ -420,43 +553,197 @@ function calculerBadges(options) {
   return badges;
 }
 
-function afficherResultats(reponse) {
+// --- Voyage en plusieurs segments : choix d'un mode par segment et totaux ---
+
+// Additionne les options choisies (une par segment). Même règle que backend/voyage.py :
+// tout s'additionne, et la durée compte en plus une attente entre deux segments.
+function totaliser(options, reponse) {
+  const somme = (lire) => options.reduce((total, option) => total + lire(option), 0);
+  const distance = somme((o) => o.distance_km);
+  const co2 = somme((o) => o.co2_kg);
+  const attente = reponse.attente_entre_segments_min * (options.length - 1);
+  const intensite = co2 / distance * 1000;
+  // Niveau du voyage entier : premier niveau dont le seuil dépasse l'intensité moyenne.
+  const niveau = reponse.niveaux.find((n) => n.en_dessous_de === null || intensite < n.en_dessous_de);
+  const budget = reponse.budget_carbone;
+  return {
+    prix_min: somme((o) => o.prix_min),
+    prix_max: somme((o) => o.prix_max),
+    duree_min: somme((o) => o.duree_min) + attente,
+    attente_totale_min: attente,
+    co2_kg: co2,
+    intensite_g_pkm: intensite,
+    niveau: niveau.lettre,
+    niveau_libelle: niveau.libelle,
+    incertitude: options.every((o) => o.incertitude)
+      ? [somme((o) => o.incertitude[0]), somme((o) => o.incertitude[1])]
+      : null,
+    part_budget_pct: budget ? co2 / budget.valeur_kg_par_an * 100 : null,
+  };
+}
+
+// Modes actuellement choisis, un par segment : ["train", "bus"].
+function modesChoisis(reponse) {
+  return reponse.segments.map((segment, rang) => {
+    const coche = document.querySelector(`input[name="segment-${rang}"]:checked`);
+    return coche ? coche.value : null;
+  });
+}
+
+// Recalcule et réécrit le total du voyage d'après les modes choisis.
+function afficherTotal(reponse) {
+  const modes = modesChoisis(reponse);
+  const options = reponse.segments.map((segment, rang) => segment.options.find((o) => o.mode === modes[rang]));
+  const total = totaliser(options, reponse);
+
+  // La carte choisie de chaque segment est encadrée.
+  document.querySelectorAll("#segments .option").forEach((carte) => {
+    carte.classList.toggle("selectionnee", carte.querySelector(".choisir input").checked);
+  });
+  // Un raccourci est « enfoncé » quand la sélection actuelle est exactement la sienne.
+  for (const bouton of document.querySelectorAll("#raccourcis button")) {
+    const cible = reponse.raccourcis[bouton.dataset.raccourci].modes;
+    bouton.setAttribute("aria-pressed", String(cible.join() === modes.join()));
+  }
+
+  const valeurs = document.getElementById("totaux");
+  const co2 = creer("div", "co2");
+  const texteCo2 = creer("div");
+  texteCo2.append(
+    creer("span", "chiffre", `${ecrireKg(total.co2_kg)} CO₂e`),
+    creer("span", "precision", `Niveau ${total.niveau}, ${total.niveau_libelle} · ${nombre(total.intensite_g_pkm, 1)} g par km en moyenne`),
+  );
+  co2.append(construireLettre(total.niveau), texteCo2);
+  const blocCo2 = [co2, creer("span", "precision", total.incertitude
+    ? `Fourchette : ${ecrireKg(total.incertitude[0])} à ${ecrireKg(total.incertitude[1])} selon les hypothèses`
+    : "Fourchette d'incertitude non disponible pour ce total")];
+  if (reponse.budget_carbone && total.part_budget_pct !== null) {
+    blocCo2.push(construireBudget(total.part_budget_pct, reponse.budget_carbone));
+  }
+  valeurs.replaceChildren(
+    construireValeur("Prix total", [
+      creer("span", "chiffre", `${nombre(total.prix_min)} à ${nombre(total.prix_max)} €`),
+      creer("span", "precision", "Prix indicatif, par personne"),
+    ]),
+    construireValeur("Durée totale", [
+      creer("span", "chiffre", ecrireDuree(total.duree_min)),
+      creer("span", "precision", `Dont ${ecrireDuree(total.attente_totale_min)} d'attente entre les segments (estimation)`),
+    ]),
+    construireValeur("CO₂ total par personne", blocCo2),
+  );
+
+  // Rappel des modes choisis, segment par segment, et annonce pour les lecteurs d'écran.
+  const recap = reponse.segments.map((segment, rang) =>
+    `${segment.depart.ville} → ${segment.arrivee.ville} : ${MODES[modes[rang]].nom.toLowerCase()}`);
+  document.getElementById("recap-voyage").replaceChildren(...recap.map((texte) => creer("li", "", texte)));
+  document.getElementById("annonce-total").textContent =
+    `Total du voyage : ${nombre(total.prix_min)} à ${nombre(total.prix_max)} euros, ${ecrireDuree(total.duree_min)}, ${ecrireKg(total.co2_kg)} de CO₂e, niveau ${total.niveau}.`;
+}
+
+// Coche, dans chaque segment, le mode d'un raccourci (ou d'une liste de modes), puis met le total à jour.
+function appliquerModes(modes, reponse) {
+  modes.forEach((mode, rang) => {
+    const bouton = document.querySelector(`input[name="segment-${rang}"][value="${mode}"]`);
+    if (bouton) bouton.checked = true;
+  });
+  afficherTotal(reponse);
+}
+
+// Prépare la carte « Votre voyage » : les trois raccourcis, puis le total.
+function afficherVoyage(reponse) {
+  const carte = document.getElementById("voyage");
+  const plusieurs = reponse.segments.length > 1;
+  carte.hidden = !plusieurs;
+  if (!plusieurs) return;
+
+  const impossible = document.getElementById("voyage-impossible");
+  const contenu = document.getElementById("voyage-contenu");
+  // Un segment sans aucune option : on ne peut pas additionner, et on le dit.
+  impossible.hidden = reponse.raccourcis !== null;
+  contenu.hidden = reponse.raccourcis === null;
+  if (reponse.raccourcis === null) return;
+
+  const zone = document.getElementById("raccourcis");
+  zone.replaceChildren(...Object.entries(RACCOURCIS).map(([nom, libelle]) => {
+    const bouton = creer("button", "bouton bouton-secondaire", libelle);
+    bouton.type = "button";
+    bouton.dataset.raccourci = nom;
+    bouton.setAttribute("aria-pressed", "false");
+    bouton.addEventListener("click", () => appliquerModes(reponse.raccourcis[nom].modes, reponse));
+    return bouton;
+  }));
+  // Au départ, le voyage le moins émetteur est présélectionné.
+  appliquerModes(reponse.raccourcis.moins_emetteur.modes, reponse);
+}
+
+// --- Affichage des résultats ---
+
+// Fabrique le bloc d'un segment : son titre, ses cartes, ses modes sans option.
+function construireSegment(segment, rang, reponse) {
+  const plusieurs = reponse.segments.length > 1;
   const ordre = Object.keys(MODES);
-  const options = reponse.options
+  const options = segment.options
     .filter((option) => MODES[option.mode])
     .sort((a, b) => ordre.indexOf(a.mode) - ordre.indexOf(b.mode));
   const badges = calculerBadges(options);
+  const trajet = `${segment.depart.ville} → ${segment.arrivee.ville}`;
 
-  const depart = reponse.depart.ville;
-  const arrivee = reponse.arrivee.ville;
+  const bloc = creer("section", "segment");
+  const titre = creer("h3", "", plusieurs ? `Segment ${rang + 1} : ${trajet}` : "Les options");
+  titre.id = `titre-segment-${rang}`;
+  bloc.setAttribute("aria-labelledby", titre.id);
+  bloc.append(titre);
+  if (plusieurs) bloc.append(creer("p", "meta", "Choisissez un mode pour ce segment : le total du voyage se met à jour."));
+
+  const liste = creer("ul", "options");
+  liste.append(...options.map((option) => construireOption(option, badges[option.mode], reponse, plusieurs ? {
+    groupe: `segment-${rang}`,
+    libelle: `Choisir ${MODES[option.mode].article} pour ${trajet}`,
+    surChoix: () => afficherTotal(reponse),
+  } : null)));
+  bloc.append(liste);
+
+  // Modes sans option : on le dit, avec la raison.
+  const absents = Object.entries(segment.sans_option || {});
+  if (absents.length || !options.length) {
+    const encart = creer("div", "carte");
+    encart.append(creer("h4", "", options.length ? "Modes sans option pour ce trajet" : "Aucune option pour ce trajet"));
+    const lignes = creer("ul", "liste");
+    for (const [mode, raison] of absents) {
+      const ligne = creer("li");
+      ligne.append(creer("strong", "", `${MODES[mode] ? MODES[mode].nom : mode} : `), raison);
+      lignes.append(ligne);
+    }
+    encart.append(lignes);
+    bloc.append(encart);
+  }
+  return bloc;
+}
+
+function afficherResultats(reponse) {
+  const villes = reponse.etapes.map((lieu) => lieu.ville).join(" → ");
+  const nombreDeSegments = reponse.segments.length;
   const titre = document.getElementById("titre-resultats");
-  titre.textContent = `${depart} → ${arrivee}`;
-  document.title = `${depart} → ${arrivee} · [NOM]`;
-  const pluriel = options.length > 1 ? "s" : "";
-  document.getElementById("resume").textContent =
-    `${ecrireDate(reponse.date)} · 1 personne · aller simple · ${options.length} option${pluriel}`;
+  titre.textContent = villes;
+  document.title = `${villes} · [NOM]`;
+  const nombreOptions = reponse.segments[0].options.length;
+  document.getElementById("resume").textContent = nombreDeSegments > 1
+    ? `${ecrireDate(reponse.date)} · 1 personne · aller simple · ${nombreDeSegments} segments`
+    : `${ecrireDate(reponse.date)} · 1 personne · aller simple · ${nombreOptions} option${nombreOptions > 1 ? "s" : ""}`;
 
   // Le lieu retenu s'affiche en toutes lettres (ville, région, pays) dans les champs du
   // haut : c'est là qu'on le lit, et là qu'on le modifie. Sa position est gardée, pour
   // qu'une nouvelle recherche (autre date, par exemple) reparte de la même ville.
-  for (const nom of ["depart", "arrivee"]) {
-    champs[nom].value = reponse[nom].nom;
-    memoriserPosition(nom, `${reponse[nom].lon},${reponse[nom].lat}`);
-  }
+  nomsDesVilles().forEach((nom, rang) => {
+    champs[nom].value = reponse.etapes[rang].nom;
+    memoriserPosition(nom, `${reponse.etapes[rang].lon},${reponse.etapes[rang].lat}`);
+  });
 
-  const liste = document.getElementById("options");
-  liste.replaceChildren(...options.map((option) => construireOption(option, badges[option.mode], reponse)));
+  document.getElementById("segments").replaceChildren(
+    ...reponse.segments.map((segment, rang) => construireSegment(segment, rang, reponse)),
+  );
+  afficherVoyage(reponse);
   afficherEchelle(reponse);
-
-  // Modes sans option : on le dit, avec la raison.
-  const absents = Object.entries(reponse.sans_option || {});
-  const listeAbsents = document.getElementById("liste-sans-option");
-  listeAbsents.replaceChildren(...absents.map(([mode, raison]) => {
-    const ligne = creer("li");
-    ligne.append(creer("strong", "", `${MODES[mode] ? MODES[mode].nom : mode} : `), raison);
-    return ligne;
-  }));
-  document.getElementById("sans-option").hidden = absents.length === 0;
 
   document.getElementById("avertissements").replaceChildren(
     ...(reponse.avertissements || []).map((texte) => creer("li", "", texte)),
@@ -465,7 +752,9 @@ function afficherResultats(reponse) {
   document.getElementById("presentation").hidden = true;
   document.getElementById("reperes").hidden = true;
   document.getElementById("resultats").hidden = false;
-  etat.textContent = `${options.length} option${pluriel} trouvée${pluriel} pour ${depart} → ${arrivee}.`;
+  etat.textContent = nombreDeSegments > 1
+    ? `${nombreDeSegments} segments comparés pour ${villes}.`
+    : `${nombreOptions} option${nombreOptions > 1 ? "s" : ""} trouvée${nombreOptions > 1 ? "s" : ""} pour ${villes}.`;
   titre.focus(); // amène le clavier et le lecteur d'écran au début des résultats
 }
 
@@ -498,7 +787,7 @@ function afficherErreur(message) {
 async function comparer(parametres) {
   encartErreur.hidden = true;
   etat.textContent = "Comparaison en cours… La première recherche d'un trajet peut prendre quelques secondes.";
-  const bouton = formulaire.querySelector("button");
+  const bouton = formulaire.querySelector('button[type="submit"]');
   bouton.disabled = true;
   // Étape 1 : interroger le serveur. Seule une panne de réseau arrive dans ce « catch ».
   let reponse;
@@ -535,15 +824,25 @@ async function comparer(parametres) {
 champs.date.min = aujourdhui();
 
 const parametres = new URLSearchParams(window.location.search);
+// Les étapes écrites dans l'adresse (etape1, etape2…) sont remises dans le formulaire.
+const etapesDeLAdresse = [];
+for (let numero = 1; numero <= ETAPES_MAX; numero += 1) {
+  const nom = (parametres.get(`etape${numero}`) || "").trim();
+  if (nom) etapesDeLAdresse.push({ nom, point: parametres.get(`etape${numero}_point`) });
+}
+dessinerEtapes(etapesDeLAdresse);
+
 if (parametres.has("depart") || parametres.has("arrivee") || parametres.has("date")) {
   // On remet la recherche dans le formulaire, pour pouvoir la modifier.
-  for (const nom of Object.keys(champs)) {
+  for (const nom of ["depart", "arrivee", "date"]) {
     champs[nom].value = parametres.get(nom) || "";
   }
   for (const nom of ["depart", "arrivee"]) {
     if (parametres.get(`${nom}_point`)) memoriserPosition(nom, parametres.get(`${nom}_point`));
   }
   if (verifierFormulaire() === null) {
-    comparer(parametres.toString());
+    // On envoie le formulaire tel qu'il est maintenant : les étapes y sont renumérotées
+    // sans trou, même si l'adresse en sautait une.
+    comparer(new URLSearchParams(new FormData(formulaire)).toString());
   }
 }

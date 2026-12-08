@@ -3,8 +3,14 @@
 Toutes les sources (OpenRouteService, Travel Impact Model, Transitous, barème)
 sont ramenées à ce même format : voir le tableau « Format commun » de CLAUDE.md.
 
-Reste à écrire : Voyage (liste d'étapes, 6 segments au maximum) et Segment
-(trajet entre deux étapes, avec ses options).
+Le voyage et ses segments ne sont pas des classes : ce sont les dictionnaires renvoyés
+par comparateur.comparer_voyage, prêts à partir en JSON.
+
+    voyage  = {"etapes": [lieux], "segments": [segment, ...], "raccourcis": {...}, ...}
+    segment = {"depart": lieu, "arrivee": lieu, "options": [option, ...], "sans_option": {...}}
+
+Les totaux d'un voyage (une option par segment, 6 segments au plus) sont calculés
+dans voyage.py.
 """
 
 from dataclasses import dataclass, field

@@ -36,8 +36,8 @@
       <p class="chapeau">Comparez le prix, la durée et le CO₂. Choisissez ce qui compte pour vous.</p>
     </section>
 
-    <!-- Le formulaire recharge cette page avec ?depart=…&arrivee=…&date=… :
-         l'adresse d'une comparaison peut donc être copiée et partagée. -->
+    <!-- Le formulaire recharge cette page avec ?depart=…&arrivee=…&date=… (et etape1=…
+         s'il y a des étapes) : l'adresse d'une comparaison peut donc être copiée et partagée. -->
     <form id="recherche" class="carte recherche" action="index.html" method="get" novalidate aria-labelledby="titre-recherche">
       <h2 id="titre-recherche" class="surtitre">Votre trajet</h2>
       <div class="champs">
@@ -49,7 +49,8 @@
           <datalist id="propositions-depart"></datalist>
           <p id="erreur-depart" class="message-erreur" hidden></p>
         </div>
-        <div class="champ">
+        <!-- Les étapes ajoutées par app.js viennent se placer juste avant ce champ. -->
+        <div class="champ" id="champ-arrivee">
           <label for="arrivee">Arrivée</label>
           <input id="arrivee" name="arrivee" type="text" autocomplete="off" required
                  placeholder="Ville, par exemple Lyon" list="propositions-arrivee"
@@ -63,6 +64,10 @@
           <p id="erreur-date" class="message-erreur" hidden></p>
         </div>
       </div>
+      <div class="ajout-etape">
+        <button type="button" id="ajouter-etape" class="bouton bouton-secondaire" aria-describedby="aide-etapes">+ Ajouter une étape</button>
+        <p id="aide-etapes" class="aide"></p>
+      </div>
       <!-- Rempli par app.js quand plusieurs villes portent le même nom : l'utilisateur choisit. -->
       <div id="choix-lieux" class="choix-lieux"></div>
       <button type="submit" class="bouton bouton-principal">
@@ -70,7 +75,7 @@
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
       </button>
       <p id="aide-villes" class="aide">Tapez au moins trois lettres : des villes vous sont proposées, avec leur région et leur pays.</p>
-      <p class="aide">Un seul trajet, pour une personne, en aller simple.</p>
+      <p class="aide">Pour une personne, en aller simple.</p>
     </form>
 
     <!-- Messages d'état (chargement, nombre de résultats) : lus par les lecteurs d'écran. -->
@@ -82,12 +87,25 @@
     <section id="resultats" aria-labelledby="titre-resultats" hidden>
       <h2 id="titre-resultats" tabindex="-1"></h2>
       <p id="resume" class="meta"></p>
-      <ul id="options" class="options"></ul>
 
-      <div id="sans-option" class="carte" hidden>
-        <h3>Modes sans option pour ce trajet</h3>
-        <ul id="liste-sans-option" class="liste"></ul>
+      <!-- Total du voyage : affiché seulement quand il y a plusieurs segments. -->
+      <div id="voyage" class="carte voyage" hidden>
+        <h3>Votre voyage</h3>
+        <p id="voyage-impossible" hidden>Un des segments n'a aucune option : le total du voyage ne peut pas être calculé.</p>
+        <div id="voyage-contenu">
+          <p>Choisissez un mode pour chaque segment, plus bas, ou partez d'un de ces trois voyages :</p>
+          <div id="raccourcis" class="raccourcis" role="group" aria-label="Voyages proposés"></div>
+          <dl id="totaux" class="valeurs totaux"></dl>
+          <h4>Modes choisis</h4>
+          <ul id="recap-voyage" class="liste"></ul>
+          <p class="meta">Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre. La durée compte en plus une attente entre deux segments.</p>
+          <!-- Annonce du nouveau total aux lecteurs d'écran, à chaque changement de mode. -->
+          <p id="annonce-total" class="visuellement-cache" role="status"></p>
+        </div>
       </div>
+
+      <!-- Un bloc par segment (un seul pour un trajet simple), rempli par app.js. -->
+      <div id="segments"></div>
 
       <div class="carte">
         <h3>Lire le niveau CO₂</h3>

@@ -53,6 +53,8 @@ class TestOptionVoiture(TestAdaptateur):
         faux_appel = self.simuler_reponse(REPONSE_ITINERAIRE)
         ors.option_voiture(PARIS, LYON, "fausse-cle")
 
+        # L'ancienne adresse (api.openrouteservice.org) a été fermée fin novembre 2026.
+        self.assertEqual(faux_appel.call_args.args[0], "https://api.heigit.org/openrouteservice/v2/directions/driving-car")
         arguments = faux_appel.call_args.kwargs
         self.assertEqual(arguments["entetes"], {"Authorization": "fausse-cle"})
         self.assertEqual(arguments["corps"], {"coordinates": [PARIS, LYON]})  # [longitude, latitude]
@@ -120,6 +122,7 @@ class TestChercherLieux(TestAdaptateur):
         faux_appel = self.simuler_reponse(REPONSE_LYON)
         ors.chercher_lieux("Lyon", "fausse-cle")
         url = faux_appel.call_args.args[0]
+        self.assertIn("https://api.heigit.org/pelias/v1/search?", url)
         self.assertIn("text=Lyon", url)
         self.assertIn("layers=locality", url)  # des villes seulement
         self.assertIn("size=10", url)  # plusieurs résultats, pour voir les homonymes
@@ -167,7 +170,7 @@ class TestSuggererLieux(TestAdaptateur):
         faux_appel = self.simuler_reponse(self.REPONSE)
         ors.suggerer_lieux("Bres", "fausse-cle")
         url = faux_appel.call_args.args[0]
-        self.assertIn("/geocode/autocomplete?", url)
+        self.assertIn("https://api.heigit.org/pelias/v1/autocomplete?", url)
         self.assertIn("text=Bres", url)
         self.assertIn("layers=locality", url)
         self.assertIn("lang=fr", url)

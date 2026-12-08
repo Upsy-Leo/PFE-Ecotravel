@@ -163,6 +163,12 @@ def charger_bareme(chemin=FICHIER_BAREME):
         return json.load(fichier)["modes"]
 
 
+def charger_reglages_voyage(chemin=FICHIER_BAREME):
+    """Réglages d'un voyage en plusieurs segments (temps d'attente entre deux segments)."""
+    with open(chemin, encoding="utf-8") as fichier:
+        return json.load(fichier)["voyage"]
+
+
 def estimer_distance_km(mode, depart, arrivee):
     """Distance estimée : vol d'oiseau × coefficient de détour du barème."""
     return distance_vol_oiseau_km(depart, arrivee) * charger_bareme()[mode]["coefficient_detour"]
