@@ -17,6 +17,12 @@ Règle (réglages dans donnees/disponibilites.json, « avion », à valider en �
   comparateur qui le demande, avec « grands_seulement ».
 Le fichier ne dit ni quel aéroport a le plus de vols, ni vers où l'on peut voler :
 c'est le Travel Impact Model qui sert ensuite à écarter les paires sans vol connu.
+
+Pour deviner l'aéroport principal d'une ville (fonction « classer_par_importance »), on
+prend, parmi les aéroports presque aussi proches que le plus proche (30 km de plus au
+maximum), celui qui a la plus longue piste. À Paris, cela donne Roissy avant Orly ; à
+New York, JFK avant LaGuardia ; à Ajaccio, l'aéroport d'Ajaccio et non Figari, à 56 km.
+Ce n'est qu'un indice : la longueur d'une piste ne mesure pas le trafic.
 """
 
 import csv
@@ -46,10 +52,24 @@ def charger_aeroports(chemin=FICHIER_AEROPORTS):
                 "iata": ligne["iata_code"],
                 "nom": ligne["name"],
                 "grand": ligne["type"] == "large_airport",
+                # Longueur de la plus longue piste, en mètres (0 si le fichier ne la donne pas).
+                "piste_m": int(ligne["piste_max_m"] or 0),
                 "point": [float(ligne["longitude_deg"]), float(ligne["latitude_deg"])],
             }
             for ligne in csv.DictReader(fichier)
         ]
+
+
+def classer_par_importance(proches):
+    """Range des aéroports proches d'une même ville, le plus probable aéroport principal d'abord.
+
+    D'abord ceux qui ne sont pas à plus de « paire_de_calcul_ecart_km » de plus que le plus
+    proche, par longueur de piste décroissante ; ensuite les autres, de la même façon.
+    """
+    if not proches:
+        return []
+    limite_km = min(aeroport["eloignement_km"] for aeroport in proches) + charger_reglages()["paire_de_calcul_ecart_km"]
+    return sorted(proches, key=lambda aeroport: (aeroport["eloignement_km"] > limite_km, -aeroport["piste_m"]))
 
 
 def aeroports_proches(point, grands_seulement=False, chemin=FICHIER_AEROPORTS):
@@ -57,7 +77,7 @@ def aeroports_proches(point, grands_seulement=False, chemin=FICHIER_AEROPORTS):
 
     grands_seulement  ne garder que les grands aéroports (pour un long vol)
 
-    Chaque aéroport est un dictionnaire {"iata", "nom", "grand", "point", "eloignement_km"}.
+    Chaque aéroport est un dictionnaire {"iata", "nom", "grand", "piste_m", "point", "eloignement_km"}.
     La liste est vide s'il n'y a aucun aéroport à moins de 100 km.
     """
     reglages = charger_reglages()

@@ -12,7 +12,8 @@ Pour chaque trajet de la partie « tous_modes » du fichier, il enregistre :
 - « releve »  : ce que les sources ont répondu (distance et durée en voiture, durée en
                 train et en car ; null si la source dit qu'il n'y a pas de trajet).
                 Pour l'avion : les paires d'aéroports que le Travel Impact Model connaît,
-                avec sa valeur en grammes, et le temps de trajet ville-aéroport ;
+                avec sa valeur en grammes, et le temps de trajet entre chaque ville et
+                l'aéroport de la paire de calcul ;
 - « attendu » : ce que le site en déduit pour chaque mode proposé (distance, durée,
                 prix, CO2, niveau) ;
 - « ordre_co2 » : les modes, du moins au plus émetteur.
@@ -63,10 +64,19 @@ def relever_avion(trajet, option, cles):
                 connus[f"{origine}-{destination}"] = grammes
     releve = {"vols_connus_g": connus, "acces_min": None}
     if option is not None:
-        depart, arrivee = option["aeroports"]
-        if depart["acces_min"] is None or arrivee["acces_min"] is None:
-            raise SystemExit(f"{trajet['nom']} : pas de temps de trajet vers l'aéroport (OpenRouteService). Rien n'est écrit.")
-        releve["acces_min"] = {"depart": round(depart["acces_min"], 1), "arrivee": round(arrivee["acces_min"], 1)}
+        # Les deux aéroports de la paire de calcul : ce sont eux qui portent le temps d'accès.
+        depart, arrivee = (
+            next(aeroport for aeroport in option["aeroports"][cote] if aeroport["de_calcul"]) for cote in ("depart", "arrivee")
+        )
+        # null : OpenRouteService n'a pas trouvé de route jusqu'à cet aéroport, le forfait le remplace.
+        releve["acces_min"] = {
+            cote: None if aeroport["acces_min"] is None else round(aeroport["acces_min"], 1)
+            for cote, aeroport in (("depart", depart), ("arrivee", arrivee))
+        }
+        for cote, minutes in releve["acces_min"].items():
+            if minutes is None:
+                print(f"  ATTENTION, {trajet['nom']} : pas de temps de trajet pour l'aéroport côté {cote} (forfait utilisé). "
+                      "Vérifier que ce n'est pas une panne d'OpenRouteService.")
     return releve
 
 
@@ -105,7 +115,7 @@ def relever(trajet, date, cles):
         for mode, option in options.items()
     }
     if "avion" in options:
-        attendu["avion"]["aeroports"] = "-".join(aeroport["iata"] for aeroport in options["avion"]["aeroports"])
+        attendu["avion"]["aeroports"] = "-".join(options["avion"]["aeroports"]["paire_de_calcul"])
     ordre = sorted(options, key=lambda mode: options[mode]["co2_kg"])
     return releve, attendu, ordre
 

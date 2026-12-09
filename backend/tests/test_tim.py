@@ -162,8 +162,16 @@ class TestRemarquesEtLien(TestAdaptateur):
     def test_lien_google_flights(self):
         # Adresse vérifiée à la main le 2026-12-10 : elle ouvre « Paris ORY – Lyon LYS, 16 déc., aller simple ».
         self.assertEqual(
-            tim.lien_google_flights("ORY", "LYS", "2026-12-16"),
+            tim.lien_google_flights(["ORY"], ["LYS"], "2026-12-16"),
             "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjYtMTItMTZqBRIDT1JZcgUSA0xZU0ABSAGYAQI&hl=fr",
+        )
+
+    def test_lien_google_flights_de_ville_a_ville(self):
+        # Plusieurs aéroports de chaque côté. Vérifiée à la main le 2026-12-09 : la page s'ouvre sur
+        # « Paris ORY, CDG, BVA – New York JFK, LGA, Newark EWR, 16 déc. ».
+        self.assertEqual(
+            tim.lien_google_flights(["ORY", "CDG", "BVA"], ["JFK", "EWR", "LGA"], "2026-12-16"),
+            "https://www.google.com/travel/flights/search?tfs=GjYSCjIwMjYtMTItMTZqBRIDT1JZagUSA0NER2oFEgNCVkFyBRIDSkZLcgUSA0VXUnIFEgNMR0FAAUgBmAEC&hl=fr",
         )
 
     def test_sans_date_pas_de_lien(self):

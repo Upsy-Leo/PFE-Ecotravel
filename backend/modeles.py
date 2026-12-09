@@ -47,9 +47,13 @@ class Option:
     #  "date_des_horaires": jour dont les horaires ont servi, "arret": « gare » ou « arrêt »}.
     # None s'il n'y en a pas.
     trajet: dict | None = None
-    # Avion : les deux aéroports retenus, celui du départ puis celui de l'arrivée. Pour chacun :
-    # {"iata", "nom", "type": « grand » ou « moyen », "distance_ville_km",
-    #  "acces_min": temps de trajet ville-aéroport, "acces_source": d'où il vient}.
-    aeroports: list | None = None
+    # Avion : le site raisonne de ville à ville, il ne sait pas de quel aéroport partent les vols.
+    # {"depart": [aéroports possibles de la ville de départ], "arrivee": [ceux de la ville d'arrivée],
+    #  "paire_de_calcul": [code du départ, code de l'arrivée]}
+    # Un aéroport : {"iata", "nom", "type": « grand » ou « moyen », "distance_ville_km",
+    #  "de_calcul": True s'il fait partie de la paire qui sert à calculer distance, CO2 et durée}.
+    # Les deux aéroports de la paire de calcul ont en plus "acces_min" (temps de trajet
+    # ville-aéroport, None si inconnu) et "acces_source".
+    aeroports: dict | None = None
     # Lien pour vérifier l'option chez un tiers : {"nom": "Google Flights", "url": ...}. None s'il n'y en a pas.
     verification: dict | None = None

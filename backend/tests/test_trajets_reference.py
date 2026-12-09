@@ -73,7 +73,10 @@ def sources_du_releve(releve):
         if "directions" in url and "radiuses" in corps:
             # Trajet entre une ville et son aéroport : le plus petit rayon est celui de la ville.
             sens = "depart" if corps["radiuses"][0] < corps["radiuses"][1] else "arrivee"
-            return {"routes": [{"summary": {"distance": 0.0, "duration": releve["avion"]["acces_min"][sens] * 60}}]}
+            minutes = releve["avion"]["acces_min"][sens]
+            if minutes is None:  # pas de route trouvée jusqu'à cet aéroport le jour du relevé
+                raise commun.ErreurSource("HTTP 404", corps='{"error":{"code":2009}}', code=404)
+            return {"routes": [{"summary": {"distance": 0.0, "duration": minutes * 60}}]}
         if "directions" in url:
             if releve["voiture"] is None:  # vraie forme du refus « pas de route »
                 raise commun.ErreurSource("HTTP 404", corps='{"error":{"code":2009}}', code=404)
@@ -132,8 +135,7 @@ class TestTrajetsTousModes(TestAdaptateur):
                 with self.subTest(trajet=trajet["nom"], mode=option["mode"]):
                     self.assertEqual(option["niveau"], attendu["niveau"])
                     if option["mode"] == "avion":
-                        retenus = "-".join(aeroport["iata"] for aeroport in option["aeroports"])
-                        self.assertEqual(retenus, attendu["aeroports"])
+                        self.assertEqual("-".join(option["aeroports"]["paire_de_calcul"]), attendu["aeroports"])
                     for champ in ("distance_km", "duree_min", "co2_kg", "prix_min", "prix_max"):
                         # Au moins 1 d'écart toléré : les valeurs du fichier sont arrondies.
                         marge = max(attendu[champ] * tolerance, 1)

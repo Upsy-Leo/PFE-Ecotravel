@@ -38,39 +38,45 @@ from backend.moteur_co2 import calculer_co2, charger_methode, charger_niveaux, t
 URL = "https://travelimpactmodel.googleapis.com/v1/flights:computeTypicalFlightEmissions"
 
 REMARQUE_VOL_DIRECT = (
-    "Vol direct non vérifié : aucune de nos sources ne dit si un vol direct relie ces deux aéroports. "
-    "La durée et le prix sont ceux d'un vol direct ; avec une escale, comptez davantage."
+    "Vol direct non vérifié : le site ne sait pas de quel aéroport partent les vols, ni s'il existe un vol direct "
+    "entre ces deux villes. La durée et le prix sont ceux d'un vol direct ; avec une escale, comptez davantage."
 )
-# Quand l'un des deux aéroports est de type « moyen » : il a peu de lignes, un vol direct est moins probable.
+# Quand, d'un côté, tous les aéroports possibles sont de type « moyen » : peu de lignes, un vol direct est moins probable.
 REMARQUE_PEU_DE_LIGNES = (
-    "Peu de lignes depuis cet aéroport : vol à vérifier. Aucune de nos sources ne dit si un vol direct "
-    "relie ces deux aéroports. La durée et le prix sont ceux d'un vol direct ; avec une escale, comptez davantage."
+    "Peu de lignes depuis cet aéroport : vol à vérifier. Le site ne sait pas s'il existe un vol direct "
+    "entre ces deux villes. La durée et le prix sont ceux d'un vol direct ; avec une escale, comptez davantage."
 )
 REMARQUE_ESCALE = (
-    "Probablement avec escale : pour ces deux aéroports, la valeur du Travel Impact Model est très élevée pour "
-    "la distance. La durée et le prix affichés, eux, sont ceux d'un vol direct."
+    "Probablement avec escale : entre les deux aéroports qui servent au calcul, la valeur du Travel Impact Model "
+    "est très élevée pour la distance. La durée et le prix affichés, eux, sont ceux d'un vol direct."
 )
 INDISPONIBLE = "Travel Impact Model indisponible"
 SOURCE_TIM = "Travel Impact Model (Google), vol typique, classe économique, sans les traînées de condensation"
 URL_GOOGLE_FLIGHTS = "https://www.google.com/travel/flights/search"
 
 
-def lien_google_flights(origine, destination, date):
+def lien_google_flights(origines, destinations, date):
     """Adresse d'une recherche Google Flights pré-remplie : aller simple, une personne, classe économique.
 
+    origines, destinations  listes de codes IATA : la recherche porte sur tous ces aéroports à la
+                            fois, par exemple ["ORY", "CDG", "BVA"] vers ["JFK", "EWR", "LGA"]
+
     Le paramètre « tfs » est un petit message binaire (format « protobuf ») écrit en base64 :
-    la date, l'aéroport de départ, l'aéroport d'arrivée, puis trois réglages.
-    Ce format n'est PAS documenté par Google : il a été vérifié à la main le 2026-12-10
-    (la page s'ouvre avec les deux aéroports et la date remplis) et peut cesser de marcher.
+    la date, les aéroports de départ, les aéroports d'arrivée, puis trois réglages.
+    Ce format n'est PAS documenté par Google : il a été vérifié à la main le 2026-12-09 sur
+    trois cas (Paris-New York avec trois aéroports de chaque côté, Paris-Brest, Marseille-Ajaccio :
+    la page s'ouvre avec les aéroports et la date remplis) et peut cesser de marcher.
     """
 
     def champ(numero, contenu):
+        if len(contenu) > 127:  # au-delà, la longueur ne tient plus sur un octet
+            raise ValueError("Trop d'aéroports pour un lien Google Flights.")
         return bytes([numero << 3 | 2, len(contenu)]) + contenu
 
     vol = (
         champ(2, date.encode())
-        + champ(13, champ(2, origine.encode()))
-        + champ(14, champ(2, destination.encode()))
+        + b"".join(champ(13, champ(2, code.encode())) for code in origines)
+        + b"".join(champ(14, champ(2, code.encode())) for code in destinations)
     )
     # 0x40 0x01 : un adulte ; 0x48 0x01 : classe économique ; 0x98 0x01 0x02 : aller simple.
     message = champ(3, vol) + bytes([0x40, 0x01, 0x48, 0x01, 0x98, 0x01, 0x02])
@@ -156,8 +162,11 @@ def option_vol(origine, destination, distance_km, cle, methode=None, emissions=N
     emissions  (grammes, source) si le Travel Impact Model a déjà été interrogé pour
                ces deux aéroports ; sinon la fonction l'interroge.
     details    ce que le comparateur sait de plus, tout est facultatif :
-               {"aeroports": [départ, arrivée] (voir modeles.Option.aeroports),
+               {"aeroports": aéroports possibles de chaque ville (voir modeles.Option.aeroports),
                 "date": jour du voyage, pour le lien de vérification}
+
+    « origine » et « destination » sont la paire de calcul : le site ne sait pas de quel
+    aéroport partent les vols, il lui en faut pourtant deux pour mesurer une distance.
 
     La durée (trajets vers et depuis l'aéroport, temps d'aéroport, vol direct) et le
     prix (fourchette indicative) sont des estimations par barème.
@@ -175,7 +184,7 @@ def option_vol(origine, destination, distance_km, cle, methode=None, emissions=N
     source_ademe = f"{ademe.source} ({ademe.statut})"
     grammes, source_tim = emissions or emissions_typiques(origine, destination, cle)
     details = details or {}
-    retenus = details.get("aeroports")
+    possibles = details.get("aeroports") or {"depart": [], "arrivee": []}
 
     selon_tim = None
     if grammes is not None:
@@ -191,9 +200,12 @@ def option_vol(origine, destination, distance_km, cle, methode=None, emissions=N
         incertitude = ademe.incertitude_kg
         source_co2 = source_ademe if methode == "ademe" else f"Repli, {source_tim}. {source_ademe}"
 
-    # Un aéroport « moyen » a peu de lignes : le doute sur le vol direct est plus fort.
-    un_moyen = bool(retenus) and any(aeroport["type"] == "moyen" for aeroport in retenus)
-    remarques = [REMARQUE_PEU_DE_LIGNES if un_moyen else REMARQUE_VOL_DIRECT]
+    # Si, d'un côté, tous les aéroports possibles sont « moyens » : le doute sur le vol direct est plus fort.
+    que_des_moyens = any(
+        cote and all(aeroport["type"] == "moyen" for aeroport in cote)
+        for cote in (possibles["depart"], possibles["arrivee"])
+    )
+    remarques = [REMARQUE_PEU_DE_LIGNES if que_des_moyens else REMARQUE_VOL_DIRECT]
     # Valeur du Travel Impact Model très élevée pour la distance : sans doute un trajet avec escale.
     if selon_tim:
         sans_trainees = calculer_co2("avion", distance_km, avec_trainees=False).intensite_g_pkm
@@ -205,14 +217,23 @@ def option_vol(origine, destination, distance_km, cle, methode=None, emissions=N
         else:
             remarques.append(f"{source_tim}. La seconde estimation du CO₂, donnée à titre indicatif, manque ; le calcul retenu n'en dépend pas.")
 
-    # Trajets ville-aéroport : le temps réel quand le comparateur l'a trouvé, sinon le forfait.
-    acces = [aeroport.get("acces_min") for aeroport in retenus] if retenus else [None, None]
+    # Trajets ville-aéroport : le temps en voiture jusqu'à l'aéroport de la paire de calcul quand
+    # le comparateur l'a trouvé, sinon le forfait. Dans les deux cas, c'est une estimation.
+    acces = [
+        next((aeroport.get("acces_min") for aeroport in cote if aeroport.get("de_calcul")), None)
+        for cote in (possibles["depart"], possibles["arrivee"])
+    ]
     if all(duree is not None for duree in acces):
-        source_duree = "Barème (à valider) : temps d'aéroport et vol direct ; trajets vers et depuis l'aéroport en voiture, selon OpenRouteService"
+        trajets = f"trajets vers et depuis l'aéroport estimés en voiture jusqu'à {origine} et depuis {destination} (paire de calcul), selon OpenRouteService"
     elif any(duree is not None for duree in acces):
-        source_duree = "Barème (à valider) : temps d'aéroport, vol direct, et forfait pour l'un des deux trajets vers l'aéroport ; l'autre en voiture, selon OpenRouteService"
+        trajets = (
+            f"un trajet estimé en voiture (aéroport {origine if acces[0] is not None else destination} de la paire de calcul, "
+            "selon OpenRouteService), l'autre par forfait"
+        )
     else:
-        source_duree = "Barème (à valider) : trajets vers et depuis l'aéroport (forfait), temps d'aéroport, vol direct"
+        trajets = "trajets vers et depuis l'aéroport par forfait"
+    source_duree = f"Barème (à valider) : temps d'aéroport et vol direct ; {trajets}"
+    paire = f"paire de calcul {origine}-{destination}"
 
     prix_min, prix_max = commun.estimer_prix("avion", distance_km)
     return Option(
@@ -228,16 +249,27 @@ def option_vol(origine, destination, distance_km, cle, methode=None, emissions=N
         niveau=trouver_niveau(retenue["intensite_g_pkm"], charger_niveaux()),
         incertitude=incertitude,
         source={
-            "distance": f"Vol d'oiseau entre les aéroports {origine} et {destination}",
+            "distance": (
+                f"Vol d'oiseau entre les aéroports {origine} et {destination} ({paire} : pour chaque ville, l'aéroport proche "
+                "qui a la plus longue piste ; le vol réel peut partir d'un autre aéroport)"
+            ),
             "duree": source_duree,
             "prix": commun.SOURCE_PRIX_BAREME,
-            "co2": source_co2,
+            "co2": f"{source_co2} ; {paire}",
         },
         co2_indicatif=indicative,
         remarques=remarques,
-        aeroports=retenus,
+        aeroports=details.get("aeroports"),
         verification=(
-            {"nom": "Google Flights", "url": lien_google_flights(origine, destination, details["date"])}
+            {
+                "nom": "Google Flights",
+                # Tous les aéroports possibles des deux villes, pas seulement la paire de calcul.
+                "url": lien_google_flights(
+                    [aeroport["iata"] for aeroport in possibles["depart"]] or [origine],
+                    [aeroport["iata"] for aeroport in possibles["arrivee"]] or [destination],
+                    details["date"],
+                ),
+            }
             if details.get("date") else None
         ),
     )

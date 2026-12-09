@@ -451,7 +451,7 @@ function decrireTrajet(trajet) {
 // Fabrique la carte d'une option.
 // « choix » n'est fourni que dans un voyage à plusieurs segments : il ajoute le bouton
 // radio qui sert à retenir ce mode pour le segment ({ groupe, libelle, surChoix }).
-function construireOption(option, badges, reponse, choix) {
+function construireOption(option, badges, reponse, choix, villes) {
   const facteurs = reponse.facteurs;
   const mode = MODES[option.mode];
   const carte = creer("li", "carte option");
@@ -464,7 +464,8 @@ function construireOption(option, badges, reponse, choix) {
   // En-tête : pictogramme, nom du mode, badges éventuels.
   const tete = creer("div", "option-tete");
   const nom = creer("div", "option-nom");
-  nom.append(creer("h3", "", mode.nom));
+  // L'avion est proposé de ville à ville : le site ne sait pas de quel aéroport partent les vols.
+  nom.append(creer("h3", "", option.mode === "avion" && villes ? `${mode.nom} · ${villes.depart} → ${villes.arrivee}` : mode.nom));
   if (badges.length) {
     const liste = creer("ul", "badges");
     badges.forEach((badge) => liste.append(creer("li", "badge", badge)));
@@ -564,37 +565,52 @@ function construireOption(option, badges, reponse, choix) {
     bloc.append(creer("strong", "", "À savoir : "), remarque);
     carte.append(bloc);
   }
-  const aeroports = construireAeroports(option);
+  const aeroports = construireAeroports(option, villes);
   if (aeroports) carte.append(aeroports);
   carte.append(valeurs, sources);
   return carte;
 }
 
-// Carte « Avion » : les deux aéroports retenus, leur distance à la ville, le temps pour
-// s'y rendre, et un lien pour vérifier soi-même que le vol existe.
-function construireAeroports(option) {
-  if (!option.aeroports || option.aeroports.length !== 2) return null;
+// Carte « Avion » : les aéroports possibles de chaque ville et leur distance à la ville, la
+// paire qui sert au calcul, et un lien pour chercher soi-même les vols de ville à ville.
+function construireAeroports(option, villes) {
+  const possibles = option.aeroports;
+  if (!possibles || !possibles.depart || !possibles.arrivee) return null;
   const bloc = creer("div", "aeroports");
-  bloc.append(creer("p", "aeroports-titre", "Aéroports retenus"));
-  const liste = creer("ul");
-  option.aeroports.forEach((aeroport, rang) => {
-    const morceaux = [`à ${nombre(aeroport.distance_ville_km)} km ${rang === 0 ? "du départ" : "de l'arrivée"}`];
-    morceaux.push(aeroport.acces_min !== null && aeroport.acces_min !== undefined
-      ? `${ecrireDuree(aeroport.acces_min)} en voiture (${sourceCourte(aeroport.acces_source)})`
-      : "temps de trajet non connu, forfait utilisé");
-    const ligne = creer("li");
-    ligne.append(creer("strong", "", `${rang === 0 ? "Départ" : "Arrivée"} : `), `${aeroport.nom} (${aeroport.iata}), ${morceaux.join(", ")}`);
-    liste.append(ligne);
-  });
-  bloc.append(liste);
+  bloc.append(
+    creer("p", "aeroports-titre", "Aéroports possibles"),
+    creer("p", "", "Le site ne sait pas de quel aéroport partent les vols. Voici ceux qui sont proches de chaque ville et pour lesquels une estimation existe."),
+  );
+  const cotes = [
+    [villes ? `Au départ de ${villes.depart}` : "Au départ", possibles.depart, "du centre"],
+    [villes ? `À l'arrivée à ${villes.arrivee}` : "À l'arrivée", possibles.arrivee, "du centre"],
+  ];
+  for (const [titre, aeroports, repere] of cotes) {
+    bloc.append(creer("p", "aeroports-cote", titre));
+    const liste = creer("ul");
+    for (const aeroport of aeroports) {
+      let texte = `${aeroport.nom} (${aeroport.iata}), à ${nombre(aeroport.distance_ville_km)} km ${repere}`;
+      if (aeroport.de_calcul) {
+        // Le temps de trajet n'est estimé que pour l'aéroport qui sert au calcul.
+        texte += aeroport.acces_min !== null && aeroport.acces_min !== undefined
+          ? `. Sert au calcul ; environ ${ecrireDuree(aeroport.acces_min)} en voiture (estimation, ${sourceCourte(aeroport.acces_source)})`
+          : ". Sert au calcul ; temps de trajet non connu, forfait utilisé";
+      }
+      liste.append(creer("li", "", texte));
+    }
+    bloc.append(liste);
+  }
+  const [origine, destination] = possibles.paire_de_calcul;
+  bloc.append(creer("p", "precision",
+    `Distance, CO₂ et durée sont calculés entre ${origine} et ${destination} (paire de calcul) : c'est une hypothèse, pas forcément le vol réel.`));
   if (option.verification && option.verification.url) {
     // Lien vers un autre site : nouvel onglet, annoncé dans le texte du lien lui-même.
-    const [depart, arrivee] = option.aeroports;
-    const lien = creer("a", "", `Vérifier ce vol sur ${option.verification.nom} (${depart.iata} → ${arrivee.iata}, nouvel onglet)`);
+    const trajet = villes ? ` ${villes.depart} → ${villes.arrivee}` : "";
+    const lien = creer("a", "", `Vérifier les vols${trajet} sur ${option.verification.nom} (tous ces aéroports, nouvel onglet)`);
     lien.href = option.verification.url;
     lien.target = "_blank";
     lien.rel = "noopener noreferrer";
-    const paragraphe = creer("p");
+    const paragraphe = creer("p", "aeroports-lien");
     paragraphe.append(lien);
     bloc.append(paragraphe);
   }
@@ -781,7 +797,7 @@ function construireSegment(segment, rang, reponse) {
     groupe: `segment-${rang}`,
     libelle: `Choisir ${MODES[option.mode].article} pour ${trajet}`,
     surChoix: () => afficherTotal(reponse),
-  } : null)));
+  } : null, { depart: segment.depart.ville, arrivee: segment.arrivee.ville })));
   bloc.append(liste);
 
   // Modes sans option : on le dit, avec la raison.

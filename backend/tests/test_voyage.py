@@ -116,10 +116,14 @@ class TestComparerVoyage(TestAdaptateur):
         premier, second = resultat["segments"]
         self.assertEqual((premier["depart"]["ville"], premier["arrivee"]["ville"]), ("Paris", "Lyon"))
         self.assertEqual((second["depart"]["ville"], second["arrivee"]["ville"]), ("Lyon", "Marseille"))
+        self.assertEqual([o["mode"] for o in premier["options"]], ["avion", "train", "bus", "voiture"])
+        # Lyon-Marseille : moins de 300 km à vol d'oiseau, le site n'y propose pas l'avion.
+        self.assertEqual([o["mode"] for o in second["options"]], ["train", "bus", "voiture"])
+        self.assertIn("300 km", second["sans_option"]["avion"])
         for segment in resultat["segments"]:
-            self.assertEqual([o["mode"] for o in segment["options"]], ["avion", "train", "bus", "voiture"])
             # Les repères (classement, phrase de comparaison) valent segment par segment.
-            self.assertEqual(sorted(o["reperes"]["rang_co2"] for o in segment["options"]), [1, 2, 3, 4])
+            rangs = sorted(o["reperes"]["rang_co2"] for o in segment["options"])
+            self.assertEqual(rangs, list(range(1, len(segment["options"]) + 1)))
         json.dumps(resultat)  # tout doit pouvoir partir en JSON
 
     def test_totaux_des_raccourcis_egaux_a_la_somme_des_segments(self):

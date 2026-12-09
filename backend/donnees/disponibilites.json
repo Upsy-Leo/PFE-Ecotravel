@@ -20,16 +20,27 @@
     "part_note": "Un itinéraire n'est appelé « train » (ou « car ») que si plus de cette part de son temps passé dans des véhicules l'est en train (ou en car). La marche et les attentes ne comptent pas. NON VÉRIFIÉ : seuil choisi sans mesure.",
     "jours_feries": [
       "2026-12-25",
-      "2027-01-01", "2027-03-29", "2027-05-01", "2027-05-06", "2027-05-08", "2027-05-17",
-      "2027-07-14", "2027-08-15", "2027-11-01", "2027-11-11", "2027-12-25"
+      "2027-01-01",
+      "2027-03-29",
+      "2027-05-01",
+      "2027-05-06",
+      "2027-05-08",
+      "2027-05-17",
+      "2027-07-14",
+      "2027-08-15",
+      "2027-11-01",
+      "2027-11-11",
+      "2027-12-25"
     ],
     "jours_feries_note": "Jours fériés de France métropolitaine, de décembre 2026 à décembre 2027 (lundi de Pâques le 29 mars, Ascension le 6 mai, lundi de Pentecôte le 17 mai 2027). Au-delà de l'horizon, la date de référence évite ces jours quand une autre date du même jour de la semaine existe. Liste ÉCRITE À LA MAIN, à vérifier et à prolonger chaque année ; les jours fériés des autres pays n'y sont pas."
   },
   "avion": {
+    "distance_min_km": 300,
+    "distance_min_note": "En dessous de 300 km à vol d'oiseau entre les deux villes, le site ne propose pas l'avion. NON VÉRIFIÉ : seuil demandé par l'équipe le 2026-12-09, à valider. Effet constaté : plus d'avion pour Paris-Bruxelles (264 km) ni Lyon-Turin.",
     "rayon_km": 100,
     "rayon_note": "Un aéroport dessert une ville s'il est à moins de 100 km à vol d'oiseau. NON VÉRIFIÉ : convention de départ.",
     "nombre_max": 3,
-    "nombre_note": "On regarde les 3 aéroports les plus proches de chaque ville, grands ou moyens (classement d'OurAirports).",
+    "nombre_note": "On regarde les 3 aéroports les plus proches de chaque ville, grands ou moyens (classement d'OurAirports). Sont dits « possibles » ceux pour lesquels le Travel Impact Model a au moins une estimation avec un aéroport de l'autre ville.",
     "grands_seulement_au_dela_km": 3000,
     "grands_note": "Si les deux villes sont à plus de 3 000 km l'une de l'autre, seuls les grands aéroports sont regardés. NON VÉRIFIÉ : seuil choisi sans mesure.",
     "rapport_escale": 2.0,
@@ -37,6 +48,8 @@
     "rayon_route_ville_m": 350,
     "rayon_route_aeroport_m": 2000,
     "rayon_route_note": "Distance maximale à laquelle OpenRouteService cherche une route autour d'un point (paramètre « radiuses »). 350 m est sa valeur par défaut. Pour un aéroport, 2 000 m : sa position dans le fichier est souvent au milieu des pistes. ESSAI du 2026-12-10 : avec 350 m, refus pour Lyon, Marseille, Nice, Barcelone et LaGuardia ; avec 2 000 m, tous répondent.",
-    "acces_note": "Le trajet entre la ville et l'aéroport est celui d'OpenRouteService EN VOITURE, sans embouteillage, sans stationnement ni attente. Si OpenRouteService ne répond pas, le forfait de bareme.json (temps_acces_aeroport_min) le remplace."
+    "acces_note": "Le trajet entre la ville et l'aéroport est celui d'OpenRouteService EN VOITURE, sans embouteillage, sans stationnement ni attente. Si OpenRouteService ne répond pas, le forfait de bareme.json (temps_acces_aeroport_min) le remplace.",
+    "paire_de_calcul_ecart_km": 30,
+    "paire_de_calcul_note": "Le site ne sait pas de quel aéroport partent les vols. Pour calculer la distance et le CO2, il prend une « paire de calcul ». De chaque côté : parmi les aéroports possibles qui ne sont pas à plus de 30 km de plus que le plus proche, celui qui a la plus longue piste (colonne piste_max_m de aeroports.csv, OurAirports). La longueur de piste est un INDICE de l'aéroport principal, pas une mesure du trafic : OurAirports ne donne pas le nombre de passagers. ESSAI du 2026-12-09 : la règle désigne Roissy à Paris, JFK à New York, Suvarnabhumi à Bangkok, Heathrow à Londres, et garde Ajaccio (6 km) plutôt que Figari (56 km). Sans l'écart de 30 km, elle choisissait Figari. Règle et écart à valider."
   }
 }
