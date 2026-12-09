@@ -144,7 +144,7 @@ L'étape est terminée quand une personne extérieure à l'équipe a fait une re
 
 - **Aucun compte, aucun cookie, aucun traceur.** Le navigateur ne charge rien d'un autre site : la police est hébergée ici, et le serveur l'interdit par un en-tête de sécurité.
 - **Le journal du serveur** contient l'heure et la demande reçue (par exemple les villes et la date d'une recherche), **sans l'adresse IP du visiteur**. Il note aussi les pannes des sources.
-- **Le cache** (`backend/cache/reponses.json`) garde les réponses des sources pendant 30 jours au plus : des villes, des distances, des durées. Rien ne les relie à une personne.
+- **Le cache** (`backend/cache/reponses.json`) garde les réponses des sources : des villes, des distances, des durées, des tracés. Une réponse est réutilisée 30 jours, sert encore de secours en cas de panne jusqu'à 90 jours, puis est effacée. Rien ne les relie à une personne.
 
 ### Ce que voient les sources
 

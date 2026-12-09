@@ -24,7 +24,7 @@ function enregistrerModes(liste) {
   MODES = {};
   PICTOS = {};
   for (const mode of [...liste].sort((a, b) => a.ordre - b.ordre)) {
-    MODES[mode.id] = { nom: mode.nom, article: mode.article, note: mode.note_duree };
+    MODES[mode.id] = { nom: mode.nom, article: mode.article, note: mode.note_duree, trait: mode.trait };
     PICTOS[mode.id] = mode.pictogramme;
   }
 }
@@ -759,6 +759,8 @@ function afficherTotal(reponse) {
   document.getElementById("recap-voyage").replaceChildren(...recap.map((texte) => creer("li", "", texte)));
   document.getElementById("annonce-total").textContent =
     `Total du voyage : ${ecrirePrix(total.prix_min, total.prix_max, "euros").toLowerCase()}, ${ecrireDuree(total.duree_min)}, ${total.co2_kg === 0 ? "aucune émission à l'usage" : `${ecrireKg(total.co2_kg)} de CO₂e`}, niveau ${total.niveau}.`;
+  // La carte du voyage retrace le mode choisi pour chaque segment.
+  carteDuVoyage.mettreAJour();
 }
 
 // Coche, dans chaque segment, le mode d'un raccourci (ou d'une liste de modes), puis met le total à jour.
@@ -831,6 +833,7 @@ function construireSegment(segment, rang, reponse) {
   const bloc = creer("section", "segment");
   const titre = creer("h2", "", plusieurs ? `Segment ${rang + 1} : ${trajet}` : "Les options");
   titre.id = `titre-segment-${rang}`;
+  titre.tabIndex = -1; // la carte du voyage y amène le focus (clic ou Entrée sur un segment)
   bloc.setAttribute("aria-labelledby", titre.id);
   bloc.append(titre);
   if (plusieurs) bloc.append(creer("p", "meta", "Choisissez un mode pour ce segment : le total du voyage se met à jour."));
@@ -886,6 +889,7 @@ function afficherResultats(reponse) {
   trierOptions(); // applique le critère de tri déjà choisi, s'il y en a un
   afficherVoyage(reponse);
   afficherEchelle(reponse);
+  carteDuVoyage.preparer(reponse); // carte.js : liste des segments, puis la carte si elle est dépliée
 
   document.getElementById("avertissements").replaceChildren(
     ...(reponse.avertissements || []).map((texte) => creer("li", "", texte)),

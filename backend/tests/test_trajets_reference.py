@@ -18,7 +18,9 @@ from datetime import date as Date
 from unittest import mock
 
 from backend import modes
+from backend import geometrie
 from backend.adaptateurs import aeroports, commun, ors, transitous
+from backend.tests.test_geometrie import encoder
 from backend.comparateur import comparer
 from backend.moteur_co2 import DOSSIER_DONNEES, calculer_co2, charger_methode
 from backend.tests.outils import TestAdaptateur
@@ -76,6 +78,22 @@ PROFILS = {"driving-car": "voiture"} | {
 }
 
 
+def trace_de_longueur(a, b, longueur_km):
+    """Un tracé de a à b en trois points, dont la longueur vaut « longueur_km » (à quelques mètres près).
+
+    Le point du milieu est décalé vers le nord, de plus en plus, jusqu'à la bonne longueur.
+    """
+    milieu = lambda decalage: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + decalage]  # noqa: E731
+    bas, haut = 0.0, 30.0
+    for _ in range(50):
+        essai = (bas + haut) / 2
+        if geometrie.longueur_km([a, milieu(essai), b]) < longueur_km:
+            bas = essai
+        else:
+            haut = essai
+    return [a, milieu(haut), b]
+
+
 def sources_du_releve(trajet):
     """Sources simulées qui redonnent ce qu'elles ont répondu le jour du relevé."""
     releve = trajet["releve"]
@@ -104,15 +122,22 @@ def sources_du_releve(trajet):
             mode, etape = ("bus", "COACH") if "COACH" in url else ("train", "HIGHSPEED_RAIL")
             if releve[mode] is None:
                 return {"itineraries": []}
-            if "au_jour_demande" in releve[mode]:
+            trouve = releve[mode]
+            if "au_jour_demande" in trouve:
                 # Date au-delà de l'horizon : une réponse pour le jour demandé, une autre pour la date de référence.
                 demande = f"time={trajet['date']}" in url
-                duree_min = releve[mode]["au_jour_demande" if demande else "a_la_date_de_reference"]
-            else:
-                duree_min = releve[mode]["duree_min"]
-            if duree_min is None:
+                trouve = trouve["au_jour_demande" if demande else "a_la_date_de_reference"]
+            if trouve is None:
                 return {"itineraries": []}
-            return {"itineraries": [{"duration": duree_min * 60, "legs": [{"mode": etape}]}]}
+            trajet_en_mode = {"mode": etape}
+            if trouve.get("distance_km"):
+                # Transitous avait donné un tracé : on en refabrique un de la même longueur,
+                # dans le vrai format (polyligne de précision 6), pour que le site le mesure.
+                a, b = ([trajet[bout]["lon"], trajet[bout]["lat"]] for bout in ("depart", "arrivee"))
+                trajet_en_mode["from"] = {"name": "Départ", "lon": a[0], "lat": a[1]}
+                trajet_en_mode["to"] = {"name": "Arrivée", "lon": b[0], "lat": b[1]}
+                trajet_en_mode["legGeometry"] = {"points": encoder(trace_de_longueur(a, b, trouve["distance_km"]), 6), "precision": 6}
+            return {"itineraries": [{"duration": trouve["duree_min"] * 60, "legs": [trajet_en_mode]}]}
         if "travelimpactmodel" in url:
             # Une réponse par paire demandée : avec une valeur si le relevé connaît ce vol.
             connus = releve["avion"]["vols_connus_g"]

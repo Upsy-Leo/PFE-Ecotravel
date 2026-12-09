@@ -10,11 +10,14 @@
 - construire_option()  : fabrique une Option au format commun.
 """
 
+import copy
 import http.client
 import json
 import math
+import os
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -106,28 +109,127 @@ def appeler_json(url, corps=None, entetes=None):
 # --- Cache ---
 
 
-# Le serveur traite plusieurs demandes en même temps. Ce verrou garantit qu'une seule
-# à la fois lit ou réécrit le fichier de cache : sans lui, deux écritures simultanées
-# pourraient se marcher dessus et perdre des réponses.
+# Le cache vit en mémoire : le fichier est lu une fois (au premier besoin après le démarrage),
+# puis seulement réécrit quand une réponse s'ajoute. Avant le 9 décembre 2026, il était relu
+# et réécrit en entier à chaque appel, ce qui devenait lent avec les tracés de la carte.
+#
+# Le serveur traite plusieurs demandes en même temps. Ce verrou garantit qu'une seule à la
+# fois touche au cache : sans lui, deux écritures simultanées pourraient se marcher dessus.
 _VERROU_CACHE = threading.RLock()
+# Ce que la mémoire contient : de quel fichier, dans quel état (date et taille), et les entrées.
+_MEMOIRE = {"fichier": None, "etat": None, "entrees": {}, "menage": None}
+
+# Une vraie réponse trop vieille pour être réutilisée sert encore de secours quand la source
+# est en panne. Au-delà de cette durée, elle est retirée du fichier. Convention « à valider ».
+SECOURS_CACHE_JOURS = 90
+# Débuts de clés que le code n'écrit plus (anciens formats) : ces entrées ne seraient jamais
+# relues. Les clés actuelles : « ors:v2: », « transitous:v4: ».
+CLES_ABANDONNEES = (
+    "ors:voiture:", "ors:marche:", "ors:velo:",
+    "transitous:train:", "transitous:bus:", "transitous:v2:", "transitous:v3:",
+)
+
+
+def _etat_du_fichier():
+    """Date de modification et taille du fichier de cache (None s'il n'existe pas)."""
+    try:
+        etat = FICHIER_CACHE.stat()
+    except OSError:
+        return None
+    return etat.st_mtime_ns, etat.st_size
+
+
+def _faire_le_menage(entrees):
+    """Retire les entrées qui ne serviront plus. Renvoie True si quelque chose a été retiré."""
+    maintenant = datetime.now(timezone.utc)
+    a_retirer = []
+    for cle, entree in entrees.items():
+        try:
+            age = maintenant - datetime.fromisoformat(entree["date"])
+        except (KeyError, TypeError, ValueError):
+            a_retirer.append(cle)  # entrée illisible
+            continue
+        if cle.startswith(CLES_ABANDONNEES):
+            a_retirer.append(cle)
+        elif entree.get("absence") and age > timedelta(hours=FRAICHEUR_ABSENCE_HEURES):
+            a_retirer.append(cle)  # « rien trouvé » périmé : ne sert jamais de secours
+        elif age > timedelta(days=SECOURS_CACHE_JOURS):
+            a_retirer.append(cle)
+    for cle in a_retirer:
+        del entrees[cle]
+    return bool(a_retirer)
 
 
 def _lire_cache():
+    """Renvoie les entrées du cache (le dictionnaire gardé en mémoire).
+
+    Le fichier n'est relu que s'il a changé sans nous : premier appel, autre fichier (tests),
+    ou fichier modifié par un autre programme (un script lancé pendant que le serveur tourne).
+    Vérifier sa date et sa taille coûte bien moins que de le relire.
+    """
     with _VERROU_CACHE:
-        if not FICHIER_CACHE.exists():
-            return {}
-        try:
-            return json.loads(FICHIER_CACHE.read_text(encoding="utf-8"))
-        except ValueError:
-            return {}  # fichier abîmé : on repart d'un cache vide
+        etat = _etat_du_fichier()
+        if _MEMOIRE["fichier"] == FICHIER_CACHE and _MEMOIRE["etat"] == etat:
+            return _MEMOIRE["entrees"]
+        entrees = {}
+        if etat is not None:
+            try:
+                entrees = json.loads(FICHIER_CACHE.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                entrees = {}  # fichier abîmé : on repart d'un cache vide
+            if not isinstance(entrees, dict):
+                entrees = {}
+        _MEMOIRE.update(fichier=FICHIER_CACHE, etat=etat, entrees=entrees, menage=datetime.now(timezone.utc))
+        if _faire_le_menage(entrees):
+            _enregistrer_cache()
+        return entrees
 
 
-def _ecrire_cache(cle_cache, donnees):
-    with _VERROU_CACHE:  # lire, ajouter, réécrire : les trois d'un seul tenant
-        cache = _lire_cache()
-        cache[cle_cache] = {"date": datetime.now(timezone.utc).isoformat(), "donnees": donnees}
-        FICHIER_CACHE.parent.mkdir(parents=True, exist_ok=True)
-        FICHIER_CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
+def _enregistrer_cache():
+    """Écrit le cache sur le disque sans jamais laisser un fichier à moitié écrit.
+
+    On écrit d'abord un fichier provisoire à côté, on s'assure qu'il est bien sur le disque,
+    puis on le met à la place de l'ancien d'un seul geste (os.replace). Si le serveur est
+    arrêté brutalement pendant l'écriture, l'ancien fichier est encore là, entier ; il ne
+    manque que la dernière réponse.
+    """
+    FICHIER_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    provisoire = FICHIER_CACHE.with_name(FICHIER_CACHE.name + ".provisoire")
+    # Sans indentation ni espaces : avec les tracés, le fichier serait presque deux fois plus gros.
+    texte = json.dumps(_MEMOIRE["entrees"], ensure_ascii=False, separators=(",", ":"))
+    try:
+        with open(provisoire, "w", encoding="utf-8") as fichier:
+            fichier.write(texte)
+            fichier.flush()
+            os.fsync(fichier.fileno())
+        for essai in range(5):
+            try:
+                os.replace(provisoire, FICHIER_CACHE)
+                break
+            except PermissionError:
+                # Windows refuse le remplacement tant qu'un autre programme lit le fichier
+                # (antivirus, éditeur) : on réessaie un court instant.
+                if essai == 4:
+                    raise
+                time.sleep(0.05)
+    except OSError as erreur:
+        # Le cache reste bon en mémoire : le site continue, l'écriture sera retentée à la prochaine réponse.
+        print(f"[cache] écriture impossible : {erreur}", file=sys.stderr)
+        return
+    _MEMOIRE["etat"] = _etat_du_fichier()
+
+
+def _ecrire_cache(cle_cache, donnees, absence=False):
+    with _VERROU_CACHE:
+        entrees = _lire_cache()
+        entrees[cle_cache] = {"date": datetime.now(timezone.utc).isoformat(), "donnees": donnees}
+        if absence:
+            entrees[cle_cache]["absence"] = True  # « rien trouvé » : le ménage pourra la retirer après 24 h
+        # Un serveur qui tourne des semaines fait aussi le ménage, une fois par jour.
+        if datetime.now(timezone.utc) - _MEMOIRE["menage"] > timedelta(days=1):
+            _faire_le_menage(entrees)
+            _MEMOIRE["menage"] = datetime.now(timezone.utc)
+        _enregistrer_cache()
 
 
 def avec_repli(cle_cache, appel_direct, est_absence=None, pannes=None, fraicheur_jours=None):
@@ -150,7 +252,9 @@ def avec_repli(cle_cache, appel_direct, est_absence=None, pannes=None, fraicheur
     - (donnees, "2026-11-12") les données viennent du cache, enregistré à cette date ;
     - (None, None)           ni source ni cache : à l'adaptateur d'utiliser le barème.
     """
-    entree = _lire_cache().get(cle_cache)
+    with _VERROU_CACHE:
+        # Une copie : l'adaptateur peut la modifier sans abîmer ce que le cache garde en mémoire.
+        entree = copy.deepcopy(_lire_cache().get(cle_cache))
     absence_en_cache = bool(entree) and est_absence is not None and est_absence(entree["donnees"])
     if entree:
         age = datetime.now(timezone.utc) - datetime.fromisoformat(entree["date"])
@@ -174,7 +278,7 @@ def avec_repli(cle_cache, appel_direct, est_absence=None, pannes=None, fraicheur
         if entree and not absence_en_cache:
             return entree["donnees"], entree["date"][:10]
         return None, None
-    _ecrire_cache(cle_cache, donnees)
+    _ecrire_cache(cle_cache, donnees, absence=est_absence is not None and est_absence(donnees))
     return donnees, None
 
 

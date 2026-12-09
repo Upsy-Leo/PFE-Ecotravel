@@ -21,10 +21,21 @@ import re
 from backend.moteur_co2 import DOSSIER_DONNEES
 
 FICHIER_MODES = DOSSIER_DONNEES / "modes.json"
-CHAMPS = ("id", "nom", "article", "ordre", "actif", "note_duree", "pictogramme")
+CHAMPS = ("id", "nom", "article", "ordre", "actif", "note_duree", "pictogramme", "trait")
 # Un pictogramme est inséré tel quel dans la page : on n'y accepte que des formes simples
 # (pas de script, pas de lien, pas d'image), pour qu'un fichier mal rempli ne puisse rien casser.
 PICTOGRAMME_ACCEPTE = re.compile(r'^(<(path|rect|circle|ellipse|line|polyline|polygon)( [a-z-]+="[^"<>]*")*/>)+$')
+# Dessin du tracé d'un mode sur la carte : une couleur « #RRGGBB » et des longueurs en pixels.
+COULEUR_ACCEPTEE = re.compile(r"^#[0-9A-Fa-f]{6}$")
+TIRETS_ACCEPTES = re.compile(r"^(\d+( \d+)*)?$")
+
+
+def _trait_correct(trait):
+    return (
+        isinstance(trait, dict) and set(trait) == {"couleur", "tirets", "nom"}
+        and all(isinstance(valeur, str) for valeur in trait.values())
+        and bool(COULEUR_ACCEPTEE.match(trait["couleur"])) and bool(TIRETS_ACCEPTES.match(trait["tirets"])) and bool(trait["nom"])
+    )
 
 
 # functools.cache : le fichier n'est lu qu'une fois, puis gardé en mémoire.
@@ -42,6 +53,12 @@ def charger_modes(chemin=FICHIER_MODES):
             raise ValueError(f"modes.json : l'identifiant « {mode['id']} » est écrit deux fois.")
         if not PICTOGRAMME_ACCEPTE.match(mode["pictogramme"]):
             raise ValueError(f"modes.json : le pictogramme du mode « {mode['id']} » contient autre chose que des formes simples.")
+        if not _trait_correct(mode["trait"]):
+            raise ValueError(f"modes.json : le trait du mode « {mode['id']} » doit avoir une couleur « #RRGGBB », des tirets en pixels et un nom.")
+    # Sur la carte, la couleur ne doit jamais être seule à distinguer deux modes.
+    tirets = [mode["trait"]["tirets"] for mode in liste]
+    if len(set(tirets)) < len(tirets):
+        raise ValueError("modes.json : deux modes ont le même dessin de trait (« tirets »).")
     return sorted(liste, key=lambda mode: mode["ordre"])
 
 

@@ -92,6 +92,39 @@
       <h1 id="titre-resultats" tabindex="-1"></h1>
       <p id="resume" class="meta"></p>
 
+      <!-- Carte du voyage (carte.js). Tout ce qu'elle montre est aussi écrit dans la liste
+           « carte-liste » et dans les cartes de résultats : on peut s'en passer entièrement.
+           Leaflet et le fond de carte ne sont chargés que quand la carte est dépliée. -->
+      <section id="carte-voyage" class="carte carte-voyage" aria-labelledby="titre-carte">
+        <h2 id="titre-carte">Carte du voyage</h2>
+        <p class="meta" id="carte-intro">La liste dit la même chose que la carte : chaque segment, son mode, sa distance, sa durée et son CO₂.</p>
+        <ol id="carte-liste" class="liste"></ol>
+        <!-- Trajet simple : aucun mode n'est « choisi », on demande lequel tracer. -->
+        <div id="carte-choix" class="tri" hidden>
+          <label for="carte-mode">Mode tracé sur la carte</label>
+          <select id="carte-mode"></select>
+        </div>
+        <button type="button" id="carte-bascule" class="bouton bouton-secondaire" aria-expanded="false" aria-controls="carte-zone">Afficher la carte</button>
+        <div id="carte-zone" hidden>
+          <div class="carte-outils" role="group" aria-label="Déplacer et zoomer la carte">
+            <button type="button" data-action="zoom-avant" aria-label="Zoom avant"><span aria-hidden="true">+</span></button>
+            <button type="button" data-action="zoom-arriere" aria-label="Zoom arrière"><span aria-hidden="true">−</span></button>
+            <button type="button" data-action="gauche" aria-label="Déplacer la carte vers la gauche"><span aria-hidden="true">←</span></button>
+            <button type="button" data-action="haut" aria-label="Déplacer la carte vers le haut"><span aria-hidden="true">↑</span></button>
+            <button type="button" data-action="bas" aria-label="Déplacer la carte vers le bas"><span aria-hidden="true">↓</span></button>
+            <button type="button" data-action="droite" aria-label="Déplacer la carte vers la droite"><span aria-hidden="true">→</span></button>
+            <button type="button" data-action="ensemble" class="carte-outil-texte">Vue d'ensemble</button>
+          </div>
+          <p id="carte-etat" class="meta" role="status"></p>
+          <div id="carte-fond" class="carte-fond" role="group" tabindex="0" aria-label="Carte du voyage" aria-describedby="carte-aide"></div>
+          <p id="carte-aide" class="meta">Au clavier, quand la carte a le focus : flèches pour la déplacer, touches + et − pour zoomer. Les boutons au-dessus font la même chose.</p>
+          <p id="carte-info" class="carte-info">Survolez un segment, ou placez le focus sur son pictogramme, pour lire son mode, sa distance, sa durée et son CO₂.</p>
+          <h3 id="titre-legende">Légende</h3>
+          <ul id="carte-legende" class="carte-legende" aria-labelledby="titre-legende"></ul>
+          <p class="meta">Fond de carte : Natural Earth (domaine public). Tracés : OpenRouteService et Transitous, d'après les données © les contributeurs d'OpenStreetMap. Affichage : Leaflet. <a href="methode.html#sources">Sources et licences</a></p>
+        </div>
+      </section>
+
       <!-- Tri des options : il s'applique à chaque segment. L'ordre de lecture suit l'ordre affiché. -->
       <div class="tri">
         <label for="tri">Trier les options par</label>
@@ -156,6 +189,8 @@
     </div>
   </footer>
 
+  <!-- carte.js d'abord : app.js lance la recherche dès son chargement et appelle la carte. -->
+  <script src="carte.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

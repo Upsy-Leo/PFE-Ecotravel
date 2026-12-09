@@ -310,6 +310,49 @@ th, td { text-align: left; vertical-align: top; padding: 0.6rem 1rem; border-top
 thead th { color: var(--foret); white-space: nowrap; }
 tbody th { color: var(--foret); }
 
+/* --- Carte du voyage (carte.js, Leaflet). Les couleurs et les tirets des tracés viennent de
+   modes.json ; le dessin du trait, le pictogramme et la légende doublent toujours la couleur. --- */
+.carte-voyage .liste { margin-bottom: 0.75rem; }
+/* Liens de la liste : 24 px de haut au moins, comme toute cible. */
+.carte-voyage .liste a, .carte-voyage .meta a { display: inline-block; min-height: 1.5rem; line-height: 1.5rem; }
+.carte-voyage > .bouton { margin-bottom: 0; }
+#carte-zone { margin-top: 1rem; }
+.carte-outils { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+.carte-outils button {
+  min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.75rem; font: inherit; font-weight: 800; font-size: 1.125rem;
+  color: var(--foret); background: var(--blanc); border: 2px solid var(--bord-champ); border-radius: var(--rayon-champ); cursor: pointer;
+}
+.carte-outils button:hover { background: var(--vert-pale); }
+.carte-outils .carte-outil-texte { font-size: 0.9375rem; }
+#carte-etat:empty { display: none; }
+/* « .leaflet-container » est répété pour passer devant le style de Leaflet (fond gris, autre police). */
+.carte-fond, .carte-fond.leaflet-container {
+  height: 16rem; border: 2px solid var(--bord-champ); border-radius: var(--rayon-champ);
+  background: #D5E6EC; /* la mer */
+  font: inherit; z-index: 0;
+}
+.carte-fond:focus-visible { outline-offset: 3px; }
+.carte-info { margin: 0.75rem 0; padding: 0.6rem 0.9rem; background: var(--vert-pale); border-left: 4px solid var(--foret); font-weight: 700; }
+.carte-legende { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.35rem 1.5rem; font-size: 0.875rem; }
+.carte-legende li { display: flex; align-items: center; gap: 0.6rem; }
+.carte-legende svg { flex: none; }
+/* Étapes : pastille numérotée et nom de la ville. */
+.carte-etape { display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; pointer-events: none; }
+.carte-numero {
+  flex: none; width: 1.625rem; height: 1.625rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--foret); color: var(--blanc); font: 800 0.875rem/1 "Manrope", system-ui, sans-serif; border: 2px solid var(--blanc);
+}
+.carte-ville {
+  padding: 0.05rem 0.4rem; border-radius: 6px; background: var(--blanc); color: var(--texte);
+  font: 700 0.8125rem/1.4 "Manrope", system-ui, sans-serif; border: 1px solid var(--bord-champ);
+}
+/* Pictogramme du mode au milieu d'un segment : un vrai lien vers ses cartes de résultats, 32 px. */
+.carte-badge a {
+  display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+  background: var(--blanc); border: 2px solid currentColor;
+}
+.leaflet-container .carte-badge a:focus-visible { outline: 3px solid var(--encre-co2); outline-offset: 2px; border-radius: 50%; }
+
 /* --- Écrans plus larges --- */
 @media (min-width: 44rem) {
   h1 { font-size: 2.75rem; }
@@ -319,4 +362,6 @@ tbody th { color: var(--foret); }
   /* Les options passent côte à côte : c'est là que la comparaison se lit le mieux. */
   .options { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
   .totaux { grid-template-columns: repeat(3, 1fr); column-gap: 1.5rem; }
+  .carte-fond, .carte-fond.leaflet-container { height: 26rem; }
+  .carte-legende { grid-template-columns: repeat(2, 1fr); }
 }

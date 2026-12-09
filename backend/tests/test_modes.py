@@ -22,7 +22,8 @@ def fichier_de_modes(liste):
     return chemin
 
 
-MODE = {"id": "train", "nom": "Train", "article": "le train", "ordre": 1, "actif": True, "note_duree": "", "pictogramme": '<path d="M1 1"/>'}
+MODE = {"id": "train", "nom": "Train", "article": "le train", "ordre": 1, "actif": True, "note_duree": "", "pictogramme": '<path d="M1 1"/>',
+        "trait": {"couleur": "#244B3E", "tirets": "", "nom": "trait continu"}}
 
 
 class TestListeDesModes(unittest.TestCase):
@@ -54,8 +55,8 @@ class TestListeDesModes(unittest.TestCase):
 
     def test_ordre_et_modes_inactifs(self):
         chemin = fichier_de_modes([
-            {**MODE, "id": "b", "ordre": 2},
-            {**MODE, "id": "c", "ordre": 3, "actif": False},
+            {**MODE, "trait": {**MODE["trait"], "tirets": "2 2"}, "id": "b", "ordre": 2},
+            {**MODE, "trait": {**MODE["trait"], "tirets": "3 3"}, "id": "c", "ordre": 3, "actif": False},
             {**MODE, "id": "a", "ordre": 1},
         ])
         self.assertEqual([mode["id"] for mode in modes.charger_modes(chemin)], ["a", "b", "c"])
@@ -68,6 +69,9 @@ class TestListeDesModes(unittest.TestCase):
             "identifiant en double": [MODE, MODE],
             "pictogramme avec un script": [{**MODE, "pictogramme": '<script>alert(1)</script>'}],
             "pictogramme avec un lien": [{**MODE, "pictogramme": '<a href="x"><path d="M1 1"/></a>'}],
+            "trait sans couleur correcte": [{**MODE, "trait": {**MODE["trait"], "couleur": "red; x"}}],
+            "tirets qui ne sont pas des nombres": [{**MODE, "trait": {**MODE["trait"], "tirets": "4,3"}}],
+            "deux modes au même dessin de trait": [MODE, {**MODE, "id": "autre", "trait": {**MODE["trait"], "couleur": "#000000"}}],
         }
         for nom, liste in cas.items():
             with self.subTest(cas=nom), self.assertRaises(ValueError):

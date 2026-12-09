@@ -137,7 +137,9 @@ class TestTraceDesAdaptateurs(TestAdaptateur):
             option = transitous.chercher("train", PARIS, LYON, "contact@exemple.fr", "2026-12-16").option
         self.assertEqual(option.trace["nature"], "itineraire")
         self.assertEqual(option.trace["points"][0], [round(PARIS[0], 4), round(PARIS[1], 4)])
-        self.assertEqual(option.trace["points"][-1], [round(part_dieu[0], 4), round(part_dieu[1], 4)])
+        # La marche de la gare au centre est revenue sans point : le tracé est rattaché au centre.
+        self.assertEqual(option.trace["points"][-2], [round(part_dieu[0], 4), round(part_dieu[1], 4)])
+        self.assertEqual(option.trace["points"][-1], [round(LYON[0], 4), round(LYON[1], 4)])
         self.assertEqual(option.positions, [
             {"role": "depart", "sorte": "gare", "nom": "Paris Gare de Lyon", "lon": 2.3735, "lat": 48.8443},
             {"role": "arrivee", "sorte": "gare", "nom": "Lyon Part-Dieu", "lon": 4.8594, "lat": 45.7606},
@@ -145,9 +147,25 @@ class TestTraceDesAdaptateurs(TestAdaptateur):
         en_train = commun.distance_vol_oiseau_km(gare_de_lyon, part_dieu)
         self.assertAlmostEqual(option.trajet["longueur_mode_km"], en_train, delta=0.1)
         self.assertGreater(option.trajet["longueur_trace_km"], option.trajet["longueur_mode_km"])
-        # La distance de l'option, elle, reste celle du barème : le calcul du CO2 n'a pas changé.
-        self.assertAlmostEqual(option.distance_km, commun.estimer_distance_km("train", PARIS, LYON))
-        self.assertIn("Barème", option.source["distance"])
+        # La distance de l'option est la longueur du tracé du train, pas celle de la marche.
+        self.assertAlmostEqual(option.distance_km, en_train, delta=0.1)
+        self.assertEqual(option.source["distance"], "Transitous, longueur du tracé")
+
+    def test_train_sans_trace_utilisable_distance_par_bareme(self):
+        gare_de_lyon, part_dieu = [2.3735, 48.8443], [4.8594, 45.7606]
+        etape = {"mode": "HIGHSPEED_RAIL", "duration": 7200, "startTime": "2026-12-16T06:00:00Z",
+                 "from": {"name": "Paris Gare de Lyon", "lon": gare_de_lyon[0], "lat": gare_de_lyon[1]},
+                 "to": {"name": "Lyon Part-Dieu", "lon": part_dieu[0], "lat": part_dieu[1]}}
+        # Sans tracé, puis avec un tracé qui s'arrête à mi-chemin (plus court que la ligne droite entre les gares).
+        a_mi_chemin = [(gare_de_lyon[0] + part_dieu[0]) / 2, (gare_de_lyon[1] + part_dieu[1]) / 2]
+        for trace in (None, {"points": encoder([gare_de_lyon, a_mi_chemin], 6), "precision": 6}):
+            with self.subTest(trace=bool(trace)):
+                commun.FICHIER_CACHE.unlink(missing_ok=True)
+                self.simuler_reponse({"itineraries": [{"duration": 7200, "legs": [{**etape, "legGeometry": trace}]}]})
+                with mock.patch.object(transitous, "aujourdhui", return_value=transitous.Date(2026, 12, 9)):
+                    option = transitous.chercher("train", PARIS, LYON, "contact@exemple.fr", "2026-12-16").option
+                self.assertAlmostEqual(option.distance_km, commun.estimer_distance_km("train", PARIS, LYON))
+                self.assertIn("Barème", option.source["distance"])
 
 
 class TestTraceDansLaComparaison(TestAdaptateur):

@@ -5,6 +5,7 @@ Aucune source extérieure n'est appelée : seules les routes locales sont demand
 
 import io
 import json
+import re
 import socket
 import tempfile
 import threading
@@ -46,6 +47,27 @@ class TestServeur(unittest.TestCase):
             self.assertIn("json", reponse.headers["Content-Type"])
             self.assertEqual(reponse.headers["Content-Security-Policy"], "default-src 'self'")
             self.assertEqual(json.loads(reponse.read())["type"], "FeatureCollection")
+
+    def test_carte_et_leaflet_servis_par_notre_site(self):
+        for chemin, type_attendu in (("/carte.js", "javascript"), ("/leaflet/leaflet.js", "javascript"), ("/leaflet/leaflet.css", "css")):
+            with self.subTest(chemin=chemin):
+                with urllib.request.urlopen(f"http://127.0.0.1:{self.port}{chemin}", timeout=5) as reponse:
+                    self.assertEqual(reponse.status, 200)
+                    self.assertIn(type_attendu, reponse.headers["Content-Type"])
+        # La licence de Leaflet (BSD 2 clauses) demande de garder sa notice avec le fichier.
+        self.assertIn("BSD 2-Clause", (serveur.DOSSIER_FRONTEND / "leaflet" / "LICENSE").read_text(encoding="utf-8"))
+        self.assertIn("Leaflet 1.9.4", (serveur.DOSSIER_FRONTEND / "leaflet" / "leaflet.js").read_text(encoding="utf-8")[:300])
+
+    def test_la_carte_ne_demande_rien_a_un_autre_site(self):
+        # carte.js ne charge que trois fichiers, tous du site : pas de tuiles, pas de script extérieur.
+        script = (serveur.DOSSIER_FRONTEND / "carte.js").read_text(encoding="utf-8")
+        self.assertNotRegex(script, r"https?://(?!www\.w3\.org/2000/svg)")  # seule adresse : le nom du format SVG, jamais chargé
+        self.assertEqual(set(re.findall(r'(?:href|src) = "([^"]+)"|fetch\("([^"]+)"\)', script)),
+                         {("leaflet/leaflet.css", ""), ("leaflet/leaflet.js", ""), ("", "donnees/fond_de_carte.json")})
+        self.assertNotIn("tileLayer", script)
+        # La page charge carte.js avant app.js, qui l'appelle dès la première réponse.
+        html = (serveur.DOSSIER_FRONTEND / "index.html").read_text(encoding="utf-8")
+        self.assertLess(html.index('src="carte.js"'), html.index('src="app.js"'))
 
     def test_le_navigateur_ne_garde_pas_une_vieille_copie(self):
         # Fichiers du site comme réponses JSON : le navigateur doit revérifier à chaque fois.

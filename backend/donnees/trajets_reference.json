@@ -82,7 +82,8 @@
             "distance_km": 34.3
           },
           "train": {
-            "duree_min": 49.0
+            "duree_min": 49.0,
+            "distance_km": 16.1
           },
           "bus": null,
           "marche": {
@@ -102,10 +103,10 @@
         },
         "attendu": {
           "train": {
-            "distance_km": 18.4,
+            "distance_km": 16.1,
             "duree_min": 49,
             "prix_min": 1,
-            "prix_max": 5,
+            "prix_max": 4,
             "co2_kg": 0.04,
             "niveau": "A",
             "remarques": []
@@ -170,10 +171,12 @@
             "distance_km": 105.0
           },
           "train": {
-            "duree_min": 116.0
+            "duree_min": 116.0,
+            "distance_km": 131.2
           },
           "bus": {
-            "duree_min": 117.0
+            "duree_min": 117.0,
+            "distance_km": 104.0
           },
           "marche": {
             "duree_min": 1352.9,
@@ -192,20 +195,20 @@
         },
         "attendu": {
           "train": {
-            "distance_km": 103.0,
+            "distance_km": 131.2,
             "duree_min": 116,
             "prix_min": 10.0,
             "prix_max": 31.0,
-            "co2_kg": 0.24,
+            "co2_kg": 0.3,
             "niveau": "A",
             "remarques": []
           },
           "bus": {
-            "distance_km": 112.3,
+            "distance_km": 104.0,
             "duree_min": 117,
             "prix_min": 2,
-            "prix_max": 9,
-            "co2_kg": 3.72,
+            "prix_max": 8,
+            "co2_kg": 3.45,
             "niveau": "B",
             "remarques": []
           },
@@ -274,10 +277,12 @@
             "distance_km": 465.0
           },
           "train": {
-            "duree_min": 141.0
+            "duree_min": 141.0,
+            "distance_km": 435.6
           },
           "bus": {
-            "duree_min": 378.0
+            "duree_min": 378.0,
+            "distance_km": 463.7
           },
           "velo": {
             "duree_min": 1948.3,
@@ -316,7 +321,7 @@
             "aeroports": "CDG-LYS"
           },
           "train": {
-            "distance_km": 432.7,
+            "distance_km": 435.6,
             "duree_min": 141,
             "prix_min": 16.0,
             "prix_max": 115.0,
@@ -325,11 +330,11 @@
             "remarques": []
           },
           "bus": {
-            "distance_km": 472.1,
+            "distance_km": 463.7,
             "duree_min": 378,
             "prix_min": 9,
-            "prix_max": 38,
-            "co2_kg": 15.64,
+            "prix_max": 37,
+            "co2_kg": 15.37,
             "niveau": "B",
             "remarques": []
           },
@@ -387,10 +392,12 @@
             "distance_km": 307.8
           },
           "train": {
-            "duree_min": 115.0
+            "duree_min": 115.0,
+            "distance_km": 316.7
           },
           "bus": {
-            "duree_min": 271.0
+            "duree_min": 271.0,
+            "distance_km": 305.1
           },
           "velo": {
             "duree_min": 1214.9,
@@ -416,20 +423,20 @@
         },
         "attendu": {
           "train": {
-            "distance_km": 290.7,
+            "distance_km": 316.7,
             "duree_min": 115,
-            "prix_min": 12,
-            "prix_max": 78,
-            "co2_kg": 0.67,
+            "prix_min": 13,
+            "prix_max": 86,
+            "co2_kg": 0.73,
             "niveau": "A",
             "remarques": []
           },
           "bus": {
-            "distance_km": 317.1,
+            "distance_km": 305.1,
             "duree_min": 271,
             "prix_min": 6,
-            "prix_max": 25,
-            "co2_kg": 10.51,
+            "prix_max": 24,
+            "co2_kg": 10.11,
             "niveau": "B",
             "remarques": []
           },
@@ -487,10 +494,12 @@
             "distance_km": 458.4
           },
           "train": {
-            "duree_min": 183.0
+            "duree_min": 183.0,
+            "distance_km": 451.3
           },
           "bus": {
-            "duree_min": 530.0
+            "duree_min": 530.0,
+            "distance_km": 413.9
           },
           "velo": {
             "duree_min": 1429.2,
@@ -535,20 +544,20 @@
             "aeroports": "CDG-LHR"
           },
           "train": {
-            "distance_km": 376.4,
+            "distance_km": 451.3,
             "duree_min": 183,
-            "prix_min": 15,
-            "prix_max": 102,
-            "co2_kg": 0.87,
+            "prix_min": 18,
+            "prix_max": 122,
+            "co2_kg": 1.04,
             "niveau": "A",
             "remarques": []
           },
           "bus": {
-            "distance_km": 410.6,
+            "distance_km": 413.9,
             "duree_min": 530,
             "prix_min": 8,
             "prix_max": 33,
-            "co2_kg": 13.61,
+            "co2_kg": 13.72,
             "niveau": "B",
             "remarques": []
           },
@@ -593,10 +602,12 @@
             "distance_km": 589.4
           },
           "train": {
-            "duree_min": 252.0
+            "duree_min": 252.0,
+            "distance_km": 605.1
           },
           "bus": {
-            "duree_min": 602.0
+            "duree_min": 602.0,
+            "distance_km": 563.6
           },
           "velo": {
             "duree_min": 2417.8,
@@ -625,20 +636,20 @@
             "aeroports": "CDG-BES"
           },
           "train": {
-            "distance_km": 554.5,
+            "distance_km": 605.1,
             "duree_min": 252,
             "prix_min": 19.0,
             "prix_max": 120.0,
-            "co2_kg": 1.28,
+            "co2_kg": 1.39,
             "niveau": "A",
             "remarques": []
           },
           "bus": {
-            "distance_km": 605.0,
+            "distance_km": 563.6,
             "duree_min": 602,
-            "prix_min": 12,
-            "prix_max": 48,
-            "co2_kg": 20.05,
+            "prix_min": 11,
+            "prix_max": 45,
+            "co2_kg": 18.68,
             "niveau": "B",
             "remarques": []
           },
@@ -777,10 +788,12 @@
             "distance_km": 629.3
           },
           "train": {
-            "duree_min": 752.0
+            "duree_min": 752.0,
+            "distance_km": 818.0
           },
           "bus": {
-            "duree_min": 568.0
+            "duree_min": 568.0,
+            "distance_km": 598.2
           },
           "velo": {
             "duree_min": 2833.6,
@@ -812,20 +825,20 @@
             "aeroports": "MAD-LIS"
           },
           "train": {
-            "distance_km": 551.5,
+            "distance_km": 818.0,
             "duree_min": 752,
-            "prix_min": 22,
-            "prix_max": 149,
-            "co2_kg": 1.27,
+            "prix_min": 33,
+            "prix_max": 221,
+            "co2_kg": 1.88,
             "niveau": "A",
             "remarques": []
           },
           "bus": {
-            "distance_km": 601.6,
+            "distance_km": 598.2,
             "duree_min": 568,
             "prix_min": 12,
             "prix_max": 48,
-            "co2_kg": 19.94,
+            "co2_kg": 19.82,
             "niveau": "B",
             "remarques": []
           },
@@ -883,10 +896,12 @@
             "distance_km": 1035.4
           },
           "train": {
-            "duree_min": 449.0
+            "duree_min": 449.0,
+            "distance_km": 1074.1
           },
           "bus": {
-            "duree_min": 833.0
+            "duree_min": 833.0,
+            "distance_km": 1030.8
           },
           "velo": {
             "duree_min": 4507.9,
@@ -925,20 +940,20 @@
             "aeroports": "CDG-BCN"
           },
           "train": {
-            "distance_km": 912.4,
+            "distance_km": 1074.1,
             "duree_min": 449,
-            "prix_min": 36,
-            "prix_max": 246,
-            "co2_kg": 2.1,
+            "prix_min": 43,
+            "prix_max": 290,
+            "co2_kg": 2.47,
             "niveau": "A",
             "remarques": []
           },
           "bus": {
-            "distance_km": 995.3,
+            "distance_km": 1030.8,
             "duree_min": 833,
-            "prix_min": 20,
-            "prix_max": 80,
-            "co2_kg": 32.99,
+            "prix_min": 21,
+            "prix_max": 82,
+            "co2_kg": 34.16,
             "niveau": "B",
             "remarques": []
           },
@@ -996,10 +1011,12 @@
             "distance_km": 1054.8
           },
           "train": {
-            "duree_min": 495.0
+            "duree_min": 495.0,
+            "distance_km": 1170.9
           },
           "bus": {
-            "duree_min": 813.0
+            "duree_min": 813.0,
+            "distance_km": 1061.2
           },
           "velo": {
             "duree_min": 4058.2,
@@ -1032,20 +1049,20 @@
             "aeroports": "CDG-BER"
           },
           "train": {
-            "distance_km": 966.1,
+            "distance_km": 1170.9,
             "duree_min": 495,
-            "prix_min": 39,
-            "prix_max": 261,
-            "co2_kg": 2.22,
+            "prix_min": 47,
+            "prix_max": 316,
+            "co2_kg": 2.69,
             "niveau": "A",
             "remarques": []
           },
           "bus": {
-            "distance_km": 1053.9,
+            "distance_km": 1061.2,
             "duree_min": 813,
             "prix_min": 21,
-            "prix_max": 84,
-            "co2_kg": 34.93,
+            "prix_max": 85,
+            "co2_kg": 35.17,
             "niveau": "B",
             "remarques": []
           },
@@ -1306,10 +1323,12 @@
             "distance_km": 764.1
           },
           "train": {
-            "duree_min": 369.0
+            "duree_min": 369.0,
+            "distance_km": 751.2
           },
           "bus": {
-            "duree_min": 827.0
+            "duree_min": 827.0,
+            "distance_km": 799.5
           },
           "velo": {
             "duree_min": 2811.1,
@@ -1341,20 +1360,20 @@
             "aeroports": "LRH-OST"
           },
           "train": {
-            "distance_km": 660.4,
+            "distance_km": 751.2,
             "duree_min": 369,
-            "prix_min": 26,
-            "prix_max": 178,
-            "co2_kg": 1.52,
+            "prix_min": 30,
+            "prix_max": 203,
+            "co2_kg": 1.73,
             "niveau": "A",
             "remarques": []
           },
           "bus": {
-            "distance_km": 720.5,
+            "distance_km": 799.5,
             "duree_min": 827,
-            "prix_min": 14,
-            "prix_max": 58,
-            "co2_kg": 23.88,
+            "prix_min": 16,
+            "prix_max": 64,
+            "co2_kg": 26.5,
             "niveau": "B",
             "remarques": []
           },
@@ -1414,12 +1433,21 @@
             "distance_km": 465.0
           },
           "train": {
-            "au_jour_demande": 172.0,
-            "a_la_date_de_reference": 140.0
+            "au_jour_demande": {
+              "duree_min": 172.0,
+              "distance_km": 427.1
+            },
+            "a_la_date_de_reference": {
+              "duree_min": 140.0,
+              "distance_km": 427.1
+            }
           },
           "bus": {
             "au_jour_demande": null,
-            "a_la_date_de_reference": 376.0
+            "a_la_date_de_reference": {
+              "duree_min": 376.0,
+              "distance_km": 463.7
+            }
           },
           "velo": {
             "duree_min": 1948.3,
@@ -1458,22 +1486,22 @@
             "aeroports": "CDG-LYS"
           },
           "train": {
-            "distance_km": 432.7,
+            "distance_km": 427.1,
             "duree_min": 140,
             "prix_min": 16.0,
             "prix_max": 115.0,
-            "co2_kg": 1.0,
+            "co2_kg": 0.98,
             "niveau": "A",
             "remarques": [
               "Horaires pas encore publiés pour le 23 janvier 2027"
             ]
           },
           "bus": {
-            "distance_km": 472.1,
+            "distance_km": 463.7,
             "duree_min": 376,
             "prix_min": 9,
-            "prix_max": 38,
-            "co2_kg": 15.64,
+            "prix_max": 37,
+            "co2_kg": 15.37,
             "niveau": "B",
             "remarques": [
               "Horaires pas encore publiés pour le 23 janvier 2027"
@@ -1534,10 +1562,12 @@
             "distance_km": 703.1
           },
           "train": {
-            "duree_min": 372.0
+            "duree_min": 372.0,
+            "distance_km": 694.6
           },
           "bus": {
-            "duree_min": 756.0
+            "duree_min": 756.0,
+            "distance_km": 577.7
           },
           "velo": {
             "duree_min": 2666.6,
@@ -1551,20 +1581,20 @@
         },
         "attendu": {
           "train": {
-            "distance_km": 614.9,
+            "distance_km": 694.6,
             "duree_min": 372,
-            "prix_min": 25,
-            "prix_max": 166,
-            "co2_kg": 1.41,
+            "prix_min": 28,
+            "prix_max": 188,
+            "co2_kg": 1.6,
             "niveau": "A",
             "remarques": []
           },
           "bus": {
-            "distance_km": 670.8,
+            "distance_km": 577.7,
             "duree_min": 756,
-            "prix_min": 13,
-            "prix_max": 54,
-            "co2_kg": 22.23,
+            "prix_min": 12,
+            "prix_max": 46,
+            "co2_kg": 19.14,
             "niveau": "B",
             "remarques": []
           },
@@ -1623,10 +1653,12 @@
             "distance_km": 302.0
           },
           "train": {
-            "duree_min": 269.0
+            "duree_min": 269.0,
+            "distance_km": 310.8
           },
           "bus": {
-            "duree_min": 287.0
+            "duree_min": 287.0,
+            "distance_km": 301.0
           },
           "velo": {
             "duree_min": 1265.8,
@@ -1647,20 +1679,20 @@
         },
         "attendu": {
           "train": {
-            "distance_km": 255.9,
+            "distance_km": 310.8,
             "duree_min": 269,
-            "prix_min": 10,
-            "prix_max": 69,
-            "co2_kg": 0.59,
+            "prix_min": 12,
+            "prix_max": 84,
+            "co2_kg": 0.71,
             "niveau": "A",
             "remarques": []
           },
           "bus": {
-            "distance_km": 279.1,
+            "distance_km": 301.0,
             "duree_min": 287,
             "prix_min": 6,
-            "prix_max": 22,
-            "co2_kg": 9.25,
+            "prix_max": 24,
+            "co2_kg": 9.98,
             "niveau": "B",
             "remarques": []
           },
@@ -1719,10 +1751,12 @@
             "distance_km": 616.8
           },
           "train": {
-            "duree_min": 209.0
+            "duree_min": 209.0,
+            "distance_km": 606.5
           },
           "bus": {
-            "duree_min": 529.0
+            "duree_min": 529.0,
+            "distance_km": 624.1
           },
           "velo": {
             "duree_min": 2527.8,
@@ -1755,20 +1789,20 @@
             "aeroports": "BCN-MAD"
           },
           "train": {
-            "distance_km": 555.1,
+            "distance_km": 606.5,
             "duree_min": 209,
-            "prix_min": 22,
-            "prix_max": 150,
-            "co2_kg": 1.28,
+            "prix_min": 24,
+            "prix_max": 164,
+            "co2_kg": 1.39,
             "niveau": "A",
             "remarques": []
           },
           "bus": {
-            "distance_km": 605.5,
+            "distance_km": 624.1,
             "duree_min": 529,
             "prix_min": 12,
-            "prix_max": 48,
-            "co2_kg": 20.07,
+            "prix_max": 50,
+            "co2_kg": 20.68,
             "niveau": "B",
             "remarques": []
           },
@@ -1827,10 +1861,12 @@
             "distance_km": 611.6
           },
           "train": {
-            "duree_min": 239.0
+            "duree_min": 239.0,
+            "distance_km": 628.1
           },
           "bus": {
-            "duree_min": 587.0
+            "duree_min": 587.0,
+            "distance_km": 624.1
           },
           "velo": {
             "duree_min": 2517.0,
@@ -1863,20 +1899,20 @@
             "aeroports": "BCN-MAD"
           },
           "train": {
-            "distance_km": 551.6,
+            "distance_km": 628.1,
             "duree_min": 239,
-            "prix_min": 22,
-            "prix_max": 149,
-            "co2_kg": 1.27,
+            "prix_min": 25,
+            "prix_max": 170,
+            "co2_kg": 1.44,
             "niveau": "A",
             "remarques": []
           },
           "bus": {
-            "distance_km": 601.7,
+            "distance_km": 624.1,
             "duree_min": 587,
             "prix_min": 12,
-            "prix_max": 48,
-            "co2_kg": 19.94,
+            "prix_max": 50,
+            "co2_kg": 20.68,
             "niveau": "B",
             "remarques": []
           },

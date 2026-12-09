@@ -1,143 +1,103 @@
-"""Tests de la durée de vie du cache.
+"""Tests du cache (refait le 9 décembre 2026) : gardé en mémoire, écrit d'un seul geste, ménage."""
 
-Règle : une vraie réponse est gardée 30 jours ; une réponse « rien trouvé »
-(pas de trajet, pas de route, vol inconnu, ville inconnue) n'est gardée que 24 heures
-et ne sert jamais de secours en cas de panne.
-"""
-
-import http.client
-from datetime import date, timedelta
-import io
-import unittest
-import urllib.error
+import json
+import subprocess
+import sys
+import time
+from datetime import datetime, timedelta, timezone
 from unittest import mock
 
-from backend.adaptateurs import commun, ors, tim, transitous
-from backend.tests.outils import LYON, PARIS, TestAdaptateur
+from backend.adaptateurs import commun
+from backend.tests.outils import TestAdaptateur
 
-AUCUN_TRAJET = {"itineraries": []}
-UN_TRAIN = {"itineraries": [{"duration": 8400, "legs": [{"mode": "HIGHSPEED_RAIL"}]}]}
-CONTACT = "contact@exemple.fr"
-# Une date proche : dans l'horizon de Transitous, « rien trouvé » veut dire « aucun trajet »
-# (au-delà, l'adaptateur relance la recherche sur une autre date : voir test_transitous.py).
-DANS_UNE_SEMAINE = (date.today() + timedelta(days=7)).isoformat()
+RACINE = commun.DOSSIER_BACKEND.parent
 
 
-class TestDureeDeVieDuCache(TestAdaptateur):
-    def test_pas_de_trajet_garde_moins_d_un_jour(self):
-        faux_appel = self.simuler_reponse(AUCUN_TRAJET)
-        self.assertIsNone(transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE))
-        # Dans la foulée : la question n'est pas reposée.
-        self.assertIsNone(transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE))
-        self.assertEqual(faux_appel.call_count, 1)
-
-    def test_pas_de_trajet_redemande_apres_deux_jours(self):
-        # Cas réel visé : des horaires pas encore publiés le premier jour, publiés ensuite.
-        self.simuler_reponse(AUCUN_TRAJET)
-        self.assertIsNone(transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE))
-        self.vieillir_cache(jours=2)
-
-        faux_appel = self.simuler_reponse(UN_TRAIN)
-        option = transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE)
-        self.assertEqual(faux_appel.call_count, 1)  # la source est réinterrogée
-        self.assertAlmostEqual(option.duree_min, 140.0)
-        self.assertEqual(option.source["duree"], "Transitous")  # réponse fraîche, pas le cache
-
-    def test_vraie_reponse_toujours_gardee_trente_jours(self):
-        faux_appel = self.simuler_reponse(UN_TRAIN)
-        transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE)
-        self.vieillir_cache(jours=2)
-        option = transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE)
-        self.assertEqual(faux_appel.call_count, 1)  # servie par le cache
-        self.assertIn("cache du", option.source["duree"])
-
-    def test_vieille_absence_jamais_utilisee_en_secours(self):
-        # « Pas de train » d'il y a deux jours, puis panne : on ne ressort pas la vieille
-        # absence, on estime avec le barème et on le dit.
-        self.simuler_reponse(AUCUN_TRAJET)
-        transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE)
-        self.vieillir_cache(jours=2)
-
-        self.simuler_panne()
-        option = transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE)
-        self.assertIsNotNone(option)
-        self.assertIn("Barème", option.source["duree"])
-
-    def test_vieille_vraie_reponse_utilisee_en_secours(self):
-        # À l'inverse, une vraie durée de plus de 30 jours reste meilleure qu'une estimation.
-        self.simuler_reponse(UN_TRAIN)
-        transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE)
-        self.vieillir_cache(jours=45)
-
-        self.simuler_panne()
-        option = transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE)
-        self.assertAlmostEqual(option.duree_min, 140.0)
-        self.assertIn("cache du", option.source["duree"])
-
-    def test_meme_regle_pour_les_autres_sources(self):
-        # Pas de route (voiture), vol inconnu (avion), ville inconnue (géocodage).
-        refus = commun.ErreurSource("HTTP 404", corps='{"error":{"code":2009}}')
-        cas = {
-            "voiture": (lambda: ors.option_voiture(PARIS, [-74.006, 40.7128], "fausse-cle"), refus),
-            "avion": (lambda: tim.option_vol("CDG", "XXX", 1000, "fausse-cle"), {"typicalFlightEmissions": [{}]}),
-            "ville": (lambda: ors.chercher_lieux("Xyzzyville", "fausse-cle"), {"features": []}),
-        }
-        for nom, (demander, reponse) in cas.items():
-            with self.subTest(source=nom):
-                faux_appel = self.simuler_sources(
-                    lambda *arguments, **options: self._repondre(reponse)
-                )
-                demander()
-                demander()
-                self.assertEqual(faux_appel.call_count, 1)  # gardée quelques heures
-                self.vieillir_cache(jours=2)
-                demander()
-                self.assertEqual(faux_appel.call_count, 2)  # redemandée après deux jours
-
-    @staticmethod
-    def _repondre(reponse):
-        if isinstance(reponse, Exception):
-            raise reponse
-        return reponse
+def il_y_a(**duree):
+    return (datetime.now(timezone.utc) - timedelta(**duree)).isoformat()
 
 
-class TestPannes(TestAdaptateur):
-    def test_avec_repli_transmet_l_erreur_a_l_adaptateur(self):
-        erreur = commun.ErreurSource("HTTP 429", code=429)
-        pannes = []
-        resultat = commun.avec_repli("essai:cle", mock.Mock(side_effect=erreur), pannes=pannes)
-        self.assertEqual(resultat, (None, None))
-        self.assertEqual(pannes, [erreur])
+class TestCache(TestAdaptateur):
+    def test_le_fichier_n_est_lu_qu_une_fois(self):
+        commun.avec_repli("essai:1", lambda: {"valeur": 1})
+        with mock.patch.object(commun.json, "loads", side_effect=AssertionError("le fichier a été relu")):
+            for _ in range(3):
+                self.assertEqual(commun.avec_repli("essai:1", lambda: 1 / 0), ({"valeur": 1}, commun._lire_cache()["essai:1"]["date"][:10]))
 
-    def test_raison_de_la_panne(self):
-        cas = [
-            (commun.ErreurSource("délai dépassé"), "ne répond pas"),
-            (commun.ErreurSource("HTTP 429", code=429), "quota"),
-            (commun.ErreurSource("HTTP 403", code=403), "clé"),
-            (commun.ErreurSource("HTTP 410", code=410), "fermé"),
-            (commun.ErreurSource("HTTP 500", code=500), "code 500"),
-        ]
-        for erreur, attendu in cas:
-            with self.subTest(code=erreur.code):
-                self.assertIn(attendu, commun.decrire_panne(erreur))
+    def test_un_fichier_change_par_un_autre_programme_est_relu(self):
+        commun.avec_repli("essai:1", lambda: {"valeur": 1})
+        commun.FICHIER_CACHE.write_text(json.dumps({"essai:2": {"date": il_y_a(hours=1), "donnees": {"valeur": 2}}}), encoding="utf-8")
+        self.assertEqual(commun.avec_repli("essai:2", lambda: 1 / 0)[0], {"valeur": 2})
 
-    def test_appeler_json_garde_le_code_http(self):
-        refus = urllib.error.HTTPError("https://exemple.invalid", 429, "Too Many Requests", {}, io.BytesIO(b"quota"))
-        with mock.patch("urllib.request.urlopen", side_effect=refus):
-            with self.assertRaises(commun.ErreurSource) as contexte:
-                commun.appeler_json("https://exemple.invalid")
-        self.assertEqual(contexte.exception.code, 429)
-        self.assertEqual(contexte.exception.corps, "quota")
+    def test_fichier_sans_indentation_et_sans_fichier_provisoire(self):
+        commun.avec_repli("essai:1", lambda: {"points": [[1.5, 2.5], [3.5, 4.5]]})
+        texte = commun.FICHIER_CACHE.read_text(encoding="utf-8")
+        self.assertNotIn("\n", texte)
+        self.assertNotIn(", ", texte)
+        self.assertEqual([fichier.name for fichier in commun.FICHIER_CACHE.parent.iterdir()], ["reponses.json"])
 
-    def test_appeler_json_connexion_coupee(self):
-        # Une coupure en cours de route devient une ErreurSource, pas un plantage.
-        for coupure in (ConnectionResetError("coupée"), TimeoutError("trop long"), http.client.IncompleteRead(b"")):
-            with self.subTest(coupure=type(coupure).__name__):
-                with mock.patch("urllib.request.urlopen", side_effect=coupure):
-                    with self.assertRaises(commun.ErreurSource) as contexte:
-                        commun.appeler_json("https://exemple.invalid")
-                self.assertIsNone(contexte.exception.code)
+    def test_modifier_une_reponse_ne_change_pas_le_cache(self):
+        commun.avec_repli("essai:1", lambda: {"points": [1, 2]})
+        donnees, _ = commun.avec_repli("essai:1", lambda: 1 / 0)
+        donnees["points"].append(3)
+        self.assertEqual(commun.avec_repli("essai:1", lambda: 1 / 0)[0], {"points": [1, 2]})
 
+    def test_menage_a_la_lecture(self):
+        vraie = {"valeur": 1}
+        commun.FICHIER_CACHE.write_text(json.dumps({
+            "ors:voiture:ancien": {"date": il_y_a(days=1), "donnees": vraie},        # ancien format de clé
+            "transitous:v2:ancien": {"date": il_y_a(days=1), "donnees": vraie},
+            "tim:trop_vieux": {"date": il_y_a(days=commun.SECOURS_CACHE_JOURS + 1), "donnees": vraie},
+            "tim:secours": {"date": il_y_a(days=commun.SECOURS_CACHE_JOURS - 1), "donnees": vraie},  # périmée, mais encore un secours
+            "ors:v2:absence_perimee": {"date": il_y_a(hours=25), "donnees": None, "absence": True},
+            "ors:v2:absence_recente": {"date": il_y_a(hours=1), "donnees": None, "absence": True},
+            "ors:v2:illisible": {"donnees": vraie},
+            "ors:v2:recent": {"date": il_y_a(days=1), "donnees": vraie},
+        }), encoding="utf-8")
+        attendues = {"tim:secours", "ors:v2:absence_recente", "ors:v2:recent"}
+        self.assertEqual(set(commun._lire_cache()), attendues)
+        # Le fichier lui-même est allégé.
+        self.assertEqual(set(json.loads(commun.FICHIER_CACHE.read_text(encoding="utf-8"))), attendues)
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_une_absence_est_marquee(self):
+        commun.avec_repli("essai:rien", lambda: {"duree_min": None}, est_absence=lambda donnees: donnees["duree_min"] is None)
+        commun.avec_repli("essai:trouve", lambda: {"duree_min": 5}, est_absence=lambda donnees: donnees["duree_min"] is None)
+        cache = json.loads(commun.FICHIER_CACHE.read_text(encoding="utf-8"))
+        self.assertTrue(cache["essai:rien"]["absence"])
+        self.assertNotIn("absence", cache["essai:trouve"])
+
+    def test_fichier_abime_on_repart_de_zero(self):
+        commun.FICHIER_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        commun.FICHIER_CACHE.write_text('{"essai:1": {"date": "2026-12-0', encoding="utf-8")
+        self.assertEqual(commun.avec_repli("essai:1", lambda: {"valeur": 1}), ({"valeur": 1}, None))
+        self.assertEqual(set(json.loads(commun.FICHIER_CACHE.read_text(encoding="utf-8"))), {"essai:1"})
+
+    def test_ecriture_impossible_le_site_continue(self):
+        with mock.patch.object(commun.os, "replace", side_effect=OSError("disque plein")):
+            self.assertEqual(commun.avec_repli("essai:1", lambda: {"valeur": 1}), ({"valeur": 1}, None))
+            # La réponse reste en mémoire.
+            self.assertEqual(commun.avec_repli("essai:1", lambda: 1 / 0)[0], {"valeur": 1})
+
+    def test_arret_brutal_pendant_l_ecriture(self):
+        # Un autre programme remplit un gros cache sans s'arrêter ; on le tue net, plusieurs
+        # fois, à des moments différents. Le fichier doit toujours être entier et lisible.
+        programme = (
+            "import sys; from pathlib import Path; from backend.adaptateurs import commun\n"
+            "commun.FICHIER_CACHE = Path(sys.argv[1])\n"
+            "rang = 0\n"
+            "while True:\n"
+            "    rang += 1\n"
+            "    commun._ecrire_cache(f'essai:{rang % 300}', {'points': [[2.3488, 48.8534]] * 3000})\n"
+        )
+        for attente_s in (0.6, 0.8, 1.0, 1.25, 1.5):
+            processus = subprocess.Popen([sys.executable, "-c", programme, str(commun.FICHIER_CACHE)], cwd=RACINE)
+            time.sleep(attente_s)
+            processus.kill()  # arrêt immédiat, sans laisser le programme finir son écriture
+            processus.wait()
+            cache = json.loads(commun.FICHIER_CACHE.read_text(encoding="utf-8"))
+            self.assertGreater(len(cache), 0)
+            for entree in cache.values():
+                self.assertEqual(len(entree["donnees"]["points"]), 3000)
+        # Et le site repart de ce fichier, en écrivant par-dessus un éventuel fichier provisoire resté là.
+        self.assertEqual(commun.avec_repli("essai:apres", lambda: {"valeur": 1}), ({"valeur": 1}, None))
+        self.assertIn("essai:apres", json.loads(commun.FICHIER_CACHE.read_text(encoding="utf-8")))

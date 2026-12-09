@@ -19,7 +19,7 @@ Comparateur web qui aide un voyageur à arbitrer entre **prix, durée et emprein
 - **Premier incrément : un seul segment (A → B) et quatre modes** : avion, train, bus, voiture. **Fait.**
 - Le **modèle de données est multi-segments** (Voyage → Segments → Options), et l'interface aussi depuis l'étape 12 : jusqu'à 5 étapes entre le départ et l'arrivée, soit 6 segments. `Option` est une classe ; le voyage et ses segments sont les dictionnaires renvoyés par `comparateur.comparer_voyage` (décrits dans `modeles.py`).
 - Tri des options par CO₂, durée ou prix : fait (étape 13, dans `app.js` ; le tri par prix compare le milieu des fourchettes).
-- **Liste centrale des modes** : `backend/donnees/modes.json` (identifiant, nom, article, ordre d'affichage, actif ou non, précision sur la durée, pictogramme), lue par `backend/modes.py` et envoyée aux pages dans `/comparer` et `/reference` (clé `modes`). Ni le front, ni les scripts, ni la page Méthode n'ont de liste à eux. Un mode actif doit aussi avoir un facteur d'émission, un barème de prix et une fonction de recherche dans `comparateur.py` : sinon le serveur refuse de comparer et dit ce qui manque (chantier 3a, 9 décembre 2026).
+- **Liste centrale des modes** : `backend/donnees/modes.json` (identifiant, nom, article, ordre d'affichage, actif ou non, précision sur la durée, pictogramme, dessin du trait sur la carte), lue par `backend/modes.py` et envoyée aux pages dans `/comparer` et `/reference` (clé `modes`). Ni le front, ni les scripts, ni la page Méthode n'ont de liste à eux. Un mode actif doit aussi avoir un facteur d'émission, un barème de prix et une fonction de recherche dans `comparateur.py` : sinon le serveur refuse de comparer et dit ce qui manque (chantier 3a, 9 décembre 2026).
 - **Valeurs nulles** : un prix de 0 à 0 s'affiche « Gratuit », 0 kg s'affiche « Aucune émission à l'usage », sans fourchette ; le libellé du niveau A devient alors « aucune émission à l'usage » (`libelle_sans_emission` dans `niveaux_co2.json`), y compris pour le total d'un voyage ; la phrase de comparaison d'une option à 0 kg est « N'émet pas de CO₂ à l'usage. » et les autres options se comparent entre elles. C'est le cas de la marche et du vélo. Une valeur entre 0 et 0,05 kg s'écrit « moins de 0,1 kg », jamais « 0 kg ».
 - **Marche et vélo : faits (chantier 3b, 9 décembre 2026)**, voir « Marche et vélo » plus bas. Bateau : abandonné. Filtres, pondération des critères : plus tard.
 - **Aucune dépendance** : bibliothèque standard de Python uniquement, y compris pour le serveur web (`http.server`). `pytest` sert seulement à lancer les tests.
@@ -43,7 +43,7 @@ Chaque option de transport, quelle que soit sa source, contient :
 | source | origine de chaque valeur (API, fichier, barème) : un texte par valeur, sous les clés `distance`, `duree`, `prix`, `co2` |
 | co2_indicatif | seconde estimation du CO₂ par une autre méthode, avec sa source ; affichée pour information, **ne sert ni au niveau, ni au classement, ni aux totaux** (vide s'il n'y en a pas) |
 | remarques | mises en garde à afficher sur l'option (par exemple : vol direct non vérifié ; « Horaires pas encore publiés » ; « Précision dégradée : … » quand une source est en panne et que le barème la remplace) |
-| trajet | train et car : gares de départ et d'arrivée, correspondances, heure du trajet retenu, jour dont les horaires ont servi (vide sinon) |
+| trajet | train et car : gares de départ et d'arrivée, correspondances, heure du trajet retenu, jour dont les horaires ont servi, `longueur_mode_km` (longueur du tracé de Transitous en train ou en car) et `longueur_trace_km` (tout l'itinéraire, marche comprise) (vide sinon) |
 | aeroports | avion : aéroports possibles de chaque ville (`depart`, `arrivee`), `paire_de_calcul`, `avec_estimation` (vide sinon) |
 | verification | avion : lien Google Flights de ville à ville (`nom`, `url`) |
 | reperes | repères de lecture du CO₂, ajoutés par `backend/reperes.py` quand les options d'un trajet sont réunies : `niveau_libelle` (le niveau en mots), `rang_co2` et `classement`, `comparaison` (phrase calculée), `part_budget_pct` (vide tant que le budget n'est pas fourni) |
@@ -89,7 +89,7 @@ Voyage en plusieurs segments (étape 12, `backend/voyage.py`) :
 | CO₂ tous modes | API Impact CO2 (ADEME) ou facteurs embarqués en JSON | Facteurs embarqués en JSON, rafraîchis à la main par `scripts/actualiser_facteurs.py` (clé `IMPACT_API_Key`). L'API accepte n'importe quelle clé sans le dire : une réponse correcte ne prouve pas que la clé est valide |
 | CO₂ vols | Travel Impact Model (Google) | Branché (`adaptateurs/tim.py`). Clé : `TIM_API_Key` |
 | Géocodage ; distance et durée en voiture, à pied et à vélo | OpenRouteService | Branché (`adaptateurs/ors.py`), profils `driving-car`, `foot-walking`, `cycling-regular`. Clé : `ORS_API_Key` |
-| Durée train et bus | Transitous (API MOTIS) | Branché (`adaptateurs/transitous.py`). Contact : `TRANSITOUS_CONTACT`, envoyé dans le User-Agent ; sans lui, la source n'est pas interrogée. **Ne fournit pas la distance** : elle est estimée par barème |
+| Durée train et bus | Transitous (API MOTIS) | Branché (`adaptateurs/transitous.py`). Contact : `TRANSITOUS_CONTACT`, envoyé dans le User-Agent ; sans lui, la source n'est pas interrogée. **Distance** : longueur du tracé du train ou du car (`legGeometry`) depuis le 9 décembre 2026, barème en repli |
 | Prix train France | Jeu SNCF « Tarifs TGV INOUI et OUIGO » (CSV, licence ODbL) | Embarqué (`donnees/tarifs_sncf.csv`, version du 17 mars 2026), lu par `adaptateurs/sncf.py` |
 | Aéroports (position, IATA, longueur de piste) | OurAirports `airports.csv` et `runways.csv` (domaine public) | Embarqué, réduit à 3 244 aéroports (`donnees/aeroports.csv`, fichiers du 9 décembre 2026), lu par `adaptateurs/aeroports.py` |
 | Prix vols | Travelpayouts Data API, sinon barème | Barème (Travelpayouts non branché) |
@@ -98,7 +98,7 @@ Voyage en plusieurs segments (étape 12, `backend/voyage.py`) :
 
 Écartés : Google Routes (payant), Amadeus Self-Service (fermé en juillet 2026), extraction automatique de Kayak ou Google Flights.
 
-Ce qui reste une estimation même quand toutes les sources répondent : tous les prix, la distance du train et du bus, la durée de l'avion.
+Ce qui reste une estimation même quand toutes les sources répondent : tous les prix, la durée de l'avion. La distance du train et du bus est mesurée sur le tracé de Transitous (barème seulement en repli).
 
 ### Travel Impact Model
 
@@ -139,6 +139,9 @@ Ce qui reste une estimation même quand toutes les sources répondent : tous les
 ### Cache
 
 - Un fichier JSON, `backend/cache/reponses.json`, ignoré par Git, sans clé d'API.
+- **Refait le 9 décembre 2026** (`commun.py`) : gardé **en mémoire**, lu une fois (relu seulement si le fichier a changé sans le serveur : date ou taille différente, cas d'un script lancé à côté), écrit **sans indentation** à chaque nouvelle réponse. Écriture d'un seul geste : fichier provisoire `reponses.json.provisoire`, `fsync`, puis `os.replace` ; un arrêt brutal laisse l'ancien fichier entier (testé en tuant un programme en pleine écriture). Si l'écriture échoue, le site continue avec la mémoire.
+- **Ménage** à la lecture, puis une fois par jour : sont retirées les clés d'anciens formats (`commun.CLES_ABANDONNEES`), les réponses « rien trouvé » de plus de 24 h (marquées `absence`), et toute réponse de plus de **90 jours** (`SECOURS_CACHE_JOURS`, convention « à valider » : entre 30 et 90 jours, une réponse ne sert plus que de secours). Clés actuelles : `ors:v2:…`, `transitous:v4:…`.
+- Limite restante : deux programmes qui écrivent en même temps (serveur et script) peuvent perdre la dernière réponse de l'un ; rien n'est abîmé.
 - Une vraie réponse est réutilisée pendant 30 jours (7 jours pour le Travel Impact Model, dont les valeurs bougent) ; au-delà, la source est réinterrogée et l'ancienne réponse ne sert que de secours.
 - Une réponse « rien trouvé » (pas de trajet, pas de route, vol inconnu, ville inconnue) n'est gardée que 24 heures et ne sert jamais de secours.
 
@@ -202,32 +205,57 @@ Le site ne sait pas de quel aéroport partent les vols, ni s'il en existe. La ca
 
 ## Carte interactive (chantier 2)
 
-Trois sous-étapes : 2a données (**faite le 9 décembre 2026**), 2b affichage avec Leaflet hébergé sur le site (**pas commencée**), 2c construire le voyage sur la carte (**ne pas commencer sans l'accord de l'utilisateur**). Contraintes : le navigateur ne contacte aucun autre site (ni tuiles, ni police, ni script externe), la politique de sécurité de contenu reste `default-src 'self'` (s'arrêter et expliquer avant de l'assouplir), tout reste faisable sans la carte, au clavier, et aucune information ne passe par la seule couleur.
+Trois sous-étapes : 2a données et 2b affichage (**faites le 9 décembre 2026**), 2c construire le voyage sur la carte (**ne pas commencer sans l'accord de l'utilisateur**). Contraintes : le navigateur ne contacte aucun autre site (ni tuiles, ni police, ni script externe), la politique de sécurité de contenu reste `default-src 'self'` (s'arrêter et expliquer avant de l'assouplir), tout reste faisable sans la carte, au clavier, et aucune information ne passe par la seule couleur.
 
-2a, ce qui est fait (réglages dans `backend/donnees/carte.json`, **tous « à valider »**) :
+### Données (2a)
 
-- **Fond de carte** : `frontend/donnees/fond_de_carte.json`, contours des pays de Natural Earth (`ne_50m_admin_0_countries`, fichier de la branche principale du dépôt de Natural Earth, annoncé « 5.2.0-pre », téléchargé le 9 décembre 2026, **domaine public**, attribution non obligatoire ; formule proposée par Natural Earth : « Made with Natural Earth »). Produit par `scripts/preparer_fond_de_carte.py` : anneau extérieur de chaque polygone, simplifié à 0,05°, 2 décimales, îlots de moins de 0,02 degré carré retirés, nom français du pays. **207 pays, 28 615 points, 442 Ko (144 Ko une fois compressé, mais le serveur ne compresse pas)**. Aucune page ne le charge encore.
-- **Tracés** (`backend/geometrie.py`) : polyligne encodée d'OpenRouteService (précision 5) pour la voiture, la marche et le vélo ; `legGeometry` de Transitous (**précision 6**, lue dans la réponse) pour le train et le car, de centre à centre, marche vers la gare comprise ; arc de grand cercle de 33 points entre les aéroports de la paire de calcul pour l'avion ; ligne droite `approximatif` quand aucune source ne donne de tracé (barème, grille SNCF, ancienne entrée du cache).
+Réglages dans `backend/donnees/carte.json`, **tous « à valider »**.
+
+- **Fond de carte** : `frontend/donnees/fond_de_carte.json`, contours des pays de Natural Earth (`ne_50m_admin_0_countries`, fichier de la branche principale du dépôt, annoncé « 5.2.0-pre », téléchargé le 9 décembre 2026, **domaine public**, attribution non obligatoire). Produit par `scripts/preparer_fond_de_carte.py` : anneau extérieur de chaque polygone, simplifié à 0,05°, 2 décimales, îlots de moins de 0,02 degré carré retirés, nom français du pays. **207 pays, 28 615 points, 442 Ko** (144 Ko une fois compressé, mais le serveur ne compresse pas). Chargé seulement quand la carte est dépliée (décision du 9 décembre 2026).
+- **Tracés** (`backend/geometrie.py`) : polyligne encodée d'OpenRouteService (précision 5) pour la voiture, la marche et le vélo ; `legGeometry` de Transitous (**précision 6**, lue dans la réponse) pour le train et le car, de centre à centre ; arc de grand cercle de 33 points entre les aéroports de la paire de calcul pour l'avion ; ligne droite `approximatif` quand aucune source ne donne de tracé (barème, grille SNCF).
+- **Trous** : Transitous renvoie parfois la marche vers la gare sans point. Le serveur rattache alors le tracé au centre de la ville par un trait droit (au-delà de 50 m d'écart, `transitous.TROU_MAX_KM`).
 - **Allègement** : Douglas-Peucker, tolérance = un millième de la longueur (20 m au moins), 4 décimales. Voiture Paris–Lyon : 3 162 points → 87 ; vélo : 8 875 → 138. **Le tracé allégé est plus court que le vrai** (vélo 553 → 514 km) : il ne sert à mesurer aucune distance.
-- **Clés de cache changées** : `ors:v2:{mode}:…` et `transitous:v3:…`. Les anciennes entrées ne sont plus lues (poids mort dans le fichier, les supprimer ou vider le cache).
-- **`/comparer` répond en JSON compact** (sans retours à la ligne) : Paris–Lyon pesait 11,6 Ko sans tracé, 30,8 Ko avec tracés et mise en forme, **17,7 Ko** en compact.
-- **Cache** : une entrée avec tracé pèse environ 3,9 Ko contre 0,3 Ko. Le fichier unique est relu et réécrit en entier à chaque appel : sans souci jusqu'à quelques centaines de tracés (500 tracés : 2,2 Mo, 0,1 s par écriture), gênant vers 2 000 (8,6 Mo, 0,4 s), bloquant vers 10 000 (43 Mo, 2 s). **Rien n'est changé au cache** ; proposition à décider : le garder en mémoire, l'écrire sans indentation, retirer les entrées périmées.
-- **Transitous suit la voie**, il ne relie pas les gares en ligne droite (mesuré le 9 décembre 2026 pour le 16). Longueur du tracé dans le mode, gardée dans `trajet.longueur_mode_km` (et `longueur_trace_km` pour tout l'itinéraire), **à titre d'information : la distance et le CO₂ viennent toujours du barème** :
+- **`/comparer` répond en JSON compact** (décision du 9 décembre 2026) : Paris–Lyon pèse 19,5 Ko avec ses cinq tracés (11,6 Ko avant la carte).
 
-| Trajet | Tracé Transitous | Barème (utilisé) | Ligne droite entre gares |
-|---|---|---|---|
-| Paris–Lyon, train | 435,6 km | 432,7 km | 390,7 km |
-| Paris–Lyon, car | 463,7 km | 472,1 km | |
-| Lyon–Turin, train | 310,8 km | 255,9 km (18 % en dessous) | 232,0 km |
-| Lyon–Turin, car | 301,0 km | 279,1 km (7 % en dessous) | |
+### Distance du train et du car (décision du 9 décembre 2026)
 
-Faiblesses connues de la 2a :
+**La distance est la longueur du tracé de Transitous**, mesurée sur le tracé complet (pas le tracé allégé), sur les seules étapes en train (ou en car) du trajet retenu : `distance_mesuree_km` dans les données gardées, source « Transitous, longueur du tracé ». Le métro ou le bus pris pour rejoindre la gare n'est pas compté. **Repli sur le barème** (vol d'oiseau × détour) si une étape n'a pas de tracé ou si son tracé est plus court que 98 % de la ligne droite entre ses deux arrêts (tracé incomplet), et bien sûr quand Transitous est en panne ou que le train vient de la grille SNCF. Le CO₂ et le prix au kilomètre suivent.
 
-- deux trajets mesurés seulement : pas assez pour dire que le tracé de Transitous est toujours complet (certaines étapes de marche reviennent sans point) ; à décider en équipe avant de remplacer le barème ;
-- fond de carte : frontières « de fait » de Natural Earth, lacs et enclaves retirés, 35 très petits pays ou territoires absents, frontières simplifiées pays par pays (deux voisins peuvent ne plus se toucher exactement) ;
-- l'arc de l'avion n'est pas la route d'un vol ; au passage du méridien 180°, ses longitudes dépassent 180 (à gérer à l'affichage, 2b) ;
-- les trajets de référence sont rejoués sans tracé : ils ne contrôlent pas les tracés ;
-- le poids du fond (442 Ko) s'ajoutera à la page tant que le serveur ne compresse pas ; à charger seulement quand la carte s'affiche.
+Effet relevé le 9 décembre 2026 (voyage le 16), distance et CO₂ :
+
+| Trajet | Train, barème | Train, tracé | Car, barème | Car, tracé |
+|---|---|---|---|---|
+| Paris–Lyon | 433 km, 1,00 kg | 436 km, 1,00 kg | 472 km, 15,6 kg | 464 km, 15,4 kg |
+| Lyon–Turin | 256 km, 0,59 kg | 311 km, 0,71 kg | 279 km, 9,3 kg | 301 km, 10,0 kg |
+| Paris–Barcelone | 912 km, 2,10 kg | 1 074 km, 2,47 kg | 995 km, 33,0 kg | 1 031 km, 34,2 kg |
+| Lyon–Grenoble | 103 km, 0,24 kg | 131 km, 0,30 kg | 112 km, 3,7 kg | 104 km, 3,5 kg |
+
+Le barème sous-estimait le train presque partout (Madrid–Lisbonne : 552 → 818 km, non examiné). Les trajets de référence gardent la distance mesurée dans `releve` (`distance_km` du train et du car, `null` si barème) ; le test refabrique un tracé de cette longueur.
+
+### Affichage (2b)
+
+- **Leaflet 1.9.4**, hébergé dans `frontend/leaflet/` (`leaflet.js` 148 Ko, `leaflet.css` 15 Ko, `LICENSE`), **licence BSD à deux clauses**, sans étape de construction. Vérifié dans Edge : **aucune violation de `default-src 'self'`** (pas de tuiles, pas de contrôle d'attribution de Leaflet, dont le drapeau porte un style en ligne ; les images de marqueurs de Leaflet ne sont ni copiées ni demandées).
+- `frontend/carte.js` (chargé avant `app.js`) : bloc « Carte du voyage » en tête des résultats. **Leaflet et le fond ne sont chargés qu'au premier dépliage** : carte dépliée d'office à partir de 44 rem de large, **repliée sur téléphone** (bouton « Afficher la carte », `aria-expanded`).
+- **Ce qui est tracé** : les étapes (pastille numérotée et nom), et pour chaque segment le tracé du mode choisi sur les cartes de résultats ; la carte suit chaque changement de mode et les trois raccourcis. Trajet simple : aucun mode n'est « choisi », une liste déroulante « Mode tracé sur la carte » le demande (au départ, le moins émetteur). Petits cercles pour les gares, arrêts et aéroports (`positions`).
+- **Style de trait par mode** dans `modes.json` (champ `trait` : `couleur`, `tirets`, `nom`), contrôlé par `modes.py`, qui refuse deux modes au même dessin : train continu, car tirets longs, voiture tirets courts, avion tiret-point, vélo tiret-deux points, marche petits tirets serrés. Tracé approximatif et raccord étape–gare ou étape–aéroport : points espacés. Pictogramme du mode au milieu du segment, légende sous la carte. Couleurs à 4,5:1 au moins sur la terre et la mer (calculé).
+- **Survol ou focus** : le texte sous la carte donne le segment, le mode, la distance, la durée et le CO₂ (pas d'infobulle flottante). Zone sensible de 24 px autour du trait. **Clic sur le trait, ou Entrée sur le pictogramme** (un vrai lien de 32 px) : focus sur le titre du segment.
+- **Clavier** : boutons au-dessus de la carte (zoom, quatre directions, vue d'ensemble, 44 px), qui servent aussi d'alternative au glisser ; flèches et touches + et − quand la carte a le focus ; le focus n'est pas piégé.
+- **Équivalent textuel** : liste « Segment 1 : Paris → Lyon, train, 436 km, 2 h 21, 1 kg CO₂e », toujours affichée, mise à jour avec les modes.
+- **Méridien 180°** : `carte.js` déroule les longitudes et coupe le tracé en deux morceaux au bord de la carte (vérifié sur Tokyo → Los Angeles).
+- **Mentions** sous la carte : Natural Earth, OpenRouteService, Transitous, © les contributeurs d'OpenStreetMap, Leaflet.
+- **Vérifié le 9 décembre 2026 dans Edge piloté par programme** : audit axe 4.14 sur les sept états, carte dépliée (aucune violation) ; parcours au clavier avec de vraies touches ; survol et clic à la souris ; 320, 768 et 1 280 px sans défilement horizontal (captures dans `diagnostic/captures/`).
+- **Poids** : voir le tableau du rapport ; Leaflet et le fond ajoutent 605 Ko, seulement au dépliage.
+
+Faiblesses connues :
+
+- le fond ne montre que des contours de pays : ni villes, ni routes, ni relief ; frontières « de fait » de Natural Earth, lacs et enclaves retirés, 35 très petits pays ou territoires absents, voisins simplifiés séparément ;
+- le fond est une image (canvas) sans description : un lecteur d'écran n'en tire rien, d'où la liste ; **aucun essai avec un lecteur d'écran** ;
+- l'arc de l'avion n'est pas la route d'un vol ; le raccord centre–aéroport ou centre–gare est un trait droit ;
+- changer de mode recadre la carte sur la vue d'ensemble (le zoom de l'utilisateur est perdu) ;
+- noms de villes qui peuvent se chevaucher quand deux étapes sont proches (non regardé sur Paris–Versailles) ;
+- trois des six dessins de trait sont des tirets de longueurs différentes : la légende et le pictogramme lèvent le doute, pas le trait seul sur un court segment ;
+- aucun test automatique de `carte.js` (comme le reste du JavaScript) ; vérifié seulement dans Edge, pas sur un vrai téléphone ni au toucher ;
+- les trajets de référence ne contrôlent pas les tracés ; deux trajets seulement ont servi à vérifier que Transitous suit la voie.
 
 ## Marche et vélo (chantier 3b, décisions du 9 décembre 2026)
 
@@ -262,7 +290,7 @@ Les étapes 1 à 8 de `PLAN_SUITE.md` sont faites, ainsi qu'une étape 8 bis de 
 
 **Chantier 3 (nouveaux modes), fait le 9 décembre 2026** : liste centrale des modes (3a), puis marche et vélo (3b).
 
-**Chantier 2 (carte interactive), 2a faite le 9 décembre 2026** : fond de carte et tracés de chaque option (voir « Carte interactive »). La carte elle-même (2b) n'existe pas encore.
+**Chantier 2 (carte interactive), 2a et 2b faites le 9 décembre 2026** : fond de carte, tracés de chaque option, carte du voyage avec Leaflet hébergé sur le site, distance du train et du car mesurée sur le tracé, cache refait (voir « Carte interactive » et « Cache »). La 2c attend l'accord de l'utilisateur.
 
 Ce qui fonctionne : recherche d'un trajet, six modes (la marche et le vélo sous leur plafond), prix, durée, kg de CO₂e, niveau A–E, source de chaque valeur, page « Méthode et limites ».
 
@@ -273,6 +301,7 @@ Ce qui manque par rapport aux « Must have » du portfolio :
 
 Accessibilité, état au 9 décembre 2026 (étape 14) :
 
+- audit refait le 9 décembre 2026 avec la carte du voyage et les six modes : aucune erreur (détail dans « Carte interactive ») ;
 - audit automatique avec axe 4.14 sur sept états (accueil, formulaire en erreur, question entre homonymes, ville introuvable, résultats d'un trajet, résultats d'un voyage, page Méthode) : **aucune erreur**. Un seul défaut trouvé et corrigé : pas de titre de niveau 1 quand les résultats s'affichent. Depuis, le trajet est le `h1`, les blocs des `h2`, les cartes des `h3` ;
 - parcours complet au clavier, avec de vraies touches dans Edge piloté par programme : recherche, choix entre homonymes, tri, ajout d'une étape, choix d'un mode par segment, page Méthode. Contour de focus visible partout ;
 - contrastes mesurés : textes ≥ 4,5:1 (le plus faible : lettre A sur son vert, 4,54), contour des champs 4,4:1, contour de focus ≥ 4,5:1 ;
@@ -303,7 +332,8 @@ Défauts connus, non corrigés :
 - le classement « grand » ou « moyen » d'OurAirports est discutable (Figari est « grand », Ajaccio « moyen ») ;
 - Paris–Brest en car : Transitous retient un car qui arrive à Quimper (constaté le 9 décembre 2026, cause non cherchée) ;
 - marche et vélo : faiblesses listées dans « Marche et vélo » ci-dessous ;
-- l'audit d'accessibilité (axe) n'a pas été refait après l'ajout de la marche et du vélo.
+- carte du voyage : faiblesses listées dans « Carte interactive » ;
+- quand les sources ne répondent pas, un trajet transocéanique peut se voir proposer train, car et voiture par barème (vu une fois sur Tokyo–Los Angeles le 9 décembre 2026 pendant les essais, cause non cherchée, non reproduit).
 
 ## Secrets
 
@@ -342,9 +372,11 @@ backend/
                        # test_marche_velo.py tourne avec les six modes, les tests plus anciens avec les quatre premiers
 frontend/
   index.html, app.js   # recherche et comparaison
+  carte.js             # carte du voyage (Leaflet chargé à la demande), liste des segments, légende
+  leaflet/             # Leaflet 1.9.4 (BSD 2 clauses) : leaflet.js, leaflet.css, LICENSE
   methode.html, methode.js  # page « Méthode et limites », tableaux lus dans /reference
   style.css, polices/  # styles de la DA, police Manrope (licence OFL)
-  donnees/fond_de_carte.json  # contours des pays (Natural Earth, domaine public), pas encore affiché
+  donnees/fond_de_carte.json  # contours des pays (Natural Earth, domaine public), chargé quand la carte est dépliée
 scripts/
   valider_sources.py   # contrôle en réel Travel Impact Model, OpenRouteService (voiture, marche, vélo, distance maximale), Impact CO2 et l'horizon de Transitous
   actualiser_facteurs.py  # récupère les facteurs sur l'API Impact CO2 et réécrit le fichier JSON

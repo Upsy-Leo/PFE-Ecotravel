@@ -155,7 +155,9 @@ def relever(trajet, date, cles):
                 donnees, _, _ = transitous._interroger(mode, a, b, cles.get("TRANSITOUS_CONTACT"), jour, reglages)
                 if donnees is None:
                     raise SystemExit(f"{trajet['nom']} : Transitous est en panne ({mode}, {jour}). Rien n'est écrit.")
-                durees[nom] = None if donnees["duree_min"] is None else round(donnees["duree_min"], 1)
+                durees[nom] = None if donnees["duree_min"] is None else {
+                    "duree_min": round(donnees["duree_min"], 1), "distance_km": donnees.get("distance_mesuree_km"),
+                }
             releve[mode] = durees
             continue
         if option is None or any("grille SNCF" in remarque for remarque in option["remarques"]):
@@ -164,8 +166,10 @@ def relever(trajet, date, cles):
         if "Barème" in option["source"][valeur]:
             raise SystemExit(f"{trajet['nom']} : la source du mode « {mode} » est en panne. Rien n'est écrit.")
         releve[mode] = {"duree_min": round(option["duree_min"], 1)}
-        if mode == "voiture":
-            releve[mode]["distance_km"] = round(option["distance_km"], 1)
+        # Voiture : distance de l'itinéraire. Train et car : longueur du tracé de Transitous,
+        # ou None quand il n'a pas donné de tracé utilisable (la distance vient alors du barème).
+        mesuree = mode == "voiture" or option["source"]["distance"].startswith("Transitous")
+        releve[mode]["distance_km"] = round(option["distance_km"], 1) if mesuree else None
 
     releve.update(relever_marche_et_velo(trajet, a, b, cles))
     releve["avion"] = relever_avion(trajet, options.get("avion"), cles)
