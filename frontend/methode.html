@@ -48,8 +48,11 @@
           <li><a href="#prix">Les prix</a></li>
           <li><a href="#voyage">Les voyages en plusieurs étapes</a></li>
           <li><a href="#fiabilite">Provenance et repli</a></li>
+          <li><a href="#controle">Trajets de contrôle</a></li>
           <li><a href="#exclusions">Ce qui n'est pas compté</a></li>
           <li><a href="#limites">Limites connues</a></li>
+          <li><a href="#dates">Date des données</a></li>
+          <li><a href="#accessibilite">Accessibilité</a></li>
           <li><a href="#sources">Sources et licences</a></li>
         </ul>
       </nav>
@@ -57,6 +60,7 @@
       <h2 id="perimetre">Ce que le site compare</h2>
       <p>Pour un trajet d'une ville à une autre, le site présente jusqu'à quatre modes : train, car, voiture et avion. Pour chacun, il donne un prix, une durée et des émissions de CO₂e, toujours <strong>pour une personne et pour un aller simple</strong>.</p>
       <p>Le site ne vend rien, ne crée pas de compte et n'enregistre aucune donnée personnelle. Il ne donne ni horaires ni billets : ce sont des ordres de grandeur pour comparer.</p>
+      <p>Les options peuvent être triées par CO₂, par durée ou par prix. Le site ne recommande rien : il montre les trois critères, et le choix reste le vôtre.</p>
 
       <h2 id="co2">Le CO₂</h2>
       <p>La même formule sert pour tous les modes :</p>
@@ -106,7 +110,7 @@
       <h3>Les deux valeurs sur trois trajets</h3>
       <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-reference">
         <table>
-          <caption id="legende-reference">Vols de référence, par passager, aller simple (relevé du 24 novembre 2026)</caption>
+          <caption id="legende-reference">Vols de référence, par passager, aller simple (<span id="date-vols">date du relevé</span>)</caption>
           <thead><tr><th scope="col">Trajet</th><th scope="col">Distance</th><th scope="col">Calcul ADEME (retenu)</th><th scope="col">Travel Impact Model (indicatif)</th></tr></thead>
           <tbody id="tableau-reference"><tr><td colspan="4">Chargement…</td></tr></tbody>
         </table>
@@ -177,6 +181,20 @@
         <li>la dernière réponse gardée en mémoire pour la même demande (mention « cache du … ») ; une réponse de moins de 30 jours est réutilisée sans réinterroger la source ;</li>
         <li>une estimation par barème (mention « Barème » ou « Repli », et « Estimation » sur l'option).</li>
       </ol>
+      <p>Quand le barème remplace une source, l'option porte une mise en garde « Précision dégradée ». Elle dit quelle source manque, pourquoi (elle ne répond pas, son quota de demandes est atteint…) et ce qui n'est plus vérifié : l'existence d'un train, d'un car ou d'une route.</p>
+      <p>Une seule recherche n'a pas de repli : situer une ville. Si le service qui situe les villes ne répond pas et que la ville n'a pas été cherchée récemment, le site ne peut pas deviner où elle se trouve. Il l'annonce et ne compare rien.</p>
+
+      <h2 id="controle">Trajets de contrôle</h2>
+      <p>Douze trajets servent à vérifier que les calculs ne changent pas sans que l'équipe le sache : courts, moyens et longs, avec et sans train, car ou route. Les réponses des sources ont été relevées une fois ; à chaque modification du site, un test automatique les rejoue et compare le résultat à ce tableau, à 2 % près.</p>
+      <p>Ce contrôle dit que le site calcule toujours la même chose. Il ne dit pas que le calcul est juste : il repose sur les mêmes facteurs et barèmes provisoires que le reste.</p>
+      <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-controle">
+        <table>
+          <caption id="legende-controle">CO₂e par personne sur les trajets de contrôle (<span id="date-controle">date du relevé</span>)</caption>
+          <thead><tr><th scope="col">Trajet</th><th scope="col">Longueur</th><th scope="col">Train</th><th scope="col">Car</th><th scope="col">Voiture</th><th scope="col">Avion</th></tr></thead>
+          <tbody id="tableau-controle"><tr><td colspan="6">Chargement…</td></tr></tbody>
+        </table>
+      </div>
+      <p>« Pas d'option » signifie que le site ne propose pas ce mode sur ce trajet : la source n'a trouvé aucun trajet ce jour-là, il n'y a pas de route, ou pas d'aéroport distinct à proximité des deux villes.</p>
 
       <h2 id="exclusions">Ce qui n'est pas compté</h2>
       <p>Les traînées de condensation de l'avion, elles, <strong>sont comptées</strong> : voir <a href="#ecart">la méthode retenue pour l'avion</a>.</p>
@@ -201,11 +219,53 @@
         <li><strong>Les barèmes</strong> de durée et de prix sont calés sur très peu de trajets (souvent le seul Paris–Lyon).</li>
         <li><strong>En cas de panne d'une source</strong>, le barème peut proposer un train ou un car là où il n'en existe pas : il ne sait pas si le trajet est réellement desservi.</li>
         <li><strong>Voiture</strong> : aucun itinéraire n'est proposé au-delà de 6 000 km.</li>
+        <li><strong>Voiture et ferry</strong> : vers une île, l'itinéraire peut emprunter un ferry (Marseille–Ajaccio : 745 km). Le CO₂ et le prix sont alors calculés comme si toute la distance était roulée.</li>
+        <li><strong>Un train ou un car peut manquer à tort.</strong> La recherche part d'un point précis de chaque ville. Selon ce point, la source des horaires ne trouve pas toujours de trajet : constaté pour Madrid, où deux points distants de 3 km donnent l'un un train, l'autre aucun. Choisir la ville dans le menu proposé pendant la frappe donne le meilleur résultat connu.</li>
+        <li><strong>Le tri par prix</strong> compare le milieu des fourchettes : deux fourchettes qui se chevauchent ne disent pas vraiment laquelle est la moins chère.</li>
+        <li><strong>Le prix du train</strong> hors des lignes TGV INOUI et OUIGO vient du barème au kilomètre.</li>
+      </ul>
+
+      <h2 id="dates">Date des données</h2>
+      <p>Chaque chiffre a un âge. Voici celui des données que le site utilise.</p>
+      <ul class="liste">
+        <li><strong>Facteurs d'émission</strong> (Impact CO2, ADEME) : <span id="date-facteurs-dates">date de récupération indiquée plus haut</span>. Cette date s'affiche aussi sur chaque option.</li>
+        <li><strong>Durées en train et en car, distance et durée en voiture, valeur indicative des vols</strong> : demandées aux sources au moment de la recherche. Une réponse est gardée 30 jours au plus ; quand elle vient de cette mémoire, l'option l'indique (« cache du … »). Une réponse « aucun trajet » n'est gardée que 24 heures.</li>
+        <li><strong>Prix des trains</strong> : grille SNCF dans sa version du 17 mars 2026.</li>
+        <li><strong>Prix des carburants</strong>, pour le coût de la voiture : relevé du 12 novembre 2026.</li>
+        <li><strong>Aéroports</strong> : fichier OurAirports téléchargé le 12 novembre 2026.</li>
+        <li><strong>Trajets de contrôle</strong> : <span id="date-controle-dates">date indiquée dans le tableau</span>.</li>
+        <li><strong>Barèmes de durée et de prix, seuils des niveaux</strong> : fixés par l'équipe en novembre 2026, provisoires.</li>
+      </ul>
+
+      <h2 id="accessibilite">Accessibilité</h2>
+      <p>Le site vise le niveau AA des règles internationales d'accessibilité (WCAG 2.2). <strong>Il n'est pas déclaré conforme</strong> : un contrôle automatique ne trouve qu'une partie des problèmes, et les essais listés plus bas restent à faire.</p>
+      <h3>Ce qui a été vérifié le 9 décembre 2026</h3>
+      <ul class="liste">
+        <li><strong>Contrôle automatique</strong> avec l'outil axe (version 4.14), sur sept états du site : accueil, formulaire en erreur, question « quelle ville ? », ville introuvable, résultats d'un trajet, résultats d'un voyage à étapes, cette page. Aucune erreur signalée.</li>
+        <li><strong>Clavier seul</strong> : une recherche complète, le choix entre deux villes du même nom, le tri, l'ajout d'une étape, le choix d'un mode par segment et la lecture de cette page se font sans souris. Le contour de l'élément actif est toujours visible.</li>
+        <li><strong>Contrastes mesurés</strong> : au moins 4,5 pour 1 pour tous les textes (le plus faible : 4,5 pour la lettre A sur son fond vert), au moins 3 pour 1 pour le contour des champs et le contour de l'élément actif.</li>
+        <li><strong>La couleur n'est jamais seule</strong> : le niveau CO₂ est une lettre et un mot, une erreur est un texte, un choix actif porte une coche.</li>
+        <li><strong>Petits écrans et zoom</strong> : aucune barre de défilement horizontale à 320 pixels de large, ce qui correspond à un zoom de 400 %. Seuls les tableaux de cette page défilent dans leur cadre.</li>
+        <li><strong>Formulaires</strong> : chaque champ a une étiquette visible ; une erreur est écrite sous le champ, et annoncée avec lui.</li>
+      </ul>
+      <h3>Ce qui n'a pas été vérifié</h3>
+      <ul class="liste">
+        <li>La lecture avec un lecteur d'écran (NVDA, VoiceOver, TalkBack).</li>
+        <li>Des essais avec des personnes concernées.</li>
+        <li>D'autres navigateurs que Microsoft Edge, et l'usage au doigt sur un vrai téléphone.</li>
+        <li>L'agrandissement du texte seul et l'augmentation des espacements.</li>
+      </ul>
+      <h3>Limites connues</h3>
+      <ul class="liste">
+        <li><strong>Le menu de villes</strong> proposé pendant la frappe est celui du navigateur : il n'est pas restitué de la même façon par tous les lecteurs d'écran. Il n'est jamais obligatoire : on peut taper le nom en entier, et si plusieurs villes le portent, le site pose la question avec des boutons à cocher.</li>
+        <li><strong>Les boutons vert clair</strong> se détachent peu du fond par leur seule couleur (1,3 pour 1) ; c'est leur texte, bien contrasté, qui les signale.</li>
+        <li><strong>Le nom du site</strong> n'est pas encore choisi : « [NOM] » est lu tel quel.</li>
       </ul>
 
       <h2 id="sources">Sources et licences</h2>
       <ul class="liste">
         <li><strong>Facteurs d'émission</strong> : Impact CO2, ADEME (<span id="date-facteurs-sources">date de récupération indiquée plus haut</span>).</li>
+        <li><strong>Contrôle d'accessibilité</strong> : axe-core, Deque Systems, licence MPL 2.0 (outil de contrôle, non installé sur le site).</li>
         <li><strong>Émissions des vols</strong> : Travel Impact Model, Google.</li>
         <li><strong>Géocodage et itinéraires en voiture</strong> : OpenRouteService, d'après les données © les contributeurs d'OpenStreetMap.</li>
         <li><strong>Durées en train et en car</strong> : Transitous, service libre pour un usage non commercial.</li>

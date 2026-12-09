@@ -1,0 +1,19 @@
+{
+ "adresse": "https://api.heigit.org/openrouteservice/v2/directions/driving-car",
+ "corps_envoye": {
+  "coordinates": [
+   [
+    2.342865,
+    48.858705
+   ],
+   [
+    100.644533,
+    13.881591
+   ]
+  ]
+ },
+ "issue": "erreur",
+ "code_http": 400,
+ "reponse": "{\"error\":{\"code\":2004,\"message\":\"Request parameters exceed the server configuration limits. The approximated route distance must not be greater than 6000000.0 meters.\"},\"info\":{\"engine\":{\"build_date\":\"2026-12-09T13:37:50Z\",\"graph_version\":\"7\",\"graph_date\":\"2026-12-08T22:44:56Z\",\"osm_date\":\"2026-12-06T00:00:00Z\",\"version\":\"10.2.0\"},\"timestamp\":1796827658318}}",
+ "duree_s": 0.15
+}

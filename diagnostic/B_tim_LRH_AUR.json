@@ -1,0 +1,36 @@
+{
+ "adresse": "https://travelimpactmodel.googleapis.com/v1/flights:computeTypicalFlightEmissions?key=***",
+ "corps_envoye": {
+  "markets": [
+   {
+    "origin": "LRH",
+    "destination": "AUR"
+   }
+  ]
+ },
+ "code_http": 200,
+ "duree_s": 0.35,
+ "entetes_quota": {},
+ "reponse": {
+  "typicalFlightEmissions": [
+   {
+    "market": {
+     "origin": "LRH",
+     "destination": "AUR"
+    },
+    "emissionsGramsPerPax": {
+     "first": 197452,
+     "business": 197452,
+     "premiumEconomy": 131632,
+     "economy": 131632
+    }
+   }
+  ],
+  "modelVersion": {
+   "major": 4,
+   "minor": 0,
+   "patch": 0,
+   "dated": "20261209"
+  }
+ }
+}

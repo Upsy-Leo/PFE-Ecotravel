@@ -1,0 +1,879 @@
+{
+ "adresse": "https://api.transitous.org/api/v6/plan?fromPlace=48.858705%2C2.342865&toPlace=45.752181%2C4.840823&time=2026-12-16T05%3A00%3A00Z&searchWindow=43200&transitModes=RAIL%2CTRAM%2CBUS",
+ "code_http": 200,
+ "cles_de_la_reponse": [
+  "requestParameters",
+  "debugOutput",
+  "from",
+  "to",
+  "direct",
+  "itineraries",
+  "… [tronqué : 8 éléments, 6 gardés]"
+ ],
+ "requestParameters": {},
+ "from": {
+  "name": "START",
+  "lat": 48.858705,
+  "lon": 2.342865,
+  "vertexType": "NORMAL"
+ },
+ "to": {
+  "name": "END",
+  "lat": 45.752181,
+  "lon": 4.840823,
+  "vertexType": "NORMAL"
+ },
+ "itineraire": {
+  "duration": 8520,
+  "startTime": "2026-12-16T14:11:00Z",
+  "endTime": "2026-12-16T16:33:00Z",
+  "transfers": 3,
+  "id": "Cn4hsvShC+ptSEApWYtPATC+AkAyRGZyLXJlc2VhdS11cmJhaW4tZXQtaW50ZXJ1cmJhaW4tZGlsZS1kZS1mcmFuY2UtbW9iaWxpdGVzX0lERk06NDk3ODgwOfaWcr7YbUhAQSrni70XvwJASPS3itkGUOy4itkGWgRXQUxLYAEKsgIKAjcyEmkyMDI2MTIxNl8xNDoyMl9mci1yZXNlYXUtdXJiYWluLWV0LWludGVydXJiYWluLWRpbGUtZGUtZnJhbmNlLW1vYmlsaXRlc19JREZNOlJDREVGRU5TRVNF… [tronqué : 2404 caractères]",
+  "legs": [
+   {
+    "mode": "WALK",
+    "from": {
+     "name": "START",
+     "lat": 48.858705,
+     "lon": 2.342865,
+     "tz": "Europe/Paris",
+     "departure": "2026-12-16T14:11:00Z",
+     "scheduledDeparture": "2026-12-16T14:11:00Z",
+     "vertexType": "NORMAL"
+    },
+    "to": {
+     "name": "Pont Neuf",
+     "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:497880",
+     "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71253",
+     "importance": 1.2466289263102226e-06,
+     "lat": 48.858177,
+     "lon": 2.3433070000000003,
+     "tz": "Europe/Paris",
+     "arrival": "2026-12-16T14:13:00Z",
+     "scheduledArrival": "2026-12-16T14:13:00Z",
+     "vertexType": "TRANSIT",
+     "modes": [
+      "SUBWAY",
+      "BUS"
+     ]
+    },
+    "duration": 120,
+    "startTime": "2026-12-16T14:11:00Z",
+    "endTime": "2026-12-16T14:13:00Z",
+    "scheduledStartTime": "2026-12-16T14:11:00Z",
+    "scheduledEndTime": "2026-12-16T14:13:00Z",
+    "realTime": false,
+    "scheduled": false,
+    "distance": 104.0,
+    "legGeometry": {
+     "points": "_dbe|Ag|~mCxAfA|E`K??Py@??XwG??xAg@??^mB??t@X??nB~@??jB~@??v@Z??jGw^",
+     "precision": 6,
+     "length": 21
+    },
+    "steps": [
+     {
+      "relativeDirection": "CONTINUE",
+      "distance": 24.0,
+      "fromLevel": 0.0,
+      "toLevel": 0.0,
+      "toOsmNode": 11085916689,
+      "polyline": {
+       "points": "_dbe|Ag|~mCxAfA|E`K",
+       "precision": 6,
+       "length": 3
+      },
+      "streetName": "",
+      "exit": "",
+      "stayOn": false,
+      "area": false,
+      "toll": false,
+      "elevationUp": 0,
+      "elevationDown": 0
+     },
+     {
+      "relativeDirection": "CONTINUE",
+      "distance": 2.0,
+      "fromLevel": 0.0,
+      "toLevel": 0.0,
+      "osmWay": 1194324118,
+      "fromOsmNode": 11085916689,
+      "toOsmNode": 11085916736,
+      "polyline": {
+       "points": "gzae|A}m~mCPy@",
+       "precision": 6,
+       "length": 2
+      },
+      "streetName": "",
+      "exit": "",
+      "stayOn": false,
+      "area": false,
+      "toll": false,
+      "elevationUp": 0,
+      "elevationDown": 0
+     },
+     {
+      "relativeDirection": "CONTINUE",
+      "distance": 10.0,
+      "fromLevel": 0.0,
+      "toLevel": 0.0,
+      "osmWay": 1194311603,
+      "fromOsmNode": 11085916736,
+      "toOsmNode": 11085916737,
+      "polyline": {
+       "points": "uyae|Awo~mCXwG",
+       "precision": 6,
+       "length": 2
+      },
+      "streetName": "",
+      "exit": "",
+      "stayOn": false,
+      "area": false,
+      "toll": false,
+      "elevationUp": 0,
+      "elevationDown": 0
+     },
+     {
+      "relativeDirection": "CONTINUE",
+      "distance": 5.0,
+      "fromLevel": 0.0,
+      "toLevel": 0.0,
+      "osmWay": 1194311602,
+      "fromOsmNode": 11085916737,
+      "toOsmNode": 11085916733,
+      "polyline": {
+       "points": "{xae|Aox~mCxAg@",
+       "precision": 6,
+       "length": 2
+      },
+      "streetName": "",
+      "exit": "",
+      "stayOn": false,
+      "area": false,
+      "toll": false,
+      "elevationUp": 0,
+      "elevationDown": 0
+     },
+     {
+      "relativeDirection": "CONTINUE",
+      "distance": 4.0,
+      "fromLevel": 0.0,
+      "toLevel": 0.0,
+      "osmWay": 1194311602,
+      "fromOsmNode": 11085916733,
+      "toOsmNode": 11085916732,
+      "polyline": {
+       "points": "avae|Awy~mC^mB",
+       "precision": 6,
+       "length": 2
+      },
+      "streetName": "",
+      "exit": "",
+      "stayOn": false,
+      "area": false,
+      "toll": false,
+      "elevationUp": 0,
+      "elevationDown": 0
+     },
+     {
+      "relativeDirection": "CONTINUE",
+      "distance": 3.0,
+      "fromLevel": 0.0,
+      "toLevel": 0.0,
+      "osmWay": 1194311602,
+      "fromOsmNode": 11085916732,
+      "toOsmNode": 11085916731,
+      "polyline": {
+       "points": "auae|Ae}~mCt@X",
+       "precision": 6,
+       "length": 2
+      },
+      "streetName": "",
+      "exit": "",
+      "stayOn": false,
+      "area": false,
+      "toll": false,
+      "elevationUp": 0,
+      "elevationDown": 0
+     },
+     "… [tronqué : 10 éléments, 6 gardés]"
+    ]
+   },
+   {
+    "mode": "BUS",
+    "from": {
+     "name": "Pont Neuf",
+     "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:497880",
+     "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71253",
+     "importance": 1.2466289263102226e-06,
+     "lat": 48.858177,
+     "lon": 2.3433070000000003,
+     "tz": "Europe/Paris",
+     "departure": "2026-12-16T14:13:00Z",
+     "scheduledDeparture": "2026-12-16T14:13:00Z",
+     "vertexType": "TRANSIT",
+     "pickupType": "NORMAL",
+     "dropoffType": "NORMAL",
+     "cancelled": false,
+     "arrivalTimestampReason": "NO_RT_DATA",
+     "departureTimestampReason": "NO_RT_DATA",
+     "modes": [
+      "SUBWAY",
+      "BUS"
+     ]
+    },
+    "to": {
+     "name": "Châtelet",
+     "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:422537",
+     "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71264",
+     "importance": 6.592076715605799e-06,
+     "lat": 48.856809999999996,
+     "lon": 2.3483808,
+     "tz": "Europe/Paris",
+     "arrival": "2026-12-16T14:16:00Z",
+     "scheduledArrival": "2026-12-16T14:16:00Z",
+     "vertexType": "TRANSIT",
+     "pickupType": "NORMAL",
+     "dropoffType": "NORMAL",
+     "cancelled": false,
+     "arrivalTimestampReason": "NO_RT_DATA",
+     "departureTimestampReason": "NO_RT_DATA",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-12-09T14:49:00Z",
+         "end": "1970-01-01T00:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-12-09T14:49:00Z",
+         "end": "1970-01-01T00:00:00Z"
+        }
+       ],
+       "cause": "TECHNICAL_PROBLEM",
+       "effect": "ACCESSIBILITY_ISSUE",
+       "headerText": "1 ascenseur hors service — Châtelet",
+       "descriptionText": "1 ascenseur sur 2 est actuellement hors service dans cette station."
+      }
+     ],
+     "modes": [
+      "SUBWAY",
+      "BUS"
+     ]
+    },
+    "duration": 180,
+    "startTime": "2026-12-16T14:13:00Z",
+    "endTime": "2026-12-16T14:16:00Z",
+    "scheduledStartTime": "2026-12-16T14:13:00Z",
+    "scheduledEndTime": "2026-12-16T14:16:00Z",
+    "realTime": false,
+    "scheduled": true,
+    "interlineWithPreviousLeg": false,
+    "headsign": "Gare de Lyon",
+    "tripFrom": {
+     "name": "Parc de Saint-Cloud",
+     "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:37135",
+     "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:70726",
+     "importance": 8.446559007779797e-08,
+     "lat": 48.842673999999995,
+     "lon": 2.2220422999999996,
+     "tz": "Europe/Paris",
+     "departure": "2026-12-16T13:22:00Z",
+     "scheduledDeparture": "2026-12-16T13:22:00Z",
+     "vertexType": "TRANSIT",
+     "pickupType": "NORMAL",
+     "dropoffType": "NOT_ALLOWED",
+     "cancelled": false,
+     "departureTimestampReason": "NO_RT_DATA",
+     "modes": [
+      "TRAM",
+      "BUS"
+     ]
+    },
+    "tripTo": {
+     "name": "Gare de Lyon",
+     "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:463580",
+     "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73626",
+     "importance": 5.519503702089423e-06,
+     "lat": 48.84364299999999,
+     "lon": 2.3733718,
+     "tz": "Europe/Paris",
+     "arrival": "2026-12-16T14:34:00Z",
+     "scheduledArrival": "2026-12-16T14:34:00Z",
+     "vertexType": "TRANSIT",
+     "pickupType": "NOT_ALLOWED",
+     "dropoffType": "NORMAL",
+     "cancelled": false,
+     "arrivalTimestampReason": "NO_RT_DATA",
+     "modes": [
+      "REGIONAL_RAIL",
+      "SUBWAY",
+      "BUS"
+     ]
+    },
+    "routeId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:C01107",
+    "routeUrl": "",
+    "directionId": "0",
+    "routeColor": "ff1400",
+    "routeTextColor": "ffffff",
+    "routeType": 3,
+    "agencyName": "La Défense - Saint Cloud",
+    "agencyUrl": "https://www.iledefrance-mobilites.fr",
+    "agencyFareUrl": "https://app.idf-mobilites.fr/gtfs",
+    "agencyId": "IDFM:1096",
+    "tripId": "20261216_14:22_fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:RCDEFENSESEINEOUEST:49840317",
+    "routeShortName": "72",
+    "routeLongName": "",
+    "tripShortName": "49840317",
+    "displayName": "72",
+    "cancelled": false,
+    "source": "fr_reseau-urbain-et-interurbain-dile-de-france-mobilites.gtfs.zip/stop_times.txt:6072223:6072260",
+    "intermediateStops": [],
+    "legGeometry": {
+     "points": "acae|Auw_nC}BwBta@i_CjFoXzVozAnRieA|BfA",
+     "precision": 6,
+     "length": 7
+    },
+    "bikesAllowed": false,
+    "wheelchairAccessible": "ACCESSIBLE",
+    "reservation": "NONE",
+    "ticketUrls": {
+     "web": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RCDEFENSESEINEOUEST:49840317%22%5D&from_ticketing_stop_time_id=%5B%2229%22%5D&to_ticketing_stop_time_id=%5B%2230%22%5D&boarding_time=%5B%222026-12-16T14:13:00%2B00:00%22%5D&arrival_time=%5B%222026-12-16T… [tronqué : 322 caractères]",
+     "android": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RCDEFENSESEINEOUEST:49840317%22%5D&from_ticketing_stop_time_id=%5B%2229%22%5D&to_ticketing_stop_time_id=%5B%2230%22%5D&boarding_time=%5B%222026-12-16T14:13:00%2B00:00%22%5D&arrival_time=%5B%222026-12-16T… [tronqué : 322 caractères]",
+     "ios": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RCDEFENSESEINEOUEST:49840317%22%5D&from_ticketing_stop_time_id=%5B%2229%22%5D&to_ticketing_stop_time_id=%5B%2230%22%5D&boarding_time=%5B%222026-12-16T14:13:00%2B00:00%22%5D&arrival_time=%5B%222026-12-16T… [tronqué : 322 caractères]"
+    },
+    "alternatives": []
+   },
+   {
+    "mode": "WALK",
+    "from": {
+     "name": "Châtelet",
+     "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:422537",
+     "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71264",
+     "importance": 6.592076715605799e-06,
+     "lat": 48.856809999999996,
+     "lon": 2.3483808,
+     "tz": "Europe/Paris",
+     "arrival": "2026-12-16T14:16:00Z",
+     "departure": "2026-12-16T14:16:00Z",
+     "scheduledArrival": "2026-12-16T14:16:00Z",
+     "scheduledDeparture": "2026-12-16T14:16:00Z",
+     "vertexType": "TRANSIT",
+     "cancelled": true,
+     "arrivalTimestampReason": "NO_RT_DATA",
+     "departureTimestampReason": "NO_RT_DATA",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-12-09T14:49:00Z",
+         "end": "1970-01-01T00:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-12-09T14:49:00Z",
+         "end": "1970-01-01T00:00:00Z"
+        }
+       ],
+       "cause": "TECHNICAL_PROBLEM",
+       "effect": "ACCESSIBILITY_ISSUE",
+       "headerText": "1 ascenseur hors service — Châtelet",
+       "descriptionText": "1 ascenseur sur 2 est actuellement hors service dans cette station."
+      }
+     ],
+     "modes": [
+      "SUBWAY",
+      "BUS"
+     ]
+    },
+    "to": {
+     "name": "Châtelet",
+     "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:21959",
+     "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71264",
+     "importance": 6.592076715605799e-06,
+     "lat": 48.85986699999999,
+     "lon": 2.3461753999999995,
+     "level": -3.5,
+     "tz": "Europe/Paris",
+     "arrival": "2026-12-16T14:21:00Z",
+     "scheduledArrival": "2026-12-16T14:21:00Z",
+     "vertexType": "TRANSIT",
+     "cancelled": true,
+     "modes": [
+      "SUBWAY",
+      "BUS"
+     ]
+    },
+    "duration": 300,
+    "startTime": "2026-12-16T14:16:00Z",
+    "endTime": "2026-12-16T14:21:00Z",
+    "scheduledStartTime": "2026-12-16T14:16:00Z",
+    "scheduledEndTime": "2026-12-16T14:21:00Z",
+    "realTime": false,
+    "scheduled": false,
+    "cancelled": true,
+    "legGeometry": {
+     "points": "",
+     "precision": 6,
+     "length": 0
+    }
+   },
+   {
+    "mode": "SUBWAY",
+    "from": {
+     "name": "Châtelet",
+     "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:21959",
+     "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71264",
+     "importance": 6.592076715605799e-06,
+     "lat": 48.85986699999999,
+     "lon": 2.3461753999999995,
+     "level": -3.5,
+     "tz": "Europe/Paris",
+     "departure": "2026-12-16T14:21:00Z",
+     "scheduledDeparture": "2026-12-16T14:21:00Z",
+     "vertexType": "TRANSIT",
+     "pickupType": "NORMAL",
+     "dropoffType": "NORMAL",
+     "cancelled": false,
+     "arrivalTimestampReason": "NO_RT_DATA",
+     "departureTimestampReason": "NO_RT_DATA",
+     "alerts": [
+      {
+       "communicationPeriod": [
+        {
+         "start": "2026-12-09T14:49:00Z",
+         "end": "1970-01-01T00:00:00Z"
+        }
+       ],
+       "impactPeriod": [
+        {
+         "start": "2026-12-09T14:49:00Z",
+         "end": "1970-01-01T00:00:00Z"
+        }
+       ],
+       "cause": "TECHNICAL_PROBLEM",
+       "effect": "ACCESSIBILITY_ISSUE",
+       "headerText": "1 ascenseur hors service — Châtelet",
+       "descriptionText": "1 ascenseur sur 2 est actuellement hors service dans cette station."
+      }
+     ],
+     "modes": [
+      "SUBWAY",
+      "BUS"
+     ]
+    },
+    "to": {
+     "name": "Gare de Lyon",
+     "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:463046",
+     "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73626",
+     "importance": 5.519503702089423e-06,
+     "lat": 48.84369699999999,
+     "lon": 2.3734393,
+     "level": -3.0,
+     "tz": "Europe/Paris",
+     "arrival": "2026-12-16T14:24:00Z",
+     "scheduledArrival": "2026-12-16T14:24:00Z",
+     "vertexType": "TRANSIT",
+     "pickupType": "NORMAL",
+     "dropoffType": "NORMAL",
+     "cancelled": false,
+     "arrivalTimestampReason": "NO_RT_DATA",
+     "departureTimestampReason": "NO_RT_DATA",
+     "modes": [
+      "REGIONAL_RAIL",
+      "SUBWAY",
+      "BUS"
+     ]
+    },
+    "duration": 180,
+    "startTime": "2026-12-16T14:21:00Z",
+    "endTime": "2026-12-16T14:24:00Z",
+    "scheduledStartTime": "2026-12-16T14:21:00Z",
+    "scheduledEndTime": "2026-12-16T14:24:00Z",
+    "realTime": false,
+    "scheduled": true,
+    "interlineWithPreviousLeg": false,
+    "headsign": "Aéroport d'Orly",
+    "tripFrom": {
+     "name": "Saint-Denis - Pleyel",
+     "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:490774",
+     "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:490784",
+     "importance": 1.3466316204358009e-06,
+     "lat": 48.9175,
+     "lon": 2.3458060999999995,
+     "tz": "Europe/Paris",
+     "departure": "2026-12-16T14:06:00Z",
+     "scheduledDeparture": "2026-12-16T14:06:00Z",
+     "vertexType": "TRANSIT",
+     "pickupType": "NORMAL",
+     "dropoffType": "NOT_ALLOWED",
+     "cancelled": false,
+     "departureTimestampReason": "NO_RT_DATA",
+     "modes": [
+      "SUBWAY",
+      "BUS"
+     ]
+    },
+    "tripTo": {
+     "name": "Aéroport d’Orly (Terminaux 1-2-3)",
+     "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:490908",
+     "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:63284",
+     "importance": 1.371193661725556e-06,
+     "lat": 48.72824500000001,
+     "lon": 2.3625336,
+     "tz": "Europe/Paris",
+     "arrival": "2026-12-16T14:47:00Z",
+     "scheduledArrival": "2026-12-16T14:47:00Z",
+     "vertexType": "TRANSIT",
+     "pickupType": "NOT_ALLOWED",
+     "dropoffType": "NORMAL",
+     "cancelled": false,
+     "arrivalTimestampReason": "NO_RT_DATA",
+     "modes": [
+      "SUBWAY",
+      "TRAM",
+      "BUS"
+     ]
+    },
+    "routeId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:C01384",
+    "routeUrl": "",
+    "directionId": "1",
+    "routeColor": "640082",
+    "routeTextColor": "ffffff",
+    "routeType": 1,
+    "agencyName": "RATP",
+    "agencyUrl": "https://www.iledefrance-mobilites.fr",
+    "agencyFareUrl": "https://app.idf-mobilites.fr/gtfs",
+    "agencyId": "IDFM:Operator_100",
+    "tripId": "20261216_15:06_fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:RATP:COU_RATP_14JOJACKSON02_2026_Or1427Or1429-10",
+    "routeShortName": "14",
+    "routeLongName": "",
+    "tripShortName": "RATP",
+    "displayName": "14",
+    "cancelled": false,
+    "source": "fr_reseau-urbain-et-interurbain-dile-de-france-mobilites.gtfs.zip/stop_times.txt:391389:391409",
+    "intermediateStops": [],
+    "legGeometry": {
+     "points": "ulde|A}jenCnHbT`zBqyBhRaVhPmXnPs]vQcp@ra@q|AzjByqGjaBwkGfK_\\vLgZv}CygErz@kr@nmA}dB~bBu{Dvi@a`Atx@iaBpz@ijBqQp_@",
+     "precision": 6,
+     "length": 20
+    },
+    "bikesAllowed": false,
+    "wheelchairAccessible": "ACCESSIBLE",
+    "reservation": "NONE",
+    "ticketUrls": {
+     "web": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RATP:COU_RATP_14JOJACKSON02_2026_Or1427Or1429-10%22%5D&from_ticketing_stop_time_id=%5B%228%22%5D&to_ticketing_stop_time_id=%5B%229%22%5D&boarding_time=%5B%222026-12-16T14:21:00%2B00:00%22%5D&arrival_time… [tronqué : 340 caractères]",
+     "android": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RATP:COU_RATP_14JOJACKSON02_2026_Or1427Or1429-10%22%5D&from_ticketing_stop_time_id=%5B%228%22%5D&to_ticketing_stop_time_id=%5B%229%22%5D&boarding_time=%5B%222026-12-16T14:21:00%2B00:00%22%5D&arrival_time… [tronqué : 340 caractères]",
+     "ios": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RATP:COU_RATP_14JOJACKSON02_2026_Or1427Or1429-10%22%5D&from_ticketing_stop_time_id=%5B%228%22%5D&to_ticketing_stop_time_id=%5B%229%22%5D&boarding_time=%5B%222026-12-16T14:21:00%2B00:00%22%5D&arrival_time… [tronqué : 340 caractères]"
+    },
+    "alternatives": []
+   },
+   {
+    "mode": "WALK",
+    "from": {
+     "name": "Gare de Lyon",
+     "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:463046",
+     "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73626",
+     "importance": 5.519503702089423e-06,
+     "lat": 48.84369699999999,
+     "lon": 2.3734393,
+     "level": -3.0,
+     "tz": "Europe/Paris",
+     "arrival": "2026-12-16T14:24:00Z",
+     "departure": "2026-12-16T14:24:00Z",
+     "scheduledArrival": "2026-12-16T14:24:00Z",
+     "scheduledDeparture": "2026-12-16T14:24:00Z",
+     "vertexType": "TRANSIT",
+     "cancelled": false,
+     "arrivalTimestampReason": "NO_RT_DATA",
+     "departureTimestampReason": "NO_RT_DATA",
+     "modes": [
+      "REGIONAL_RAIL",
+      "SUBWAY",
+      "BUS"
+     ]
+    },
+    "to": {
+     "name": "Paris-Gare-de-Lyon",
+     "stopId": "fr-horaires-des-trains-trenitalia-france_10007",
+     "importance": 1.0147888360734214e-06,
+     "lat": 48.844722999999995,
+     "lon": 2.3736112,
+     "level": 1.0,
+     "tz": "Europe/Paris",
+     "arrival": "2026-12-16T14:26:00Z",
+     "scheduledArrival": "2026-12-16T14:26:00Z",
+     "vertexType": "TRANSIT",
+     "modes": [
+      "HIGHSPEED_RAIL",
+      "LONG_DISTANCE"
+     ]
+    },
+    "duration": 120,
+    "startTime": "2026-12-16T14:24:00Z",
+    "endTime": "2026-12-16T14:26:00Z",
+    "scheduledStartTime": "2026-12-16T14:24:00Z",
+    "scheduledEndTime": "2026-12-16T14:26:00Z",
+    "realTime": false,
+    "scheduled": false,
+    "distance": 296.0,
+    "legGeometry": {
+     "points": "e`ed|AohzoCmDxH??OhC??o@nA??cBdD??mJ`Q??_R~\\uCjD??Qe@??cAeC??qAeD??`FyF??pIeM??@sCjGcM??oAiC??s@uB??aB{B??_AoA??oBkC??{@kA??gBaC??qBhE??oFsH??wCaE??rBsE",
+     "precision": 6,
+     "length": 48
+    },
+    "steps": [
+     {
+      "relativeDirection": "CONTINUE",
+      "distance": 15.0,
+      "fromLevel": -3.0,
+      "toLevel": -3.0,
+      "toOsmNode": 4118873720,
+      "polyline": {
+       "points": "e`ed|AohzoCmDxH",
+       "precision": 6,
+       "length": 2
+      },
+      "streetName": "",
+      "exit": "",
+      "stayOn": false,
+      "area": false,
+      "toll": false,
+      "elevationUp": 0,
+      "elevationDown": 0
+     },
+     {
+      "relativeDirection": "CONTINUE",
+      "distance": 5.0,
+      "fromLevel": -2.0,
+      "toLevel": -2.0,
+      "osmWay": 1159978484,
+      "fromOsmNode": 4118873720,
+      "toOsmNode": 10788139635,
+      "polyline": {
+       "points": "seed|Au~yoCOhC",
+       "precision": 6,
+       "length": 2
+      },
+      "streetName": "",
+      "exit": "",
+      "stayOn": false,
+      "area": false,
+      "toll": false,
+      "elevationUp": 0,
+      "elevationDown": 0
+     },
+     {
+      "relativeDirection": "CONTINUE",
+      "distance": 4.0,
+      "fromLevel": -2.0,
+      "toLevel": -2.0,
+      "osmWay": 1157956415,
+      "fromOsmNode": 10788139635,
+      "toOsmNode": 10768951284,
+      "polyline": {
+       "points": "cfed|AkzyoCo@nA",
+       "precision": 6,
+       "length": 2
+      },
+      "streetName": "",
+      "exit": "",
+      "stayOn": false,
+      "area": false,
+      "toll": false,
+      "elevationUp": 0,
+      "elevationDown": 0
+     },
+     {
+      "relativeDirection": "CONTINUE",
+      "distance": 8.0,
+      "fromLevel": -2.0,
+      "toLevel": -2.0,
+      "osmWay": 1157956415,
+      "fromOsmNode": 10768951284,
+      "toOsmNode": 4086503275,
+      "polyline": {
+       "points": "sged|A{wyoCcBdD",
+       "precision": 6,
+       "length": 2
+      },
+      "streetName": "",
+      "exit": "",
+      "stayOn": false,
+      "area": false,
+      "toll": false,
+      "elevationUp": 0,
+      "elevationDown": 0
+     },
+     {
+      "relativeDirection": "CONTINUE",
+      "distance": 29.0,
+      "fromLevel": -2.0,
+      "toLevel": -2.0,
+      "osmWay": 1157956415,
+      "fromOsmNode": 4086503275,
+      "toOsmNode": 10768969615,
+      "polyline": {
+       "points": "wjed|AuryoCmJ`Q",
+       "precision": 6,
+       "length": 2
+      },
+      "streetName": "",
+      "exit": "",
+      "stayOn": false,
+      "area": false,
+      "toll": false,
+      "elevationUp": 0,
+      "elevationDown": 0
+     },
+     {
+      "relativeDirection": "CONTINUE",
+      "distance": 59.0,
+      "fromLevel": -2.0,
+      "toLevel": -2.0,
+      "osmWay": 1157956415,
+      "fromOsmNode": 10768969615,
+      "toOsmNode": 12520909509,
+      "polyline": {
+       "points": "eved|As`yoC_R~\\uCjD",
+       "precision": 6,
+       "length": 3
+      },
+      "streetName": "",
+      "exit": "",
+      "stayOn": false,
+      "area": false,
+      "toll": false,
+      "elevationUp": 0,
+      "elevationDown": 0
+     },
+     "… [tronqué : 23 éléments, 6 gardés]"
+    ]
+   },
+   {
+    "mode": "LONG_DISTANCE",
+    "from": {
+     "name": "Paris-Gare-de-Lyon",
+     "stopId": "fr-horaires-des-trains-trenitalia-france_10007",
+     "importance": 1.0147888360734214e-06,
+     "lat": 48.844722999999995,
+     "lon": 2.3736112,
+     "level": 1.0,
+     "tz": "Europe/Paris",
+     "departure": "2026-12-16T14:26:00Z",
+     "scheduledDeparture": "2026-12-16T14:26:00Z",
+     "vertexType": "TRANSIT",
+     "pickupType": "NORMAL",
+     "dropoffType": "NORMAL",
+     "cancelled": false,
+     "departureTimestampReason": "NO_RT_DATA",
+     "modes": [
+      "HIGHSPEED_RAIL",
+      "LONG_DISTANCE"
+     ]
+    },
+    "to": {
+     "name": "Lyon-Part-Dieu",
+     "stopId": "fr-horaires-des-trains-trenitalia-france_10006",
+     "importance": 1.0173706868954469e-05,
+     "lat": 45.760000000000005,
+     "lon": 4.8597220000000005,
+     "level": 1.0,
+     "tz": "Europe/Paris",
+     "arrival": "2026-12-16T16:19:00Z",
+     "scheduledArrival": "2026-12-16T16:19:00Z",
+     "vertexType": "TRANSIT",
+     "pickupType": "NORMAL",
+     "dropoffType": "NORMAL",
+     "cancelled": false,
+     "arrivalTimestampReason": "NO_RT_DATA",
+     "departureTimestampReason": "NO_RT_DATA",
+     "modes": [
+      "HIGHSPEED_RAIL",
+      "LONG_DISTANCE",
+      "REGIONAL_RAIL",
+      "BUS"
+     ]
+    },
+    "duration": 6780,
+    "startTime": "2026-12-16T14:26:00Z",
+    "endTime": "2026-12-16T16:19:00Z",
+    "scheduledStartTime": "2026-12-16T14:26:00Z",
+    "scheduledEndTime": "2026-12-16T16:19:00Z",
+    "realTime": false,
+    "scheduled": true,
+    "interlineWithPreviousLeg": false,
+    "headsign": "Modane",
+    "tripFrom": {
+     "name": "Paris-Gare-de-Lyon",
+     "stopId": "fr-horaires-des-trains-trenitalia-france_10007",
+     "importance": 1.0147888360734214e-06,
+     "lat": 48.844722999999995,
+     "lon": 2.3736112,
+     "level": 1.0,
+     "tz": "Europe/Paris",
+     "departure": "2026-12-16T14:26:00Z",
+     "scheduledDeparture": "2026-12-16T14:26:00Z",
+     "vertexType": "TRANSIT",
+     "pickupType": "NORMAL",
+     "dropoffType": "NORMAL",
+     "cancelled": false,
+     "departureTimestampReason": "NO_RT_DATA",
+     "modes": [
+      "HIGHSPEED_RAIL",
+      "LONG_DISTANCE"
+     ]
+    },
+    "tripTo": {
+     "name": "Modane",
+     "stopId": "fr-horaires-des-trains-trenitalia-france_10003",
+     "importance": 7.178410328378959e-07,
+     "lat": 45.192780000000006,
+     "lon": 6.6583333,
+     "tz": "Europe/Paris",
+     "arrival": "2026-12-16T19:01:00Z",
+     "scheduledArrival": "2026-12-16T19:01:00Z",
+     "vertexType": "TRANSIT",
+     "pickupType": "NORMAL",
+     "dropoffType": "NORMAL",
+     "cancelled": false,
+     "arrivalTimestampReason": "NO_RT_DATA",
+     "modes": [
+      "HIGHSPEED_RAIL",
+      "LONG_DISTANCE",
+      "REGIONAL_RAIL",
+      "BUS"
+     ]
+    },
+    "routeId": "fr-horaires-des-trains-trenitalia-france_9287",
+    "routeUrl": "",
+    "directionId": "0",
+    "routeType": 102,
+    "agencyName": "Trenitalia",
+    "agencyUrl": "https://www.trenitalia.com/",
+    "agencyFareUrl": "",
+    "agencyId": "TI",
+    "tripId": "20261216_14:26_fr-horaires-des-trains-trenitalia-france_74856",
+    "routeShortName": "Paris-Gare-de-Lyon/Milano Centrale",
+    "routeLongName": "",
+    "tripShortName": "",
+    "displayName": "FR",
+    "cancelled": false,
+    "source": "fr_horaires-des-trains-trenitalia-france.gtfs.zip/stop_times.txt:10779:10784",
+    "intermediateStops": [],
+    "legGeometry": {
+     "points": "mpfd|Aik{oCp@}Ajv@{cB`s@}}A`EaJlCiGvBuF|B}GvBoHxAoFvDoPfBiHTq@bAuDvD_MbCcIfDsKlGcSr@oBlA_DlAuDvFsQrIsWnBuFjBeFjCgGzDyJrAqDfAsDpAuEdAiEdBgIhAkG`EgVfB_KxAmJ`AaHn@sEbBsMrBwQbB_N`BmLxBuMh@sCbAkFpAsGdBaIlB_I|BeI|EcOFOnG}PRg@`JkThJkSb\\ar@tAwCRe@tAyClG}MjS}c@xRmb@jIeQlEmI~DmHfGaKfNaSzVi[lL_OzVmXlMmMzZu[RU~… [tronqué : 24073 caractères]",
+     "precision": 6,
+     "length": 5152
+    },
+    "bikesAllowed": false,
+    "wheelchairAccessible": "NOT_ACCESSIBLE",
+    "reservation": "COMPULSORY",
+    "alternatives": []
+   },
+   "… [tronqué : 9 éléments, 6 gardés]"
+  ]
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "date": "2026-12-16",
+ "essais": [
+  {
+   "liaison": "Paris-Le Pouliguen",
+   "dans_la_grille": true,
+   "prix_sncf": [
+    25.5,
+    110.0
+   ],
+   "code_http": 200,
+   "itineraires": 16,
+   "avec_train": 16,
+   "duree_s": 1.23
+  },
+  {
+   "liaison": "Paris-Les Sables-d'Olonne",
+   "dans_la_grille": true,
+   "prix_sncf": [
+    25.5,
+    110.0
+   ],
+   "code_http": 200,
+   "itineraires": 17,
+   "avec_train": 17,
+   "duree_s": 1.18
+  },
+  {
+   "liaison": "Paris-Modane",
+   "dans_la_grille": true,
+   "prix_sncf": [
+    25.5,
+    138.0
+   ],
+   "code_http": 200,
+   "itineraires": 7,
+   "avec_train": 7,
+   "duree_s": 1.35
+  },
+  {
+   "liaison": "Lille-Hendaye",
+   "dans_la_grille": true,
+   "prix_sncf": [
+    30.0,
+    151.0
+   ],
+   "code_http": 200,
+   "itineraires": 23,
+   "avec_train": 23,
+   "duree_s": 2.6
+  },
+  {
+   "liaison": "Strasbourg-Hendaye",
+   "dans_la_grille": false
+  },
+  {
+   "liaison": "Paris-Menton",
+   "dans_la_grille": true,
+   "prix_sncf": [
+    25.5,
+    164.0
+   ],
+   "code_http": 200,
+   "itineraires": 20,
+   "avec_train": 20,
+   "duree_s": 1.6
+  },
+  {
+   "liaison": "Tourcoing-Marseille",
+   "dans_la_grille": true,
+   "prix_sncf": [
+    19.0,
+    119.0
+   ],
+   "code_http": 200,
+   "itineraires": 33,
+   "avec_train": 33,
+   "duree_s": 2.0
+  },
+  {
+   "liaison": "Lille-Nice",
+   "dans_la_grille": true,
+   "prix_sncf": [
+    30.0,
+    147.0
+   ],
+   "code_http": 200,
+   "itineraires": 24,
+   "avec_train": 24,
+   "duree_s": 2.08
+  },
+  {
+   "liaison": "Paris-Hyères",
+   "dans_la_grille": true,
+   "prix_sncf": [
+    25.5,
+    143.0
+   ],
+   "code_http": 200,
+   "itineraires": 26,
+   "avec_train": 26,
+   "duree_s": 1.67
+  },
+  {
+   "liaison": "Brest-Nice",
+   "dans_la_grille": false
+  },
+  {
+   "liaison": "La Rochelle-Dunkerque",
+   "dans_la_grille": false
+  }
+ ],
+ "retenue": null
+}

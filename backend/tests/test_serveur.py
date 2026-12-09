@@ -3,11 +3,15 @@
 Aucune source extérieure n'est appelée : seules les routes locales sont demandées.
 """
 
+import io
 import json
 import socket
+import tempfile
 import threading
 import unittest
 import urllib.request
+from pathlib import Path
+from unittest import mock
 
 from backend import serveur
 from backend.adaptateurs import commun
@@ -51,9 +55,72 @@ class TestServeur(unittest.TestCase):
         code, _ = self.demander("/reference")  # lèverait une erreur après 5 s si le serveur était bloqué
         self.assertEqual(code, 200)
 
+    def test_en_tetes_de_securite(self):
+        for chemin in ("/index.html", "/reference"):
+            with self.subTest(chemin=chemin):
+                with urllib.request.urlopen(f"http://127.0.0.1:{self.port}{chemin}", timeout=5) as reponse:
+                    self.assertEqual(reponse.headers["Content-Security-Policy"], "default-src 'self'")
+                    self.assertEqual(reponse.headers["X-Content-Type-Options"], "nosniff")
+                    self.assertEqual(reponse.headers["Referrer-Policy"], "no-referrer")
+
+    def test_le_site_ne_charge_rien_d_un_autre_site(self):
+        # Condition pour que l'en-tête « default-src 'self' » ne casse rien, et garantie de
+        # vie privée : ni script ni style écrit dans la page, ni adresse extérieure chargée.
+        for page in ("index.html", "methode.html"):
+            with self.subTest(page=page):
+                html = (serveur.DOSSIER_FRONTEND / page).read_text(encoding="utf-8")
+                self.assertNotRegex(html, r"<script(?![^>]*\bsrc=)")  # pas de script écrit dans la page
+                self.assertNotRegex(html, r"<style|\sstyle=")
+                self.assertNotRegex(html, r"(src|href)=\"(https?:)?//")
+
+    def test_le_journal_n_ecrit_pas_l_adresse_du_visiteur(self):
+        with mock.patch("sys.stderr", new=io.StringIO()) as journal:
+            self.demander("/reference")
+            self.serveur.shutdown()  # la demande est entièrement traitée
+        self.assertIn("GET /reference", journal.getvalue())
+        self.assertNotIn("127.0.0.1", journal.getvalue())
+
     def test_refuse_un_port_deja_pris(self):
         with self.assertRaises(OSError):
             serveur.Serveur(("127.0.0.1", self.port), serveur.Gestionnaire)
+
+
+class TestReglagesDeMiseEnLigne(unittest.TestCase):
+    def ecrire_env(self, contenu):
+        dossier = tempfile.TemporaryDirectory()
+        self.addCleanup(dossier.cleanup)
+        chemin = Path(dossier.name) / ".env"
+        chemin.write_text(contenu, encoding="utf-8")
+        return chemin
+
+    def test_cles_lues_dans_le_fichier_env(self):
+        chemin = self.ecrire_env("# commentaire\nORS_API_Key = 'abc'\nTIM_API_Key=def\n")
+        self.assertEqual(serveur.lire_env(chemin, environnement={}), {"ORS_API_Key": "abc", "TIM_API_Key": "def"})
+
+    def test_chez_l_hebergeur_les_variables_d_environnement_suffisent(self):
+        absent = Path("fichier-qui-n-existe-pas.env")
+        environnement = {"ORS_API_Key": "abc", "TRANSITOUS_CONTACT": "contact@exemple.fr", "PATH": "sans rapport"}
+        self.assertEqual(
+            serveur.lire_env(absent, environnement), {"ORS_API_Key": "abc", "TRANSITOUS_CONTACT": "contact@exemple.fr"}
+        )
+
+    def test_l_environnement_l_emporte_sur_le_fichier(self):
+        chemin = self.ecrire_env("ORS_API_Key=du-fichier\n")
+        self.assertEqual(serveur.lire_env(chemin, {"ORS_API_Key": "de-l-hebergeur"})["ORS_API_Key"], "de-l-hebergeur")
+
+    def test_adresse_d_ecoute(self):
+        self.assertEqual(serveur.lire_adresse({}), ("127.0.0.1", 8000))  # en local : fermé à Internet
+        self.assertEqual(serveur.lire_adresse({"HOTE": "0.0.0.0", "PORT": "10000"}), ("0.0.0.0", 10000))
+
+    def test_nom_de_ville_trop_long_refuse_sans_interroger_les_sources(self):
+        with mock.patch.object(commun, "appeler_json") as faux_appel:
+            code, reponse = serveur.repondre_a_comparer(
+                {"depart": "x" * 101, "arrivee": "Lyon", "date": "2099-01-15"}, {"ORS_API_Key": "fausse-cle"}
+            )
+            self.assertEqual(code, 400)
+            self.assertIn("100 caractères", reponse["erreur"])
+            self.assertEqual(serveur.repondre_a_lieux({"texte": "x" * 101}, {"ORS_API_Key": "fausse-cle"}), (200, {"lieux": []}))
+        faux_appel.assert_not_called()
 
 
 class TestCachePartage(TestAdaptateur):

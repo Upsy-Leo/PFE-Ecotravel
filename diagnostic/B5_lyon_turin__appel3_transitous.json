@@ -1,0 +1,1335 @@
+{
+ "adresse": "https://api.transitous.org/api/v6/plan?fromPlace=45.752181%2C4.840823&toPlace=45.059405%2C7.652514&time=2026-12-16T05%3A00%3A00Z&searchWindow=43200&transitModes=COACH%2CBUS%2CTRAM%2CSUBWAY%2CSUBURBAN",
+ "corps_envoye": null,
+ "issue": "réponse",
+ "reponse": {
+  "requestParameters": {},
+  "debugOutput": {
+   "algorithm": 1,
+   "direct": 0,
+   "execute_time": 109,
+   "fares": 0,
+   "fastest_direct": 0,
+   "fp_update_prevented_by_lower_bound": 0,
+   "gpu_supported": 1,
+   "gpu_used": 1,
+   "interval_extensions": 0,
+   "lb_time": 0,
+   "n_dest_offsets": 88,
+   "n_earliest_arrival_updated_by_footpath": 0,
+   "n_earliest_arrival_updated_by_route": 0,
+   "n_earliest_trip_calls": 0,
+   "n_events_skipped_by_early_termination": 0,
+   "n_execute_bwd": 6,
+   "n_execute_fwd": 6,
+   "n_footpaths_visited": 0,
+   "n_routes_visited": 0,
+   "n_routing_time": 0,
+   "n_start_offsets": 83,
+   "n_td_dest_offsets": 0,
+   "n_td_start_offsets": 0,
+   "prepare": 18,
+   "prepare_backward_WALK": 2,
+   "prepare_forward_WALK": 15,
+   "route_update_prevented_by_lower_bound": 0,
+   "search_interval_reduction_by_early_termination": 0
+  },
+  "from": {
+   "name": "START",
+   "lat": 45.752181,
+   "lon": 4.840823,
+   "vertexType": "NORMAL"
+  },
+  "to": {
+   "name": "END",
+   "lat": 45.059405,
+   "lon": 7.652514,
+   "vertexType": "NORMAL"
+  },
+  "direct": [],
+  "itineraries": [
+   {
+    "duration": 18060,
+    "startTime": "2026-12-16T06:45:00Z",
+    "endTime": "2026-12-16T11:46:00Z",
+    "transfers": 2,
+    "id": "CkshF9aNd0fgRkApAOZatABdE0AyEWZyLWx5b24tdGNsXzMwMTMzOT+p9ul44EZAQQtCeR9HYxNASOzmiNkGUIjriNkGWgRXQUxLYAEKlwEKAUISMjIwMjYxMjE2XzA3OjQ3X2ZyLWx5b24tdGNsXzMwMl8zMDJBLTIwNUNNXzA1NzAxMDE0GhFmci1seW9uLXRjbF8zMDEzMyE/qfbpeOBGQCkLQnkfR2MTQDIRZnItbHlvbi10Y2xfNDYwMzM5RpiiXBrdRkBBIjZYOElTE0BIiOuI2QZQrO6I2QZaBlNVQldBWWABCnwaEWZyLWx5b24tdGNsXzQ2MDMzIUaYolwa3UZAKSI2WDhJUxNAMi9ldS1mbGl4YnVzXzlmZTgxOTE5LTJkODktNDhmNC04MWEzLTMyMmRjNGI1NjE0ZDlD7Eyh89xGQEGwxtl0BFATQEis7ojZBlDg74jZBloEV0FMS2ABCt8BCgtGbGl4QnVzIDQ4MBI1… [tronqué : 1408 caractères]",
+    "legs": [
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "START",
+       "lat": 45.752181,
+       "lon": 4.840823,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T06:45:00Z",
+       "scheduledDeparture": "2026-12-16T06:45:00Z",
+       "vertexType": "NORMAL"
+      },
+      "to": {
+       "name": "Saxe - Gambetta",
+       "stopId": "fr-lyon-tcl_30133",
+       "parentId": "fr-lyon-tcl_S5092",
+       "importance": 9.717513421492185e-06,
+       "lat": 45.75369,
+       "lon": 4.846951,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T06:54:00Z",
+       "scheduledArrival": "2026-12-16T06:54:00Z",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "duration": 540,
+      "startTime": "2026-12-16T06:45:00Z",
+      "endTime": "2026-12-16T06:54:00Z",
+      "scheduledStartTime": "2026-12-16T06:45:00Z",
+      "scheduledEndTime": "2026-12-16T06:54:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 624.0,
+      "legGeometry": {
+       "points": "_tngvAk}mfHaKkG??Vu@??Jm@??Fa@??Ns@??RqA??g@]??WQ??]W??}@C??l@gAjDoNSoC??NO??`@eA??Vo@??Nc@??kN_MMcB_TuQg@m@??Y_@??]]??SS??_Ai@??}@U{QgTGI??{AcB??cBwA??a@yA??qLsb@}G}[}AmH??Q}@pB_C??e@iA??YiA??k@{@??_@{@??_AyB}^ifA??hAwE??bMeh@??XqA??Ru@??Vw@??XeA??vHe[??`@qB??x@iD??t@iD??Pq@??|ApA??jBx@",
+       "precision": 6,
+       "length": 99
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 23.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 12071666267,
+        "polyline": {
+         "points": "_tngvAk}mfHaKkG",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 3.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1303490030,
+        "fromOsmNode": 12071666267,
+        "toOsmNode": 12071666272,
+        "polyline": {
+         "points": "a`ogvAwenfHVu@",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 2.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1303490036,
+        "fromOsmNode": 12071666272,
+        "toOsmNode": 12071666271,
+        "polyline": {
+         "points": "i_ogvAmgnfHJm@",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 44 éléments, 3 gardés]"
+      ]
+     },
+     {
+      "mode": "SUBWAY",
+      "from": {
+       "name": "Saxe - Gambetta",
+       "stopId": "fr-lyon-tcl_30133",
+       "parentId": "fr-lyon-tcl_S5092",
+       "importance": 9.717513421492185e-06,
+       "lat": 45.75369,
+       "lon": 4.846951,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T06:54:00Z",
+       "scheduledDeparture": "2026-12-16T06:54:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Stade de Gerland Le LOU",
+       "stopId": "fr-lyon-tcl_46033",
+       "parentId": "fr-lyon-tcl_S5200",
+       "importance": 4.960366823070217e-06,
+       "lat": 45.727367,
+       "lon": 4.831334,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:01:00Z",
+       "scheduledArrival": "2026-12-16T07:01:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "duration": 420,
+      "startTime": "2026-12-16T06:54:00Z",
+      "endTime": "2026-12-16T07:01:00Z",
+      "scheduledStartTime": "2026-12-16T06:54:00Z",
+      "scheduledEndTime": "2026-12-16T07:01:00Z",
+      "realTime": false,
+      "scheduled": true,
+      "interlineWithPreviousLeg": false,
+      "headsign": "St-Genis-Laval Hôp. Sud",
+      "tripFrom": {
+       "name": "Charpennes Charles Hernu",
+       "stopId": "fr-lyon-tcl_30472",
+       "parentId": "fr-lyon-tcl_S5102",
+       "importance": 8.327084287884645e-06,
+       "lat": 45.77017000000001,
+       "lon": 4.862824999999999,
+       "level": -1.0,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T06:47:00Z",
+       "scheduledDeparture": "2026-12-16T06:47:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "TRAM",
+        "BUS"
+       ]
+      },
+      "tripTo": {
+       "name": "St-Genis-Laval Hôp. Sud",
+       "stopId": "fr-lyon-tcl_48138",
+       "parentId": "fr-lyon-tcl_S5937",
+       "importance": 5.059531304141274e-06,
+       "lat": 45.701214,
+       "lon": 4.804671,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:07:00Z",
+       "scheduledArrival": "2026-12-16T07:07:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "routeId": "fr-lyon-tcl_B",
+      "routeUrl": "",
+      "directionId": "0",
+      "routeColor": "0075bf",
+      "routeTextColor": "ffffff",
+      "routeType": 1,
+      "agencyName": "TCL",
+      "agencyUrl": "https://www.tcl.fr/",
+      "agencyFareUrl": "",
+      "agencyId": "1",
+      "tripId": "20261216_07:47_fr-lyon-tcl_302_302A-205CM_05701014",
+      "routeShortName": "B",
+      "routeLongName": "Charpennes - Saint-Genis-Laval Hôpital Lyon Sud",
+      "tripShortName": "REF~250426~181226~Itinéraire nominal complet",
+      "displayName": "B",
+      "cancelled": false,
+      "source": "fr_lyon-tcl.gtfs.zip/stop_times.txt:398153:398164",
+      "intermediateStops": [
+       {
+        "name": "Jean Macé",
+        "stopId": "fr-lyon-tcl_46028",
+        "parentId": "fr-lyon-tcl_S5160",
+        "importance": 5.148477612237912e-06,
+        "lat": 45.74615000000001,
+        "lon": 4.842471,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T06:56:00Z",
+        "departure": "2026-12-16T06:56:00Z",
+        "scheduledArrival": "2026-12-16T06:56:00Z",
+        "scheduledDeparture": "2026-12-16T06:56:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "TRAM",
+         "BUS"
+        ]
+       },
+       {
+        "name": "Place Jean Jaurès",
+        "stopId": "fr-lyon-tcl_46030",
+        "parentId": "fr-lyon-tcl_S5221",
+        "importance": 4.9842442422232125e-06,
+        "lat": 45.737823,
+        "lon": 4.837553999999999,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T06:58:00Z",
+        "departure": "2026-12-16T06:58:00Z",
+        "scheduledArrival": "2026-12-16T06:58:00Z",
+        "scheduledDeparture": "2026-12-16T06:58:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "BUS"
+        ]
+       },
+       {
+        "name": "Debourg",
+        "stopId": "fr-lyon-tcl_46031",
+        "parentId": "fr-lyon-tcl_S5220",
+        "importance": 5.118377885082737e-06,
+        "lat": 45.731964,
+        "lon": 4.83392,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T06:59:00Z",
+        "departure": "2026-12-16T06:59:00Z",
+        "scheduledArrival": "2026-12-16T06:59:00Z",
+        "scheduledDeparture": "2026-12-16T06:59:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "TRAM",
+         "BUS"
+        ]
+       }
+      ],
+      "legGeometry": {
+       "points": "stqgvAmuyfH{NmAjFTnH|Bpv@f_@|x@na@fpBzcAzApA`WhLnbArf@rFzDvsC`uA`Av@?KtuJz~ExtB|cA~a@lTvtKhpFbmGtbDye@y\\",
+       "precision": 6,
+       "length": 20
+      },
+      "bikesAllowed": false,
+      "wheelchairAccessible": "ACCESSIBLE",
+      "reservation": "NONE",
+      "alternatives": []
+     },
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "Stade de Gerland Le LOU",
+       "stopId": "fr-lyon-tcl_46033",
+       "parentId": "fr-lyon-tcl_S5200",
+       "importance": 4.960366823070217e-06,
+       "lat": 45.727367,
+       "lon": 4.831334,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:01:00Z",
+       "departure": "2026-12-16T07:01:00Z",
+       "scheduledArrival": "2026-12-16T07:01:00Z",
+       "scheduledDeparture": "2026-12-16T07:01:00Z",
+       "vertexType": "TRANSIT",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Lyon (Gerland Bus Station)",
+       "stopId": "eu-flixbus_9fe81919-2d89-48f4-81a3-322dc4b5614d",
+       "importance": 4.33062177762622e-06,
+       "lat": 45.72618500000001,
+       "lon": 4.828142,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:04:00Z",
+       "scheduledArrival": "2026-12-16T07:04:00Z",
+       "stopCode": "LYON",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "COACH"
+       ]
+      },
+      "duration": 180,
+      "startTime": "2026-12-16T07:01:00Z",
+      "endTime": "2026-12-16T07:04:00Z",
+      "scheduledStartTime": "2026-12-16T07:01:00Z",
+      "scheduledEndTime": "2026-12-16T07:04:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 420.0,
+      "legGeometry": {
+       "points": "kg~evAye{eHHBlJpE??TlAlKjF`AK|G|D??@fB??@p@??@vC???b@??@~B??BpE??BrD??@pB??@bB??l@xE??tAG??d@C??t@E??`@A??lAG??XA`@A??n@C??ZC??XA??ZA??x@E??f@C??l@C??d@rjA??JvW??@zE??BtD??LvX??DfN??f@?n@AFfItJK??~AA??_AaS??GmC",
+       "precision": 6,
+       "length": 78
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 22.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 12046023193,
+        "polyline": {
+         "points": "kg~evAye{eHHBlJpE",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 48.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1566904003,
+        "fromOsmNode": 12046023193,
+        "toOsmNode": 12071327637,
+        "polyline": {
+         "points": "s{}evAc_{eHTlAlKjF`AK|G|D",
+         "precision": 6,
+         "length": 5
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 4.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1566903982,
+        "fromOsmNode": 12071327637,
+        "toOsmNode": 14268956293,
+        "polyline": {
+         "points": "oc}evAwozeH@fB",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 35 éléments, 3 gardés]"
+      ]
+     },
+     "… [tronqué : 7 éléments, 3 gardés]"
+    ]
+   },
+   {
+    "duration": 19260,
+    "startTime": "2026-12-16T09:27:00Z",
+    "endTime": "2026-12-16T14:48:00Z",
+    "transfers": 2,
+    "id": "CkshF9aNd0fgRkApAOZatABdE0AyEWZyLWx5b24tdGNsXzMwMTMzOT+p9ul44EZAQQtCeR9HYxNASOSyidkGUIC3idkGWgRXQUxLYAEKlwEKAUISMjIwMjYxMjE2XzEwOjI5X2ZyLWx5b24tdGNsXzMwMl8zMDJBLTIwNUNNXzA1OTAxMDI2GhFmci1seW9uLXRjbF8zMDEzMyE/qfbpeOBGQCkLQnkfR2MTQDIRZnItbHlvbi10Y2xfNDYwMzM5RpiiXBrdRkBBIjZYOElTE0BIgLeJ2QZQ6LmJ2QZaBlNVQldBWWABCnwaEWZyLWx5b24tdGNsXzQ2MDMzIUaYolwa3UZAKSI2WDhJUxNAMi9ldS1mbGl4YnVzXzlmZTgxOTE5LTJkODktNDhmNC04MWEzLTMyMmRjNGI1NjE0ZDlD7Eyh89xGQEGwxtl0BFATQEjouYnZBlCcu4nZBloEV0FMS2ABCuABCgtGbGl4QnVzIDcyNhI2… [tronqué : 1404 caractères]",
+    "legs": [
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "START",
+       "lat": 45.752181,
+       "lon": 4.840823,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T09:27:00Z",
+       "scheduledDeparture": "2026-12-16T09:27:00Z",
+       "vertexType": "NORMAL"
+      },
+      "to": {
+       "name": "Saxe - Gambetta",
+       "stopId": "fr-lyon-tcl_30133",
+       "parentId": "fr-lyon-tcl_S5092",
+       "importance": 9.717513421492185e-06,
+       "lat": 45.75369,
+       "lon": 4.846951,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T09:36:00Z",
+       "scheduledArrival": "2026-12-16T09:36:00Z",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "duration": 540,
+      "startTime": "2026-12-16T09:27:00Z",
+      "endTime": "2026-12-16T09:36:00Z",
+      "scheduledStartTime": "2026-12-16T09:27:00Z",
+      "scheduledEndTime": "2026-12-16T09:36:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 624.0,
+      "legGeometry": {
+       "points": "_tngvAk}mfHaKkG??Vu@??Jm@??Fa@??Ns@??RqA??g@]??WQ??]W??}@C??l@gAjDoNSoC??NO??`@eA??Vo@??Nc@??kN_MMcB_TuQg@m@??Y_@??]]??SS??_Ai@??}@U{QgTGI??{AcB??cBwA??a@yA??qLsb@}G}[}AmH??Q}@pB_C??e@iA??YiA??k@{@??_@{@??_AyB}^ifA??hAwE??bMeh@??XqA??Ru@??Vw@??XeA??vHe[??`@qB??x@iD??t@iD??Pq@??|ApA??jBx@",
+       "precision": 6,
+       "length": 99
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 23.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 12071666267,
+        "polyline": {
+         "points": "_tngvAk}mfHaKkG",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 3.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1303490030,
+        "fromOsmNode": 12071666267,
+        "toOsmNode": 12071666272,
+        "polyline": {
+         "points": "a`ogvAwenfHVu@",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 2.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1303490036,
+        "fromOsmNode": 12071666272,
+        "toOsmNode": 12071666271,
+        "polyline": {
+         "points": "i_ogvAmgnfHJm@",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 44 éléments, 3 gardés]"
+      ]
+     },
+     {
+      "mode": "SUBWAY",
+      "from": {
+       "name": "Saxe - Gambetta",
+       "stopId": "fr-lyon-tcl_30133",
+       "parentId": "fr-lyon-tcl_S5092",
+       "importance": 9.717513421492185e-06,
+       "lat": 45.75369,
+       "lon": 4.846951,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T09:36:00Z",
+       "scheduledDeparture": "2026-12-16T09:36:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Stade de Gerland Le LOU",
+       "stopId": "fr-lyon-tcl_46033",
+       "parentId": "fr-lyon-tcl_S5200",
+       "importance": 4.960366823070217e-06,
+       "lat": 45.727367,
+       "lon": 4.831334,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T09:42:00Z",
+       "scheduledArrival": "2026-12-16T09:42:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "duration": 360,
+      "startTime": "2026-12-16T09:36:00Z",
+      "endTime": "2026-12-16T09:42:00Z",
+      "scheduledStartTime": "2026-12-16T09:36:00Z",
+      "scheduledEndTime": "2026-12-16T09:42:00Z",
+      "realTime": false,
+      "scheduled": true,
+      "interlineWithPreviousLeg": false,
+      "headsign": "St-Genis-Laval Hôp. Sud",
+      "tripFrom": {
+       "name": "Charpennes Charles Hernu",
+       "stopId": "fr-lyon-tcl_30472",
+       "parentId": "fr-lyon-tcl_S5102",
+       "importance": 8.327084287884645e-06,
+       "lat": 45.77017000000001,
+       "lon": 4.862824999999999,
+       "level": -1.0,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T09:29:00Z",
+       "scheduledDeparture": "2026-12-16T09:29:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "TRAM",
+        "BUS"
+       ]
+      },
+      "tripTo": {
+       "name": "St-Genis-Laval Hôp. Sud",
+       "stopId": "fr-lyon-tcl_48138",
+       "parentId": "fr-lyon-tcl_S5937",
+       "importance": 5.059531304141274e-06,
+       "lat": 45.701214,
+       "lon": 4.804671,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T09:48:00Z",
+       "scheduledArrival": "2026-12-16T09:48:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "routeId": "fr-lyon-tcl_B",
+      "routeUrl": "",
+      "directionId": "0",
+      "routeColor": "0075bf",
+      "routeTextColor": "ffffff",
+      "routeType": 1,
+      "agencyName": "TCL",
+      "agencyUrl": "https://www.tcl.fr/",
+      "agencyFareUrl": "",
+      "agencyId": "1",
+      "tripId": "20261216_10:29_fr-lyon-tcl_302_302A-205CM_05901026",
+      "routeShortName": "B",
+      "routeLongName": "Charpennes - Saint-Genis-Laval Hôpital Lyon Sud",
+      "tripShortName": "REF~250426~181226~Itinéraire nominal complet",
+      "displayName": "B",
+      "cancelled": false,
+      "source": "fr_lyon-tcl.gtfs.zip/stop_times.txt:398801:398812",
+      "intermediateStops": [
+       {
+        "name": "Jean Macé",
+        "stopId": "fr-lyon-tcl_46028",
+        "parentId": "fr-lyon-tcl_S5160",
+        "importance": 5.148477612237912e-06,
+        "lat": 45.74615000000001,
+        "lon": 4.842471,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T09:37:00Z",
+        "departure": "2026-12-16T09:37:00Z",
+        "scheduledArrival": "2026-12-16T09:37:00Z",
+        "scheduledDeparture": "2026-12-16T09:37:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "TRAM",
+         "BUS"
+        ]
+       },
+       {
+        "name": "Place Jean Jaurès",
+        "stopId": "fr-lyon-tcl_46030",
+        "parentId": "fr-lyon-tcl_S5221",
+        "importance": 4.9842442422232125e-06,
+        "lat": 45.737823,
+        "lon": 4.837553999999999,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T09:39:00Z",
+        "departure": "2026-12-16T09:39:00Z",
+        "scheduledArrival": "2026-12-16T09:39:00Z",
+        "scheduledDeparture": "2026-12-16T09:39:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "BUS"
+        ]
+       },
+       {
+        "name": "Debourg",
+        "stopId": "fr-lyon-tcl_46031",
+        "parentId": "fr-lyon-tcl_S5220",
+        "importance": 5.118377885082737e-06,
+        "lat": 45.731964,
+        "lon": 4.83392,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T09:41:00Z",
+        "departure": "2026-12-16T09:41:00Z",
+        "scheduledArrival": "2026-12-16T09:41:00Z",
+        "scheduledDeparture": "2026-12-16T09:41:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "TRAM",
+         "BUS"
+        ]
+       }
+      ],
+      "legGeometry": {
+       "points": "stqgvAmuyfH{NmAjFTnH|Bpv@f_@|x@na@fpBzcAzApA`WhLnbArf@rFzDvsC`uA`Av@?KtuJz~ExtB|cA~a@lTvtKhpFbmGtbDye@y\\",
+       "precision": 6,
+       "length": 20
+      },
+      "bikesAllowed": false,
+      "wheelchairAccessible": "ACCESSIBLE",
+      "reservation": "NONE",
+      "alternatives": []
+     },
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "Stade de Gerland Le LOU",
+       "stopId": "fr-lyon-tcl_46033",
+       "parentId": "fr-lyon-tcl_S5200",
+       "importance": 4.960366823070217e-06,
+       "lat": 45.727367,
+       "lon": 4.831334,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T09:42:00Z",
+       "departure": "2026-12-16T09:42:00Z",
+       "scheduledArrival": "2026-12-16T09:42:00Z",
+       "scheduledDeparture": "2026-12-16T09:42:00Z",
+       "vertexType": "TRANSIT",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Lyon (Gerland Bus Station)",
+       "stopId": "eu-flixbus_9fe81919-2d89-48f4-81a3-322dc4b5614d",
+       "importance": 4.33062177762622e-06,
+       "lat": 45.72618500000001,
+       "lon": 4.828142,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T09:45:00Z",
+       "scheduledArrival": "2026-12-16T09:45:00Z",
+       "stopCode": "LYON",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "COACH"
+       ]
+      },
+      "duration": 180,
+      "startTime": "2026-12-16T09:42:00Z",
+      "endTime": "2026-12-16T09:45:00Z",
+      "scheduledStartTime": "2026-12-16T09:42:00Z",
+      "scheduledEndTime": "2026-12-16T09:45:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 420.0,
+      "legGeometry": {
+       "points": "kg~evAye{eHHBlJpE??TlAlKjF`AK|G|D??@fB??@p@??@vC???b@??@~B??BpE??BrD??@pB??@bB??l@xE??tAG??d@C??t@E??`@A??lAG??XA`@A??n@C??ZC??XA??ZA??x@E??f@C??l@C??d@rjA??JvW??@zE??BtD??LvX??DfN??f@?n@AFfItJK??~AA??_AaS??GmC",
+       "precision": 6,
+       "length": 78
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 22.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 12046023193,
+        "polyline": {
+         "points": "kg~evAye{eHHBlJpE",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 48.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1566904003,
+        "fromOsmNode": 12046023193,
+        "toOsmNode": 12071327637,
+        "polyline": {
+         "points": "s{}evAc_{eHTlAlKjF`AK|G|D",
+         "precision": 6,
+         "length": 5
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 4.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1566903982,
+        "fromOsmNode": 12071327637,
+        "toOsmNode": 14268956293,
+        "polyline": {
+         "points": "oc}evAwozeH@fB",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 35 éléments, 3 gardés]"
+      ]
+     },
+     "… [tronqué : 7 éléments, 3 gardés]"
+    ]
+   },
+   {
+    "duration": 20160,
+    "startTime": "2026-12-16T09:32:00Z",
+    "endTime": "2026-12-16T15:08:00Z",
+    "transfers": 2,
+    "id": "CkshF9aNd0fgRkApAOZatABdE0AyEWZyLWx5b24tdGNsXzMwMTMzOT+p9ul44EZAQQtCeR9HYxNASJC1idkGUKy5idkGWgRXQUxLYAEKlwEKAUISMjIwMjYxMjE2XzEwOjM0X2ZyLWx5b24tdGNsXzMwMl8zMDJBLTIwNUNNXzA2MzAxMDIxGhFmci1seW9uLXRjbF8zMDEzMyE/qfbpeOBGQCkLQnkfR2MTQDIRZnItbHlvbi10Y2xfNDYwMzM5RpiiXBrdRkBBIjZYOElTE0BIrLmJ2QZQlLyJ2QZaBlNVQldBWWABCnwaEWZyLWx5b24tdGNsXzQ2MDMzIUaYolwa3UZAKSI2WDhJUxNAMi9ldS1mbGl4YnVzXzlmZTgxOTE5LTJkODktNDhmNC04MWEzLTMyMmRjNGI1NjE0ZDlD7Eyh89xGQEGwxtl0BFATQEiUvInZBlDIvYnZBloEV0FMS2ABCuEBCgxGbGl4QnVzIDE1MDES… [tronqué : 1408 caractères]",
+    "legs": [
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "START",
+       "lat": 45.752181,
+       "lon": 4.840823,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T09:32:00Z",
+       "scheduledDeparture": "2026-12-16T09:32:00Z",
+       "vertexType": "NORMAL"
+      },
+      "to": {
+       "name": "Saxe - Gambetta",
+       "stopId": "fr-lyon-tcl_30133",
+       "parentId": "fr-lyon-tcl_S5092",
+       "importance": 9.717513421492185e-06,
+       "lat": 45.75369,
+       "lon": 4.846951,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T09:41:00Z",
+       "scheduledArrival": "2026-12-16T09:41:00Z",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "duration": 540,
+      "startTime": "2026-12-16T09:32:00Z",
+      "endTime": "2026-12-16T09:41:00Z",
+      "scheduledStartTime": "2026-12-16T09:32:00Z",
+      "scheduledEndTime": "2026-12-16T09:41:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 624.0,
+      "legGeometry": {
+       "points": "_tngvAk}mfHaKkG??Vu@??Jm@??Fa@??Ns@??RqA??g@]??WQ??]W??}@C??l@gAjDoNSoC??NO??`@eA??Vo@??Nc@??kN_MMcB_TuQg@m@??Y_@??]]??SS??_Ai@??}@U{QgTGI??{AcB??cBwA??a@yA??qLsb@}G}[}AmH??Q}@pB_C??e@iA??YiA??k@{@??_@{@??_AyB}^ifA??hAwE??bMeh@??XqA??Ru@??Vw@??XeA??vHe[??`@qB??x@iD??t@iD??Pq@??|ApA??jBx@",
+       "precision": 6,
+       "length": 99
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 23.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 12071666267,
+        "polyline": {
+         "points": "_tngvAk}mfHaKkG",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 3.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1303490030,
+        "fromOsmNode": 12071666267,
+        "toOsmNode": 12071666272,
+        "polyline": {
+         "points": "a`ogvAwenfHVu@",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 2.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1303490036,
+        "fromOsmNode": 12071666272,
+        "toOsmNode": 12071666271,
+        "polyline": {
+         "points": "i_ogvAmgnfHJm@",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 44 éléments, 3 gardés]"
+      ]
+     },
+     {
+      "mode": "SUBWAY",
+      "from": {
+       "name": "Saxe - Gambetta",
+       "stopId": "fr-lyon-tcl_30133",
+       "parentId": "fr-lyon-tcl_S5092",
+       "importance": 9.717513421492185e-06,
+       "lat": 45.75369,
+       "lon": 4.846951,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T09:41:00Z",
+       "scheduledDeparture": "2026-12-16T09:41:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Stade de Gerland Le LOU",
+       "stopId": "fr-lyon-tcl_46033",
+       "parentId": "fr-lyon-tcl_S5200",
+       "importance": 4.960366823070217e-06,
+       "lat": 45.727367,
+       "lon": 4.831334,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T09:47:00Z",
+       "scheduledArrival": "2026-12-16T09:47:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "duration": 360,
+      "startTime": "2026-12-16T09:41:00Z",
+      "endTime": "2026-12-16T09:47:00Z",
+      "scheduledStartTime": "2026-12-16T09:41:00Z",
+      "scheduledEndTime": "2026-12-16T09:47:00Z",
+      "realTime": false,
+      "scheduled": true,
+      "interlineWithPreviousLeg": false,
+      "headsign": "St-Genis-Laval Hôp. Sud",
+      "tripFrom": {
+       "name": "Charpennes Charles Hernu",
+       "stopId": "fr-lyon-tcl_30472",
+       "parentId": "fr-lyon-tcl_S5102",
+       "importance": 8.327084287884645e-06,
+       "lat": 45.77017000000001,
+       "lon": 4.862824999999999,
+       "level": -1.0,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T09:34:00Z",
+       "scheduledDeparture": "2026-12-16T09:34:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "TRAM",
+        "BUS"
+       ]
+      },
+      "tripTo": {
+       "name": "St-Genis-Laval Hôp. Sud",
+       "stopId": "fr-lyon-tcl_48138",
+       "parentId": "fr-lyon-tcl_S5937",
+       "importance": 5.059531304141274e-06,
+       "lat": 45.701214,
+       "lon": 4.804671,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T09:53:00Z",
+       "scheduledArrival": "2026-12-16T09:53:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "routeId": "fr-lyon-tcl_B",
+      "routeUrl": "",
+      "directionId": "0",
+      "routeColor": "0075bf",
+      "routeTextColor": "ffffff",
+      "routeType": 1,
+      "agencyName": "TCL",
+      "agencyUrl": "https://www.tcl.fr/",
+      "agencyFareUrl": "",
+      "agencyId": "1",
+      "tripId": "20261216_10:34_fr-lyon-tcl_302_302A-205CM_06301021",
+      "routeShortName": "B",
+      "routeLongName": "Charpennes - Saint-Genis-Laval Hôpital Lyon Sud",
+      "tripShortName": "REF~250426~181226~Itinéraire nominal complet",
+      "displayName": "B",
+      "cancelled": false,
+      "source": "fr_lyon-tcl.gtfs.zip/stop_times.txt:399653:399664",
+      "intermediateStops": [
+       {
+        "name": "Jean Macé",
+        "stopId": "fr-lyon-tcl_46028",
+        "parentId": "fr-lyon-tcl_S5160",
+        "importance": 5.148477612237912e-06,
+        "lat": 45.74615000000001,
+        "lon": 4.842471,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T09:43:00Z",
+        "departure": "2026-12-16T09:43:00Z",
+        "scheduledArrival": "2026-12-16T09:43:00Z",
+        "scheduledDeparture": "2026-12-16T09:43:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "TRAM",
+         "BUS"
+        ]
+       },
+       {
+        "name": "Place Jean Jaurès",
+        "stopId": "fr-lyon-tcl_46030",
+        "parentId": "fr-lyon-tcl_S5221",
+        "importance": 4.9842442422232125e-06,
+        "lat": 45.737823,
+        "lon": 4.837553999999999,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T09:44:00Z",
+        "departure": "2026-12-16T09:44:00Z",
+        "scheduledArrival": "2026-12-16T09:44:00Z",
+        "scheduledDeparture": "2026-12-16T09:44:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "BUS"
+        ]
+       },
+       {
+        "name": "Debourg",
+        "stopId": "fr-lyon-tcl_46031",
+        "parentId": "fr-lyon-tcl_S5220",
+        "importance": 5.118377885082737e-06,
+        "lat": 45.731964,
+        "lon": 4.83392,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T09:46:00Z",
+        "departure": "2026-12-16T09:46:00Z",
+        "scheduledArrival": "2026-12-16T09:46:00Z",
+        "scheduledDeparture": "2026-12-16T09:46:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "TRAM",
+         "BUS"
+        ]
+       }
+      ],
+      "legGeometry": {
+       "points": "stqgvAmuyfH{NmAjFTnH|Bpv@f_@|x@na@fpBzcAzApA`WhLnbArf@rFzDvsC`uA`Av@?KtuJz~ExtB|cA~a@lTvtKhpFbmGtbDye@y\\",
+       "precision": 6,
+       "length": 20
+      },
+      "bikesAllowed": false,
+      "wheelchairAccessible": "ACCESSIBLE",
+      "reservation": "NONE",
+      "alternatives": []
+     },
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "Stade de Gerland Le LOU",
+       "stopId": "fr-lyon-tcl_46033",
+       "parentId": "fr-lyon-tcl_S5200",
+       "importance": 4.960366823070217e-06,
+       "lat": 45.727367,
+       "lon": 4.831334,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T09:47:00Z",
+       "departure": "2026-12-16T09:47:00Z",
+       "scheduledArrival": "2026-12-16T09:47:00Z",
+       "scheduledDeparture": "2026-12-16T09:47:00Z",
+       "vertexType": "TRANSIT",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Lyon (Gerland Bus Station)",
+       "stopId": "eu-flixbus_9fe81919-2d89-48f4-81a3-322dc4b5614d",
+       "importance": 4.33062177762622e-06,
+       "lat": 45.72618500000001,
+       "lon": 4.828142,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T09:50:00Z",
+       "scheduledArrival": "2026-12-16T09:50:00Z",
+       "stopCode": "LYON",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "COACH"
+       ]
+      },
+      "duration": 180,
+      "startTime": "2026-12-16T09:47:00Z",
+      "endTime": "2026-12-16T09:50:00Z",
+      "scheduledStartTime": "2026-12-16T09:47:00Z",
+      "scheduledEndTime": "2026-12-16T09:50:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 420.0,
+      "legGeometry": {
+       "points": "kg~evAye{eHHBlJpE??TlAlKjF`AK|G|D??@fB??@p@??@vC???b@??@~B??BpE??BrD??@pB??@bB??l@xE??tAG??d@C??t@E??`@A??lAG??XA`@A??n@C??ZC??XA??ZA??x@E??f@C??l@C??d@rjA??JvW??@zE??BtD??LvX??DfN??f@?n@AFfItJK??~AA??_AaS??GmC",
+       "precision": 6,
+       "length": 78
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 22.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 12046023193,
+        "polyline": {
+         "points": "kg~evAye{eHHBlJpE",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 48.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1566904003,
+        "fromOsmNode": 12046023193,
+        "toOsmNode": 12071327637,
+        "polyline": {
+         "points": "s{}evAc_{eHTlAlKjF`AK|G|D",
+         "precision": 6,
+         "length": 5
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 4.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1566903982,
+        "fromOsmNode": 12071327637,
+        "toOsmNode": 14268956293,
+        "polyline": {
+         "points": "oc}evAwozeH@fB",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 35 éléments, 3 gardés]"
+      ]
+     },
+     "… [tronqué : 7 éléments, 3 gardés]"
+    ]
+   },
+   "… [tronqué : 6 éléments, 3 gardés]"
+  ],
+  "previousPageCursor": "EARLIER|1797397200",
+  "nextPageCursor": "LATER|1797461280"
+ },
+ "duree_s": 0.72
+}

@@ -1,0 +1,1347 @@
+{
+ "adresse": "https://api.transitous.org/api/v6/plan?fromPlace=48.404244%2C-4.484974&toPlace=43.713667%2C7.264625&time=2026-12-16T05%3A00%3A00Z&searchWindow=43200&transitModes=COACH%2CBUS%2CTRAM%2CSUBWAY%2CSUBURBAN",
+ "corps_envoye": null,
+ "issue": "réponse",
+ "reponse": {
+  "requestParameters": {},
+  "debugOutput": {
+   "algorithm": 1,
+   "direct": 0,
+   "execute_time": 74,
+   "fares": 0,
+   "fastest_direct": 0,
+   "fp_update_prevented_by_lower_bound": 0,
+   "gpu_supported": 1,
+   "gpu_used": 1,
+   "interval_extensions": 0,
+   "lb_time": 0,
+   "n_dest_offsets": 62,
+   "n_earliest_arrival_updated_by_footpath": 0,
+   "n_earliest_arrival_updated_by_route": 0,
+   "n_earliest_trip_calls": 0,
+   "n_events_skipped_by_early_termination": 0,
+   "n_execute_bwd": 6,
+   "n_execute_fwd": 2,
+   "n_footpaths_visited": 0,
+   "n_routes_visited": 0,
+   "n_routing_time": 0,
+   "n_start_offsets": 116,
+   "n_td_dest_offsets": 0,
+   "n_td_start_offsets": 0,
+   "prepare": 7,
+   "prepare_backward_WALK": 2,
+   "prepare_forward_WALK": 4,
+   "route_update_prevented_by_lower_bound": 0,
+   "search_interval_reduction_by_early_termination": 0
+  },
+  "from": {
+   "name": "START",
+   "lat": 48.404244,
+   "lon": -4.484974,
+   "vertexType": "NORMAL"
+  },
+  "to": {
+   "name": "END",
+   "lat": 43.713667,
+   "lon": 7.264625,
+   "vertexType": "NORMAL"
+  },
+  "direct": [],
+  "itineraries": [
+   {
+    "duration": 94680,
+    "startTime": "2026-12-16T14:12:00Z",
+    "endTime": "2026-12-17T16:30:00Z",
+    "transfers": 3,
+    "id": "CqoBIVfNc0S+M0hAKSekNQad8BHAMnBmci1ob3JhaXJlcy10aGVvcmlxdWVzLWV0LXRlbXBzLXJlZWwtZGVzLWJ1cy1ldC10cmFtd2F5cy1jaXJjdWxhbnQtc3VyLWxlLXRlcnJpdG9pcmUtZGUtYnJlc3QtbWV0cm9wb2xlX0tFUklOT18xOSO6Z12jM0hAQb9IaMu59BHASLC4itkGUJi7itkGWgRXQUxLYAEKnwMKATMSfzIwMjYxMjE2XzE1OjEwX2ZyLWhvcmFpcmVzLXRoZW9yaXF1ZXMtZXQtdGVtcHMtcmVlbC1kZXMtYnVzLWV0LXRyYW13YXlzLWNpcmN1bGFudC1zdXItbGUtdGVycml0b2lyZS1kZS1icmVzdC1tZXRyb3BvbGVfMTgxMTQwNDcacGZyLWhvcmFpcmVzLXRoZW9yaXF1ZXMtZXQtdGVtcHMtcmVlbC1kZXMtYnVzLWV0LXRyYW13YXlzLWNpcmN1bGFu… [tronqué : 2712 caractères]",
+    "legs": [
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "START",
+       "lat": 48.404244,
+       "lon": -4.484974,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T14:12:00Z",
+       "scheduledDeparture": "2026-12-16T14:12:00Z",
+       "vertexType": "NORMAL"
+      },
+      "to": {
+       "name": "Kerinou",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_KERINO_1",
+       "importance": 1.3253448338801377e-09,
+       "lat": 48.403423,
+       "lon": -4.48899,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:18:00Z",
+       "scheduledArrival": "2026-12-16T14:18:00Z",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "duration": 360,
+      "startTime": "2026-12-16T14:12:00Z",
+      "endTime": "2026-12-16T14:18:00Z",
+      "scheduledStartTime": "2026-12-16T14:12:00Z",
+      "scheduledEndTime": "2026-12-16T14:18:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 419.0,
+      "legGeometry": {
+       "points": "uoji{AxuvpGfA`p@??nXcB???jGDvG??BbD??FbIErGMrGC~H??HxDb@nG??HnA??pAhO??@N^vBz@`C??nAlD??nArD??nAhD??lA`D??tRb[tCtCzFfJ??tA~IHhB??}A^??MB?b@EVIXIT??m@`@??w@b@??cQlJ??BP??JpA??N|A??@P??wCN",
+       "precision": 6,
+       "length": 64
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 58.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 3923359967,
+        "polyline": {
+         "points": "uoji{AxuvpGfA`p@",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 45.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 389178812,
+        "fromOsmNode": 3923359967,
+        "toOsmNode": 3923359966,
+        "polyline": {
+         "points": "mmji{AzfxpGnXcB",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 20.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 214736939,
+        "fromOsmNode": 3923359966,
+        "toOsmNode": 244225320,
+        "polyline": {
+         "points": "}sii{AvcxpG?jGDvG",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "Rue Commandant Somme-Py",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 25 éléments, 3 gardés]"
+      ]
+     },
+     {
+      "mode": "BUS",
+      "from": {
+       "name": "Kerinou",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_KERINO_1",
+       "importance": 1.3253448338801377e-09,
+       "lat": 48.403423,
+       "lon": -4.48899,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T14:18:00Z",
+       "scheduledDeparture": "2026-12-16T14:18:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "St Michel",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_STMICH_2",
+       "importance": 2.4636237494490842e-09,
+       "lat": 48.39132,
+       "lon": -4.480134,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:30:00Z",
+       "scheduledArrival": "2026-12-16T14:30:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "duration": 720,
+      "startTime": "2026-12-16T14:18:00Z",
+      "endTime": "2026-12-16T14:30:00Z",
+      "scheduledStartTime": "2026-12-16T14:18:00Z",
+      "scheduledEndTime": "2026-12-16T14:30:00Z",
+      "realTime": false,
+      "scheduled": true,
+      "interlineWithPreviousLeg": false,
+      "headsign": "Océanopolis",
+      "tripFrom": {
+       "name": "AFPA",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_AFPA_3",
+       "importance": 4.976661305278185e-10,
+       "lat": 48.41279,
+       "lon": -4.50133,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T14:10:00Z",
+       "scheduledDeparture": "2026-12-16T14:10:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "tripTo": {
+       "name": "Océanopolis 2",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_OCEAN2_1",
+       "importance": 4.976661305278185e-10,
+       "lat": 48.39116,
+       "lon": -4.435916,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:55:00Z",
+       "scheduledArrival": "2026-12-16T14:55:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "routeId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_03",
+      "routeUrl": "",
+      "directionId": "1",
+      "routeColor": "ed6c18",
+      "routeTextColor": "ffffff",
+      "routeType": 3,
+      "agencyName": "Bibus",
+      "agencyUrl": "http://www.bibus.fr",
+      "agencyFareUrl": "",
+      "agencyId": "1",
+      "tripId": "20261216_15:10_fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_18114047",
+      "routeShortName": "3",
+      "routeLongName": "AFPA - Océanopolis 2",
+      "tripShortName": "",
+      "displayName": "3",
+      "cancelled": false,
+      "source": "fr_horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole.gtfs.zip/stop_times.txt:49602:49637",
+      "intermediateStops": [
+       {
+        "name": "Péguy",
+        "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_PEGUY_1",
+        "importance": 1.247694836337132e-09,
+        "lat": 48.40189399999999,
+        "lon": -4.488893000000001,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T14:19:00Z",
+        "departure": "2026-12-16T14:19:00Z",
+        "scheduledArrival": "2026-12-16T14:19:00Z",
+        "scheduledDeparture": "2026-12-16T14:19:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "BUS"
+        ]
+       },
+       {
+        "name": "Pasteur",
+        "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_PASTEU_1",
+        "importance": 1.247694836337132e-09,
+        "lat": 48.39999,
+        "lon": -4.489058000000001,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T14:21:00Z",
+        "departure": "2026-12-16T14:21:00Z",
+        "scheduledArrival": "2026-12-16T14:21:00Z",
+        "scheduledDeparture": "2026-12-16T14:21:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "BUS"
+        ]
+       },
+       {
+        "name": "Albert 1er",
+        "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_ALB1ER_1",
+        "importance": 3.449602559157938e-08,
+        "lat": 48.397015,
+        "lon": -4.487307,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T14:23:00Z",
+        "departure": "2026-12-16T14:23:00Z",
+        "scheduledArrival": "2026-12-16T14:23:00Z",
+        "scheduledDeparture": "2026-12-16T14:23:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "TRAM",
+         "BUS",
+         "ODM"
+        ]
+       },
+       "… [tronqué : 6 éléments, 3 gardés]"
+      ],
+      "legGeometry": {
+       "points": "}|hi{Azp~pGdJqF|OaHt@Y~CsArTiCzGs@~FA~KhGlI~EtElCfCdArDLtMBbB?hNh@~BDvCCzYFzOB~ADzKX~DJfEPjMh@nOj@hWpBv]fB|Nx@|K|CNxALbAl@vAdAbB~BnAbBj@zACl@GrAe@dAaAz@cBf@wAR_CNuBBkCCgA_@eDe@y@m@oAm@]`IyQ`R_|@~CyOz@_F|AcIbByHp@}Df@oC|I{f@lJuh@|@aFr@qDzPg`ANy@JqAq@}E\\mDrSzGbElArEdAbHdAjF^bFVzKr@jp@pEjF\\pBEld@pAfC?|KB`K@vBCRt@\\j@d@f@fA^p@D|@Gd@Ml@[\\_@`@m@Jm@F{@?m@Oa@]gAe@e@c@YgAW^cHD{@rAeZlFsgAJgDn@aKvb@cy@n@Nj@ANERSRQD_@D[EYOe@O[p\\sg@NR~@d@RARGf@]RWR{@DsAEu@G_@Wa@MMzFoShAbA",
+       "precision": 6,
+       "length": 132
+      },
+      "alerts": [
+       {
+        "communicationPeriod": [
+         {
+          "start": "2026-12-05T03:30:00Z",
+          "end": "2026-12-21T00:30:00Z"
+         }
+        ],
+        "impactPeriod": [
+         {
+          "start": "2026-12-05T03:30:00Z",
+          "end": "2026-12-21T00:30:00Z"
+         }
+        ],
+        "cause": "SPECIAL_EVENT",
+        "effect": "ADDITIONAL_SERVICE",
+        "url": "https://www.bibus.fr/deviation/0aaaf739-69cc-400b-9bea-d20d19c54228.pdf",
+        "headerText": "🎄 Fêtes de fin d’année : profitez du réseau Bibus !",
+        "descriptionText": "🎄 Fêtes de fin d’année : profitez du réseau Bibus !\n🎁 Une opération mise en place par Brest métropole et Bibus pour faciliter vos déplacements, soutenir les commerces du centre-ville et encourager les mobilités durables\n\n🆓 Déplacements offerts sur tout le réseau les week-ends des 12 & 13 et 19 & 20 décembre 2026\n🚋🚌🚠🅿️Tramway, bus, téléphérique et parkings relais\n🚲 VéloZef gratuit : bénéficiez de 30 minutes offertes avec le code ZEF30 (utilisable une seule fois pendant l’opération)\n\n🚊 Renfort de … [tronqué : 805 caractères]"
+       }
+      ],
+      "bikesAllowed": false,
+      "wheelchairAccessible": "ACCESSIBLE",
+      "reservation": "NONE",
+      "alternatives": []
+     },
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "St Michel",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_STMICH_2",
+       "importance": 2.4636237494490842e-09,
+       "lat": 48.39132,
+       "lon": -4.480134,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:30:00Z",
+       "departure": "2026-12-16T14:30:00Z",
+       "scheduledArrival": "2026-12-16T14:30:00Z",
+       "scheduledDeparture": "2026-12-16T14:30:00Z",
+       "vertexType": "TRANSIT",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Brest",
+       "stopId": "eu-flixbus_dcc13984-9603-11e6-9066-549f350fcb0c",
+       "importance": 1.23887090808239e-07,
+       "lat": 48.386959999999995,
+       "lon": -4.48381,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:36:00Z",
+       "scheduledArrival": "2026-12-16T14:36:00Z",
+       "stopCode": "BST",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "COACH"
+       ]
+      },
+      "duration": 360,
+      "startTime": "2026-12-16T14:30:00Z",
+      "endTime": "2026-12-16T14:36:00Z",
+      "scheduledStartTime": "2026-12-16T14:30:00Z",
+      "scheduledEndTime": "2026-12-16T14:36:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 682.0,
+      "legGeometry": {
+       "points": "qkqh{AhdmpGEH??aAnC??}BpN??b@D??VBI|BFZJDBl@??DfA??Br@??@^a@FY^An@Lj@??lMj[`DrIjw@d}@??vGtH??rUtWbFtFpDfF??ZP`@Dt@M\\^??n@v@??t@x@??x@`AOd@FfApBdC??hBvB`BhB??~P~R??rAr@hBO??rBaC??v@fB??j@vA??\\v@??Tj@??\\z@??Vl@??Vr@??Zj@??GzE??lAwA??f@eA??hC]??|WW??^E??jC@jArA??|@GvAO??|Be@??fAiEpC}H??nA_@dAA|Ap@??z@~C??dFiA??pAIrAa@??t@c@??|@ItBr@\\X??\\Zt@r@p@`Af@jA\\xA??@Hd@fC??NdA??lAi@??lCcA??g@{C",
+       "precision": 6,
+       "length": 131
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 0.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 13120209274,
+        "polyline": {
+         "points": "qkqh{AhdmpGEH",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 6.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1122965267,
+        "fromOsmNode": 13120209274,
+        "toOsmNode": 13403200295,
+        "polyline": {
+         "points": "wkqh{ArdmpGaAnC",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "Rue Victor Hugo",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 20.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1461364768,
+        "fromOsmNode": 13403200295,
+        "toOsmNode": 13403200296,
+        "polyline": {
+         "points": "ymqh{AbimpG}BpN",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "Rue Victor Hugo",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 49 éléments, 3 gardés]"
+      ]
+     },
+     "… [tronqué : 9 éléments, 3 gardés]"
+    ]
+   },
+   {
+    "duration": 86520,
+    "startTime": "2026-12-16T14:12:00Z",
+    "endTime": "2026-12-17T14:14:00Z",
+    "transfers": 4,
+    "id": "CqoBIVfNc0S+M0hAKSekNQad8BHAMnBmci1ob3JhaXJlcy10aGVvcmlxdWVzLWV0LXRlbXBzLXJlZWwtZGVzLWJ1cy1ldC10cmFtd2F5cy1jaXJjdWxhbnQtc3VyLWxlLXRlcnJpdG9pcmUtZGUtYnJlc3QtbWV0cm9wb2xlX0tFUklOT18xOSO6Z12jM0hAQb9IaMu59BHASLC4itkGUJi7itkGWgRXQUxLYAEKnwMKATMSfzIwMjYxMjE2XzE1OjEwX2ZyLWhvcmFpcmVzLXRoZW9yaXF1ZXMtZXQtdGVtcHMtcmVlbC1kZXMtYnVzLWV0LXRyYW13YXlzLWNpcmN1bGFudC1zdXItbGUtdGVycml0b2lyZS1kZS1icmVzdC1tZXRyb3BvbGVfMTgxMTQwNDcacGZyLWhvcmFpcmVzLXRoZW9yaXF1ZXMtZXQtdGVtcHMtcmVlbC1kZXMtYnVzLWV0LXRyYW13YXlzLWNpcmN1bGFu… [tronqué : 3388 caractères]",
+    "legs": [
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "START",
+       "lat": 48.404244,
+       "lon": -4.484974,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T14:12:00Z",
+       "scheduledDeparture": "2026-12-16T14:12:00Z",
+       "vertexType": "NORMAL"
+      },
+      "to": {
+       "name": "Kerinou",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_KERINO_1",
+       "importance": 1.3253448338801377e-09,
+       "lat": 48.403423,
+       "lon": -4.48899,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:18:00Z",
+       "scheduledArrival": "2026-12-16T14:18:00Z",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "duration": 360,
+      "startTime": "2026-12-16T14:12:00Z",
+      "endTime": "2026-12-16T14:18:00Z",
+      "scheduledStartTime": "2026-12-16T14:12:00Z",
+      "scheduledEndTime": "2026-12-16T14:18:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 419.0,
+      "legGeometry": {
+       "points": "uoji{AxuvpGfA`p@??nXcB???jGDvG??BbD??FbIErGMrGC~H??HxDb@nG??HnA??pAhO??@N^vBz@`C??nAlD??nArD??nAhD??lA`D??tRb[tCtCzFfJ??tA~IHhB??}A^??MB?b@EVIXIT??m@`@??w@b@??cQlJ??BP??JpA??N|A??@P??wCN",
+       "precision": 6,
+       "length": 64
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 58.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 3923359967,
+        "polyline": {
+         "points": "uoji{AxuvpGfA`p@",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 45.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 389178812,
+        "fromOsmNode": 3923359967,
+        "toOsmNode": 3923359966,
+        "polyline": {
+         "points": "mmji{AzfxpGnXcB",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 20.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 214736939,
+        "fromOsmNode": 3923359966,
+        "toOsmNode": 244225320,
+        "polyline": {
+         "points": "}sii{AvcxpG?jGDvG",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "Rue Commandant Somme-Py",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 25 éléments, 3 gardés]"
+      ]
+     },
+     {
+      "mode": "BUS",
+      "from": {
+       "name": "Kerinou",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_KERINO_1",
+       "importance": 1.3253448338801377e-09,
+       "lat": 48.403423,
+       "lon": -4.48899,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T14:18:00Z",
+       "scheduledDeparture": "2026-12-16T14:18:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "St Michel",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_STMICH_2",
+       "importance": 2.4636237494490842e-09,
+       "lat": 48.39132,
+       "lon": -4.480134,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:30:00Z",
+       "scheduledArrival": "2026-12-16T14:30:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "duration": 720,
+      "startTime": "2026-12-16T14:18:00Z",
+      "endTime": "2026-12-16T14:30:00Z",
+      "scheduledStartTime": "2026-12-16T14:18:00Z",
+      "scheduledEndTime": "2026-12-16T14:30:00Z",
+      "realTime": false,
+      "scheduled": true,
+      "interlineWithPreviousLeg": false,
+      "headsign": "Océanopolis",
+      "tripFrom": {
+       "name": "AFPA",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_AFPA_3",
+       "importance": 4.976661305278185e-10,
+       "lat": 48.41279,
+       "lon": -4.50133,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T14:10:00Z",
+       "scheduledDeparture": "2026-12-16T14:10:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "tripTo": {
+       "name": "Océanopolis 2",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_OCEAN2_1",
+       "importance": 4.976661305278185e-10,
+       "lat": 48.39116,
+       "lon": -4.435916,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:55:00Z",
+       "scheduledArrival": "2026-12-16T14:55:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "routeId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_03",
+      "routeUrl": "",
+      "directionId": "1",
+      "routeColor": "ed6c18",
+      "routeTextColor": "ffffff",
+      "routeType": 3,
+      "agencyName": "Bibus",
+      "agencyUrl": "http://www.bibus.fr",
+      "agencyFareUrl": "",
+      "agencyId": "1",
+      "tripId": "20261216_15:10_fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_18114047",
+      "routeShortName": "3",
+      "routeLongName": "AFPA - Océanopolis 2",
+      "tripShortName": "",
+      "displayName": "3",
+      "cancelled": false,
+      "source": "fr_horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole.gtfs.zip/stop_times.txt:49602:49637",
+      "intermediateStops": [
+       {
+        "name": "Péguy",
+        "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_PEGUY_1",
+        "importance": 1.247694836337132e-09,
+        "lat": 48.40189399999999,
+        "lon": -4.488893000000001,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T14:19:00Z",
+        "departure": "2026-12-16T14:19:00Z",
+        "scheduledArrival": "2026-12-16T14:19:00Z",
+        "scheduledDeparture": "2026-12-16T14:19:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "BUS"
+        ]
+       },
+       {
+        "name": "Pasteur",
+        "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_PASTEU_1",
+        "importance": 1.247694836337132e-09,
+        "lat": 48.39999,
+        "lon": -4.489058000000001,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T14:21:00Z",
+        "departure": "2026-12-16T14:21:00Z",
+        "scheduledArrival": "2026-12-16T14:21:00Z",
+        "scheduledDeparture": "2026-12-16T14:21:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "BUS"
+        ]
+       },
+       {
+        "name": "Albert 1er",
+        "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_ALB1ER_1",
+        "importance": 3.449602559157938e-08,
+        "lat": 48.397015,
+        "lon": -4.487307,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T14:23:00Z",
+        "departure": "2026-12-16T14:23:00Z",
+        "scheduledArrival": "2026-12-16T14:23:00Z",
+        "scheduledDeparture": "2026-12-16T14:23:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "TRAM",
+         "BUS",
+         "ODM"
+        ]
+       },
+       "… [tronqué : 6 éléments, 3 gardés]"
+      ],
+      "legGeometry": {
+       "points": "}|hi{Azp~pGdJqF|OaHt@Y~CsArTiCzGs@~FA~KhGlI~EtElCfCdArDLtMBbB?hNh@~BDvCCzYFzOB~ADzKX~DJfEPjMh@nOj@hWpBv]fB|Nx@|K|CNxALbAl@vAdAbB~BnAbBj@zACl@GrAe@dAaAz@cBf@wAR_CNuBBkCCgA_@eDe@y@m@oAm@]`IyQ`R_|@~CyOz@_F|AcIbByHp@}Df@oC|I{f@lJuh@|@aFr@qDzPg`ANy@JqAq@}E\\mDrSzGbElArEdAbHdAjF^bFVzKr@jp@pEjF\\pBEld@pAfC?|KB`K@vBCRt@\\j@d@f@fA^p@D|@Gd@Ml@[\\_@`@m@Jm@F{@?m@Oa@]gAe@e@c@YgAW^cHD{@rAeZlFsgAJgDn@aKvb@cy@n@Nj@ANERSRQD_@D[EYOe@O[p\\sg@NR~@d@RARGf@]RWR{@DsAEu@G_@Wa@MMzFoShAbA",
+       "precision": 6,
+       "length": 132
+      },
+      "alerts": [
+       {
+        "communicationPeriod": [
+         {
+          "start": "2026-12-05T03:30:00Z",
+          "end": "2026-12-21T00:30:00Z"
+         }
+        ],
+        "impactPeriod": [
+         {
+          "start": "2026-12-05T03:30:00Z",
+          "end": "2026-12-21T00:30:00Z"
+         }
+        ],
+        "cause": "SPECIAL_EVENT",
+        "effect": "ADDITIONAL_SERVICE",
+        "url": "https://www.bibus.fr/deviation/0aaaf739-69cc-400b-9bea-d20d19c54228.pdf",
+        "headerText": "🎄 Fêtes de fin d’année : profitez du réseau Bibus !",
+        "descriptionText": "🎄 Fêtes de fin d’année : profitez du réseau Bibus !\n🎁 Une opération mise en place par Brest métropole et Bibus pour faciliter vos déplacements, soutenir les commerces du centre-ville et encourager les mobilités durables\n\n🆓 Déplacements offerts sur tout le réseau les week-ends des 12 & 13 et 19 & 20 décembre 2026\n🚋🚌🚠🅿️Tramway, bus, téléphérique et parkings relais\n🚲 VéloZef gratuit : bénéficiez de 30 minutes offertes avec le code ZEF30 (utilisable une seule fois pendant l’opération)\n\n🚊 Renfort de … [tronqué : 805 caractères]"
+       }
+      ],
+      "bikesAllowed": false,
+      "wheelchairAccessible": "ACCESSIBLE",
+      "reservation": "NONE",
+      "alternatives": []
+     },
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "St Michel",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_STMICH_2",
+       "importance": 2.4636237494490842e-09,
+       "lat": 48.39132,
+       "lon": -4.480134,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:30:00Z",
+       "departure": "2026-12-16T14:30:00Z",
+       "scheduledArrival": "2026-12-16T14:30:00Z",
+       "scheduledDeparture": "2026-12-16T14:30:00Z",
+       "vertexType": "TRANSIT",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Brest",
+       "stopId": "eu-flixbus_dcc13984-9603-11e6-9066-549f350fcb0c",
+       "importance": 1.23887090808239e-07,
+       "lat": 48.386959999999995,
+       "lon": -4.48381,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:36:00Z",
+       "scheduledArrival": "2026-12-16T14:36:00Z",
+       "stopCode": "BST",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "COACH"
+       ]
+      },
+      "duration": 360,
+      "startTime": "2026-12-16T14:30:00Z",
+      "endTime": "2026-12-16T14:36:00Z",
+      "scheduledStartTime": "2026-12-16T14:30:00Z",
+      "scheduledEndTime": "2026-12-16T14:36:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 682.0,
+      "legGeometry": {
+       "points": "qkqh{AhdmpGEH??aAnC??}BpN??b@D??VBI|BFZJDBl@??DfA??Br@??@^a@FY^An@Lj@??lMj[`DrIjw@d}@??vGtH??rUtWbFtFpDfF??ZP`@Dt@M\\^??n@v@??t@x@??x@`AOd@FfApBdC??hBvB`BhB??~P~R??rAr@hBO??rBaC??v@fB??j@vA??\\v@??Tj@??\\z@??Vl@??Vr@??Zj@??GzE??lAwA??f@eA??hC]??|WW??^E??jC@jArA??|@GvAO??|Be@??fAiEpC}H??nA_@dAA|Ap@??z@~C??dFiA??pAIrAa@??t@c@??|@ItBr@\\X??\\Zt@r@p@`Af@jA\\xA??@Hd@fC??NdA??lAi@??lCcA??g@{C",
+       "precision": 6,
+       "length": 131
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 0.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 13120209274,
+        "polyline": {
+         "points": "qkqh{AhdmpGEH",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 6.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1122965267,
+        "fromOsmNode": 13120209274,
+        "toOsmNode": 13403200295,
+        "polyline": {
+         "points": "wkqh{ArdmpGaAnC",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "Rue Victor Hugo",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 20.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1461364768,
+        "fromOsmNode": 13403200295,
+        "toOsmNode": 13403200296,
+        "polyline": {
+         "points": "ymqh{AbimpG}BpN",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "Rue Victor Hugo",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 49 éléments, 3 gardés]"
+      ]
+     },
+     "… [tronqué : 11 éléments, 3 gardés]"
+    ]
+   },
+   {
+    "duration": 86280,
+    "startTime": "2026-12-16T14:12:00Z",
+    "endTime": "2026-12-17T14:10:00Z",
+    "transfers": 5,
+    "id": "CqoBIVfNc0S+M0hAKSekNQad8BHAMnBmci1ob3JhaXJlcy10aGVvcmlxdWVzLWV0LXRlbXBzLXJlZWwtZGVzLWJ1cy1ldC10cmFtd2F5cy1jaXJjdWxhbnQtc3VyLWxlLXRlcnJpdG9pcmUtZGUtYnJlc3QtbWV0cm9wb2xlX0tFUklOT18xOSO6Z12jM0hAQb9IaMu59BHASLC4itkGUJi7itkGWgRXQUxLYAEKnwMKATMSfzIwMjYxMjE2XzE1OjEwX2ZyLWhvcmFpcmVzLXRoZW9yaXF1ZXMtZXQtdGVtcHMtcmVlbC1kZXMtYnVzLWV0LXRyYW13YXlzLWNpcmN1bGFudC1zdXItbGUtdGVycml0b2lyZS1kZS1icmVzdC1tZXRyb3BvbGVfMTgxMTQwNDcacGZyLWhvcmFpcmVzLXRoZW9yaXF1ZXMtZXQtdGVtcHMtcmVlbC1kZXMtYnVzLWV0LXRyYW13YXlzLWNpcmN1bGFu… [tronqué : 4224 caractères]",
+    "legs": [
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "START",
+       "lat": 48.404244,
+       "lon": -4.484974,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T14:12:00Z",
+       "scheduledDeparture": "2026-12-16T14:12:00Z",
+       "vertexType": "NORMAL"
+      },
+      "to": {
+       "name": "Kerinou",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_KERINO_1",
+       "importance": 1.3253448338801377e-09,
+       "lat": 48.403423,
+       "lon": -4.48899,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:18:00Z",
+       "scheduledArrival": "2026-12-16T14:18:00Z",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "duration": 360,
+      "startTime": "2026-12-16T14:12:00Z",
+      "endTime": "2026-12-16T14:18:00Z",
+      "scheduledStartTime": "2026-12-16T14:12:00Z",
+      "scheduledEndTime": "2026-12-16T14:18:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 419.0,
+      "legGeometry": {
+       "points": "uoji{AxuvpGfA`p@??nXcB???jGDvG??BbD??FbIErGMrGC~H??HxDb@nG??HnA??pAhO??@N^vBz@`C??nAlD??nArD??nAhD??lA`D??tRb[tCtCzFfJ??tA~IHhB??}A^??MB?b@EVIXIT??m@`@??w@b@??cQlJ??BP??JpA??N|A??@P??wCN",
+       "precision": 6,
+       "length": 64
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 58.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 3923359967,
+        "polyline": {
+         "points": "uoji{AxuvpGfA`p@",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 45.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 389178812,
+        "fromOsmNode": 3923359967,
+        "toOsmNode": 3923359966,
+        "polyline": {
+         "points": "mmji{AzfxpGnXcB",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 20.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 214736939,
+        "fromOsmNode": 3923359966,
+        "toOsmNode": 244225320,
+        "polyline": {
+         "points": "}sii{AvcxpG?jGDvG",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "Rue Commandant Somme-Py",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 25 éléments, 3 gardés]"
+      ]
+     },
+     {
+      "mode": "BUS",
+      "from": {
+       "name": "Kerinou",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_KERINO_1",
+       "importance": 1.3253448338801377e-09,
+       "lat": 48.403423,
+       "lon": -4.48899,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T14:18:00Z",
+       "scheduledDeparture": "2026-12-16T14:18:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "St Michel",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_STMICH_2",
+       "importance": 2.4636237494490842e-09,
+       "lat": 48.39132,
+       "lon": -4.480134,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:30:00Z",
+       "scheduledArrival": "2026-12-16T14:30:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "duration": 720,
+      "startTime": "2026-12-16T14:18:00Z",
+      "endTime": "2026-12-16T14:30:00Z",
+      "scheduledStartTime": "2026-12-16T14:18:00Z",
+      "scheduledEndTime": "2026-12-16T14:30:00Z",
+      "realTime": false,
+      "scheduled": true,
+      "interlineWithPreviousLeg": false,
+      "headsign": "Océanopolis",
+      "tripFrom": {
+       "name": "AFPA",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_AFPA_3",
+       "importance": 4.976661305278185e-10,
+       "lat": 48.41279,
+       "lon": -4.50133,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T14:10:00Z",
+       "scheduledDeparture": "2026-12-16T14:10:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "tripTo": {
+       "name": "Océanopolis 2",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_OCEAN2_1",
+       "importance": 4.976661305278185e-10,
+       "lat": 48.39116,
+       "lon": -4.435916,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:55:00Z",
+       "scheduledArrival": "2026-12-16T14:55:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "routeId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_03",
+      "routeUrl": "",
+      "directionId": "1",
+      "routeColor": "ed6c18",
+      "routeTextColor": "ffffff",
+      "routeType": 3,
+      "agencyName": "Bibus",
+      "agencyUrl": "http://www.bibus.fr",
+      "agencyFareUrl": "",
+      "agencyId": "1",
+      "tripId": "20261216_15:10_fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_18114047",
+      "routeShortName": "3",
+      "routeLongName": "AFPA - Océanopolis 2",
+      "tripShortName": "",
+      "displayName": "3",
+      "cancelled": false,
+      "source": "fr_horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole.gtfs.zip/stop_times.txt:49602:49637",
+      "intermediateStops": [
+       {
+        "name": "Péguy",
+        "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_PEGUY_1",
+        "importance": 1.247694836337132e-09,
+        "lat": 48.40189399999999,
+        "lon": -4.488893000000001,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T14:19:00Z",
+        "departure": "2026-12-16T14:19:00Z",
+        "scheduledArrival": "2026-12-16T14:19:00Z",
+        "scheduledDeparture": "2026-12-16T14:19:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "BUS"
+        ]
+       },
+       {
+        "name": "Pasteur",
+        "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_PASTEU_1",
+        "importance": 1.247694836337132e-09,
+        "lat": 48.39999,
+        "lon": -4.489058000000001,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T14:21:00Z",
+        "departure": "2026-12-16T14:21:00Z",
+        "scheduledArrival": "2026-12-16T14:21:00Z",
+        "scheduledDeparture": "2026-12-16T14:21:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "BUS"
+        ]
+       },
+       {
+        "name": "Albert 1er",
+        "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_ALB1ER_1",
+        "importance": 3.449602559157938e-08,
+        "lat": 48.397015,
+        "lon": -4.487307,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T14:23:00Z",
+        "departure": "2026-12-16T14:23:00Z",
+        "scheduledArrival": "2026-12-16T14:23:00Z",
+        "scheduledDeparture": "2026-12-16T14:23:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "TRAM",
+         "BUS",
+         "ODM"
+        ]
+       },
+       "… [tronqué : 6 éléments, 3 gardés]"
+      ],
+      "legGeometry": {
+       "points": "}|hi{Azp~pGdJqF|OaHt@Y~CsArTiCzGs@~FA~KhGlI~EtElCfCdArDLtMBbB?hNh@~BDvCCzYFzOB~ADzKX~DJfEPjMh@nOj@hWpBv]fB|Nx@|K|CNxALbAl@vAdAbB~BnAbBj@zACl@GrAe@dAaAz@cBf@wAR_CNuBBkCCgA_@eDe@y@m@oAm@]`IyQ`R_|@~CyOz@_F|AcIbByHp@}Df@oC|I{f@lJuh@|@aFr@qDzPg`ANy@JqAq@}E\\mDrSzGbElArEdAbHdAjF^bFVzKr@jp@pEjF\\pBEld@pAfC?|KB`K@vBCRt@\\j@d@f@fA^p@D|@Gd@Ml@[\\_@`@m@Jm@F{@?m@Oa@]gAe@e@c@YgAW^cHD{@rAeZlFsgAJgDn@aKvb@cy@n@Nj@ANERSRQD_@D[EYOe@O[p\\sg@NR~@d@RARGf@]RWR{@DsAEu@G_@Wa@MMzFoShAbA",
+       "precision": 6,
+       "length": 132
+      },
+      "alerts": [
+       {
+        "communicationPeriod": [
+         {
+          "start": "2026-12-05T03:30:00Z",
+          "end": "2026-12-21T00:30:00Z"
+         }
+        ],
+        "impactPeriod": [
+         {
+          "start": "2026-12-05T03:30:00Z",
+          "end": "2026-12-21T00:30:00Z"
+         }
+        ],
+        "cause": "SPECIAL_EVENT",
+        "effect": "ADDITIONAL_SERVICE",
+        "url": "https://www.bibus.fr/deviation/0aaaf739-69cc-400b-9bea-d20d19c54228.pdf",
+        "headerText": "🎄 Fêtes de fin d’année : profitez du réseau Bibus !",
+        "descriptionText": "🎄 Fêtes de fin d’année : profitez du réseau Bibus !\n🎁 Une opération mise en place par Brest métropole et Bibus pour faciliter vos déplacements, soutenir les commerces du centre-ville et encourager les mobilités durables\n\n🆓 Déplacements offerts sur tout le réseau les week-ends des 12 & 13 et 19 & 20 décembre 2026\n🚋🚌🚠🅿️Tramway, bus, téléphérique et parkings relais\n🚲 VéloZef gratuit : bénéficiez de 30 minutes offertes avec le code ZEF30 (utilisable une seule fois pendant l’opération)\n\n🚊 Renfort de … [tronqué : 805 caractères]"
+       }
+      ],
+      "bikesAllowed": false,
+      "wheelchairAccessible": "ACCESSIBLE",
+      "reservation": "NONE",
+      "alternatives": []
+     },
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "St Michel",
+       "stopId": "fr-horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole_STMICH_2",
+       "importance": 2.4636237494490842e-09,
+       "lat": 48.39132,
+       "lon": -4.480134,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:30:00Z",
+       "departure": "2026-12-16T14:30:00Z",
+       "scheduledArrival": "2026-12-16T14:30:00Z",
+       "scheduledDeparture": "2026-12-16T14:30:00Z",
+       "vertexType": "TRANSIT",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Brest",
+       "stopId": "eu-flixbus_dcc13984-9603-11e6-9066-549f350fcb0c",
+       "importance": 1.23887090808239e-07,
+       "lat": 48.386959999999995,
+       "lon": -4.48381,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T14:36:00Z",
+       "scheduledArrival": "2026-12-16T14:36:00Z",
+       "stopCode": "BST",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "COACH"
+       ]
+      },
+      "duration": 360,
+      "startTime": "2026-12-16T14:30:00Z",
+      "endTime": "2026-12-16T14:36:00Z",
+      "scheduledStartTime": "2026-12-16T14:30:00Z",
+      "scheduledEndTime": "2026-12-16T14:36:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 682.0,
+      "legGeometry": {
+       "points": "qkqh{AhdmpGEH??aAnC??}BpN??b@D??VBI|BFZJDBl@??DfA??Br@??@^a@FY^An@Lj@??lMj[`DrIjw@d}@??vGtH??rUtWbFtFpDfF??ZP`@Dt@M\\^??n@v@??t@x@??x@`AOd@FfApBdC??hBvB`BhB??~P~R??rAr@hBO??rBaC??v@fB??j@vA??\\v@??Tj@??\\z@??Vl@??Vr@??Zj@??GzE??lAwA??f@eA??hC]??|WW??^E??jC@jArA??|@GvAO??|Be@??fAiEpC}H??nA_@dAA|Ap@??z@~C??dFiA??pAIrAa@??t@c@??|@ItBr@\\X??\\Zt@r@p@`Af@jA\\xA??@Hd@fC??NdA??lAi@??lCcA??g@{C",
+       "precision": 6,
+       "length": 131
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 0.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 13120209274,
+        "polyline": {
+         "points": "qkqh{AhdmpGEH",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 6.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1122965267,
+        "fromOsmNode": 13120209274,
+        "toOsmNode": 13403200295,
+        "polyline": {
+         "points": "wkqh{ArdmpGaAnC",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "Rue Victor Hugo",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 20.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1461364768,
+        "fromOsmNode": 13403200295,
+        "toOsmNode": 13403200296,
+        "polyline": {
+         "points": "ymqh{AbimpG}BpN",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "Rue Victor Hugo",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 49 éléments, 3 gardés]"
+      ]
+     },
+     "… [tronqué : 13 éléments, 3 gardés]"
+    ]
+   },
+   "… [tronqué : 5 éléments, 3 gardés]"
+  ],
+  "previousPageCursor": "EARLIER|1797397200",
+  "nextPageCursor": "LATER|1797463620"
+ },
+ "duree_s": 0.76
+}

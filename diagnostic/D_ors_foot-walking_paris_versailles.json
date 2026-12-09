@@ -1,0 +1,135 @@
+{
+ "adresse": "https://api.heigit.org/openrouteservice/v2/directions/foot-walking",
+ "corps_envoye": {
+  "coordinates": [
+   [
+    2.342865,
+    48.858705
+   ],
+   [
+    2.14319,
+    48.805711
+   ]
+  ]
+ },
+ "code_http": 200,
+ "duree_s": 0.47,
+ "entetes_quota": {
+  "X-Ratelimit-Limit": "2000",
+  "X-Ratelimit-Remaining": "1954",
+  "X-Ratelimit-Reset": "1796834808"
+ },
+ "reponse": {
+  "bbox": [
+   2.142504,
+   48.805793,
+   2.342868,
+   48.858704
+  ],
+  "metadata": {
+   "query": {
+    "coordinates": [
+     [
+      2.342865,
+      48.858705
+     ],
+     [
+      2.14319,
+      48.805711
+     ]
+    ],
+    "format": "json",
+    "profile": "foot-walking",
+    "profileName": "foot-walking"
+   },
+   "attribution": "openrouteservice.org | OpenStreetMap contributors",
+   "engine": {
+    "build_date": "2026-12-09T13:37:50Z",
+    "graph_date": "2026-12-07T17:46:41Z",
+    "osm_date": "2026-12-06T00:00:00Z",
+    "version": "10.2.0"
+   },
+   "service": "routing",
+   "system_message": "Please note that the URL api.openrouteservice.org has been deprecated. All information available at ask.openrouteservice.org",
+   "timestamp": 1796827840426
+  },
+  "routes": [
+   {
+    "bbox": [
+     2.142504,
+     48.805793,
+     2.342868,
+     48.858704
+    ],
+    "geometry": "{ueiH}qhMFFTd@Lb@RNHFBM@EjEbDB@PKB@HD@@RP@@@@B@?@RN@@DFFHBB?PDNB@bBtAJBF?DF@BBBDDJJ@B?LjBxAFA?BDBBD??JLF@n@h@v@h@??@BB@??@DAD?@ADA@hBxAjA~@BFGD?F@F?D@BDF]rE?XCH?@?D?D?@HRZ|@AB@@@B@B@@fAdBHD?HE`@@BHJDB?@FDDHJAHb@DDF\\Df@`@nDAH@B@F@B?@DZBxACF?@@P?L?@BJRlCAHCD@DB`@BXADRTAJ?B@FBJ?BB@f@vF@\\AN@D?L@PA@DTN\\\\hD?H@J?J@F?BFRPpBD~@?~@Br@GJ?B?L?N?B?J?N?BBDDzF@t@?H?F?f@?VADADJh@@fC?T?R@dR?vFAT?NM|I?NATAbD@?B?@D?… [tronqué : 2199 caractères]",
+    "segments": [
+     {
+      "distance": 17541.4,
+      "duration": 12629.5,
+      "steps": [
+       {
+        "distance": 58.0,
+        "duration": 41.8,
+        "instruction": "Head southwest on Rue du Pont Neuf",
+        "name": "Rue du Pont Neuf",
+        "type": 11,
+        "way_points": [
+         0,
+         5
+        ]
+       },
+       {
+        "distance": 7.9,
+        "duration": 5.7,
+        "instruction": "Turn left",
+        "name": "-",
+        "type": 0,
+        "way_points": [
+         5,
+         7
+        ]
+       },
+       {
+        "distance": 140.9,
+        "duration": 101.5,
+        "instruction": "Turn right",
+        "name": "-",
+        "type": 1,
+        "way_points": [
+         7,
+         10
+        ]
+       },
+       {
+        "distance": 10.3,
+        "duration": 7.5,
+        "instruction": "Turn right",
+        "name": "-",
+        "type": 1,
+        "way_points": [
+         10,
+         13
+        ]
+       },
+       "… [tronqué : 196 éléments, 4 gardés]"
+      ]
+     }
+    ],
+    "summary": {
+     "distance": 17541.4,
+     "duration": 12629.5
+    },
+    "warnings": [
+     {
+      "code": 4,
+      "message": "Extra info requested but not available: roadaccessrestrictions"
+     }
+    ],
+    "way_points": [
+     0,
+     912
+    ]
+   }
+  ]
+ }
+}

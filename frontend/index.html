@@ -87,7 +87,9 @@
     <div id="erreur" class="encart-erreur" role="alert" hidden></div>
 
     <section id="resultats" aria-labelledby="titre-resultats" hidden>
-      <h2 id="titre-resultats" tabindex="-1"></h2>
+      <!-- Titre de niveau 1 de la page quand les résultats sont affichés (la présentation,
+           qui porte l'autre titre de niveau 1, est alors masquée). -->
+      <h1 id="titre-resultats" tabindex="-1"></h1>
       <p id="resume" class="meta"></p>
 
       <!-- Tri des options : il s'applique à chaque segment. L'ordre de lecture suit l'ordre affiché. -->
@@ -104,13 +106,13 @@
 
       <!-- Total du voyage : affiché seulement quand il y a plusieurs segments. -->
       <div id="voyage" class="carte voyage" hidden>
-        <h3>Votre voyage</h3>
+        <h2>Votre voyage</h2>
         <p id="voyage-impossible" hidden>Un des segments n'a aucune option : le total du voyage ne peut pas être calculé.</p>
         <div id="voyage-contenu">
           <p>Choisissez un mode pour chaque segment, plus bas, ou partez d'un de ces trois voyages :</p>
           <div id="raccourcis" class="raccourcis" role="group" aria-label="Voyages proposés"></div>
           <dl id="totaux" class="valeurs totaux"></dl>
-          <h4>Modes choisis</h4>
+          <h3>Modes choisis</h3>
           <ul id="recap-voyage" class="liste"></ul>
           <p class="meta">Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre. La durée compte en plus une attente entre deux segments.</p>
           <!-- Annonce du nouveau total aux lecteurs d'écran, à chaque changement de mode. -->
@@ -122,7 +124,7 @@
       <div id="segments"></div>
 
       <div class="carte">
-        <h3>Lire le niveau CO₂</h3>
+        <h2>Lire le niveau CO₂</h2>
         <p>La lettre dépend des grammes de CO₂e émis par personne et par kilomètre : A est le plus faible, E le plus élevé.</p>
         <ul id="echelle" class="echelle"></ul>
         <p class="meta">Sur chaque option, une phrase compare ses émissions à celles des autres, et son classement va de la moins à la plus émettrice.</p>
@@ -130,7 +132,7 @@
       </div>
 
       <div class="carte">
-        <h3>À savoir sur ces chiffres</h3>
+        <h2>À savoir sur ces chiffres</h2>
         <ul id="avertissements" class="liste"></ul>
         <p><a href="methode.html">Comment c'est calculé ? Méthode et limites</a></p>
       </div>

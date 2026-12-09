@@ -1,0 +1,154 @@
+{
+ "adresse": "https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson",
+ "corps_envoye": {
+  "coordinates": [
+   [
+    2.342865,
+    48.858705
+   ],
+   [
+    4.840823,
+    45.752181
+   ]
+  ]
+ },
+ "code_http": 200,
+ "duree_s": 0.84,
+ "entetes_quota": {
+  "X-Ratelimit-Limit": "2000",
+  "X-Ratelimit-Remaining": "1961",
+  "X-Ratelimit-Reset": "1796834808"
+ },
+ "reponse": {
+  "bbox": [
+   2.305896,
+   45.746613,
+   4.919873,
+   48.858422
+  ],
+  "features": [
+   {
+    "bbox": [
+     2.305896,
+     45.746613,
+     4.919873,
+     48.858422
+    ],
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       2.342688,
+       48.858422
+      ],
+      [
+       2.343367,
+       48.858238
+      ],
+      [
+       2.344384,
+       48.857963
+      ],
+      [
+       2.34542,
+       48.857687
+      ],
+      "… [tronqué : 3162 éléments, 4 gardés]"
+     ]
+    },
+    "properties": {
+     "segments": [
+      {
+       "distance": 464968.2,
+       "duration": 16292.3,
+       "steps": [
+        {
+         "distance": 4667.9,
+         "duration": 648.8,
+         "instruction": "Head east on Quai de la Mégisserie",
+         "name": "Quai de la Mégisserie",
+         "type": 11,
+         "way_points": [
+          0,
+          77
+         ]
+        },
+        {
+         "distance": 275.5,
+         "duration": 42.0,
+         "instruction": "Keep right onto Quai de Bercy",
+         "name": "Quai de Bercy",
+         "type": 13,
+         "way_points": [
+          77,
+          84
+         ]
+        },
+        {
+         "distance": 2427.7,
+         "duration": 257.4,
+         "instruction": "Keep left",
+         "name": "-",
+         "type": 12,
+         "way_points": [
+          84,
+          109
+         ]
+        },
+        {
+         "distance": 5642.5,
+         "duration": 307.3,
+         "instruction": "Keep right",
+         "name": "-",
+         "type": 13,
+         "way_points": [
+          109,
+          186
+         ]
+        },
+        "… [tronqué : 15 éléments, 4 gardés]"
+       ]
+      }
+     ],
+     "summary": {
+      "distance": 464968.2,
+      "duration": 16292.3
+     },
+     "way_points": [
+      0,
+      3161
+     ]
+    },
+    "type": "Feature"
+   }
+  ],
+  "metadata": {
+   "query": {
+    "coordinates": [
+     [
+      2.342865,
+      48.858705
+     ],
+     [
+      4.840823,
+      45.752181
+     ]
+    ],
+    "format": "geojson",
+    "profile": "driving-car",
+    "profileName": "driving-car"
+   },
+   "attribution": "openrouteservice.org | OpenStreetMap contributors",
+   "engine": {
+    "build_date": "2026-12-09T13:37:50Z",
+    "graph_date": "2026-12-08T22:44:56Z",
+    "osm_date": "2026-12-06T00:00:00Z",
+    "version": "10.2.0"
+   },
+   "service": "routing",
+   "system_message": "Please note that the URL api.openrouteservice.org has been deprecated. All information available at ask.openrouteservice.org",
+   "timestamp": 1796827830097
+  },
+  "type": "FeatureCollection"
+ }
+}

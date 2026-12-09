@@ -1,0 +1,110 @@
+{
+ "driving-car": {
+  "code": 200,
+  "quota": {
+   "X-Ratelimit-Limit": "2000",
+   "X-Ratelimit-Remaining": "1960",
+   "X-Ratelimit-Reset": "1796834808"
+  },
+  "resume": {
+   "distance": 19329.8,
+   "duration": 2712.2
+  }
+ },
+ "driving-hgv": {
+  "code": 200,
+  "quota": {
+   "X-Ratelimit-Limit": "2000",
+   "X-Ratelimit-Remaining": "1959",
+   "X-Ratelimit-Reset": "1796834808"
+  },
+  "resume": {
+   "distance": 42128.8,
+   "duration": 2924.3
+  }
+ },
+ "cycling-regular": {
+  "code": 200,
+  "quota": {
+   "X-Ratelimit-Limit": "2000",
+   "X-Ratelimit-Remaining": "1958",
+   "X-Ratelimit-Reset": "1796834808"
+  },
+  "resume": {
+   "distance": 18180.4,
+   "duration": 3700.2
+  }
+ },
+ "cycling-road": {
+  "code": 200,
+  "quota": {
+   "X-Ratelimit-Limit": "2000",
+   "X-Ratelimit-Remaining": "1957",
+   "X-Ratelimit-Reset": "1796834808"
+  },
+  "resume": {
+   "distance": 17963.5,
+   "duration": 2897.6
+  }
+ },
+ "cycling-mountain": {
+  "code": 200,
+  "quota": {
+   "X-Ratelimit-Limit": "2000",
+   "X-Ratelimit-Remaining": "1956",
+   "X-Ratelimit-Reset": "1796834808"
+  },
+  "resume": {
+   "distance": 17799.0,
+   "duration": 3608.0
+  }
+ },
+ "cycling-electric": {
+  "code": 200,
+  "quota": {
+   "X-Ratelimit-Limit": "2000",
+   "X-Ratelimit-Remaining": "1955",
+   "X-Ratelimit-Reset": "1796834808"
+  },
+  "resume": {
+   "distance": 18180.4,
+   "duration": 3025.8
+  }
+ },
+ "foot-walking": {
+  "code": 200,
+  "quota": {
+   "X-Ratelimit-Limit": "2000",
+   "X-Ratelimit-Remaining": "1954",
+   "X-Ratelimit-Reset": "1796834808"
+  },
+  "resume": {
+   "distance": 17541.4,
+   "duration": 12629.5
+  }
+ },
+ "foot-hiking": {
+  "code": 200,
+  "quota": {
+   "X-Ratelimit-Limit": "2000",
+   "X-Ratelimit-Remaining": "1953",
+   "X-Ratelimit-Reset": "1796834808"
+  },
+  "resume": {
+   "distance": 18281.0,
+   "duration": 13162.0
+  }
+ },
+ "wheelchair": {
+  "code": 200,
+  "quota": {
+   "X-Ratelimit-Limit": "2000",
+   "X-Ratelimit-Remaining": "1952",
+   "X-Ratelimit-Reset": "1796834808"
+  },
+  "resume": {
+   "distance": 18173.6,
+   "duration": 13091.2
+  }
+ }
+}

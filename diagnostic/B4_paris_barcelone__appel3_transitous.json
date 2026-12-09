@@ -1,0 +1,1256 @@
+{
+ "adresse": "https://api.transitous.org/api/v6/plan?fromPlace=48.858705%2C2.342865&toPlace=41.400347%2C2.159592&time=2026-12-16T05%3A00%3A00Z&searchWindow=43200&transitModes=COACH%2CBUS%2CTRAM%2CSUBWAY%2CSUBURBAN",
+ "corps_envoye": null,
+ "issue": "réponse",
+ "reponse": {
+  "requestParameters": {},
+  "debugOutput": {
+   "algorithm": 1,
+   "direct": 1,
+   "execute_time": 284,
+   "fares": 0,
+   "fastest_direct": 0,
+   "fp_update_prevented_by_lower_bound": 0,
+   "gpu_supported": 1,
+   "gpu_used": 1,
+   "interval_extensions": 0,
+   "lb_time": 0,
+   "n_dest_offsets": 161,
+   "n_earliest_arrival_updated_by_footpath": 0,
+   "n_earliest_arrival_updated_by_route": 0,
+   "n_earliest_trip_calls": 0,
+   "n_events_skipped_by_early_termination": 0,
+   "n_execute_bwd": 27,
+   "n_execute_fwd": 9,
+   "n_footpaths_visited": 0,
+   "n_routes_visited": 0,
+   "n_routing_time": 0,
+   "n_start_offsets": 136,
+   "n_td_dest_offsets": 0,
+   "n_td_start_offsets": 0,
+   "prepare": 21,
+   "prepare_backward_WALK": 7,
+   "prepare_forward_WALK": 14,
+   "route_update_prevented_by_lower_bound": 0,
+   "search_interval_reduction_by_early_termination": 0
+  },
+  "from": {
+   "name": "START",
+   "lat": 48.858705,
+   "lon": 2.342865,
+   "vertexType": "NORMAL"
+  },
+  "to": {
+   "name": "END",
+   "lat": 41.400347,
+   "lon": 2.159592,
+   "vertexType": "NORMAL"
+  },
+  "direct": [],
+  "itineraries": [
+   {
+    "duration": 59220,
+    "startTime": "2026-12-16T06:59:00Z",
+    "endTime": "2026-12-16T23:26:00Z",
+    "transfers": 2,
+    "id": "Cn0hsvShC+ptSEApWYtPATC+AkAyQ2ZyLXJlc2VhdS11cmJhaW4tZXQtaW50ZXJ1cmJhaW4tZGlsZS1kZS1mcmFuY2UtbW9iaWxpdGVzX0lERk06MjgwMjY5LINqgxNtSEBBB78eXba3AkBItO2I2QZQwPOI2QZaBFdBTEtgAQqpAgoCODcSYjIwMjYxMjE2XzA3OjU4X2ZyLXJlc2VhdS11cmJhaW4tZXQtaW50ZXJ1cmJhaW4tZGlsZS1kZS1mcmFuY2UtbW9iaWxpdGVzX0lERk06UkNSSVZFRFJPSVRFOjUxODU3NjQxGkNmci1yZXNlYXUtdXJiYWluLWV0LWludGVydXJiYWluLWRpbGUtZGUtZnJhbmNlLW1vYmlsaXRlc19JREZNOjI4MDI2ISyDaoMTbUhAKQe/Hl22twJAMkNmci1yZXNlYXUtdXJiYWluLWV0LWludGVydXJiYWluLWRpbGUtZGUtZnJhbmNlLW1vYmls… [tronqué : 1616 caractères]",
+    "legs": [
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "START",
+       "lat": 48.858705,
+       "lon": 2.342865,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T06:59:00Z",
+       "scheduledDeparture": "2026-12-16T06:59:00Z",
+       "vertexType": "NORMAL"
+      },
+      "to": {
+       "name": "Odéon",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:28026",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73618",
+       "importance": 2.1441821900225477e-06,
+       "lat": 48.852158,
+       "lon": 2.3397032999999996,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:12:00Z",
+       "scheduledArrival": "2026-12-16T07:12:00Z",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "duration": 780,
+      "startTime": "2026-12-16T06:59:00Z",
+      "endTime": "2026-12-16T07:12:00Z",
+      "scheduledStartTime": "2026-12-16T06:59:00Z",
+      "scheduledEndTime": "2026-12-16T07:12:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 917.0,
+      "legGeometry": {
+       "points": "_dbe|Ag|~mCxAfA|E`K??aD`H??a@fB??E`C??dAvE??xCt@??rBh@??t@v@??rAoB??fAZ??x~@br@??pG|E??x@r@??dNvL??`FpE??j@u@??bBtA??f@sB??Ry@^_B??T_A??t^lYn@Xt@R??l@Bf@E??|@vA??Xb@??d@f@??r@t@??tBxB??^^??@lC??~@r@lGtE`MxJdHfG??~@O??NZ??l@v@??d@l@??JN??rBhCnAP|HdG`DrC??tOtLTM??FB??RX??^\\??FF??Lv@??hB`AzDzC~P|Md@C??LN??p@v@??b@^??RL??f@~@??dW~RfAjA??r@XPy@??RF??d@P??p@V??LH??Fb@TD??xEk@rO{E??r_@kM??rF}A??bA_E??hAd@??dCz@??hBn@??l@T??~Jep@",
+       "precision": 6,
+       "length": 147
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 24.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 11085916689,
+        "polyline": {
+         "points": "_dbe|Ag|~mCxAfA|E`K",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 14.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1194324117,
+        "fromOsmNode": 11085916689,
+        "toOsmNode": 11086016988,
+        "polyline": {
+         "points": "gzae|A}m~mCaD`H",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 4.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1194324124,
+        "fromOsmNode": 11086016988,
+        "toOsmNode": 11086017002,
+        "polyline": {
+         "points": "i_be|A{d~mCa@fB",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 64 éléments, 3 gardés]"
+      ]
+     },
+     {
+      "mode": "BUS",
+      "from": {
+       "name": "Odéon",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:28026",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73618",
+       "importance": 2.1441821900225477e-06,
+       "lat": 48.852158,
+       "lon": 2.3397032999999996,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T07:12:00Z",
+       "scheduledDeparture": "2026-12-16T07:12:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Bercy",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:25723",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71607",
+       "importance": 2.686641664695344e-06,
+       "lat": 48.840033999999996,
+       "lon": 2.3815358,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:37:00Z",
+       "scheduledArrival": "2026-12-16T07:37:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "REGIONAL_RAIL",
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "duration": 1500,
+      "startTime": "2026-12-16T07:12:00Z",
+      "endTime": "2026-12-16T07:37:00Z",
+      "scheduledStartTime": "2026-12-16T07:12:00Z",
+      "scheduledEndTime": "2026-12-16T07:37:00Z",
+      "realTime": false,
+      "scheduled": true,
+      "interlineWithPreviousLeg": false,
+      "headsign": "Porte de Reuilly",
+      "tripFrom": {
+       "name": "Invalides",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:26364",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71274",
+       "importance": 3.5541565921448637e-06,
+       "lat": 48.86185,
+       "lon": 2.3149772,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T06:58:00Z",
+       "scheduledDeparture": "2026-12-16T06:58:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NOT_ALLOWED",
+       "cancelled": false,
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "REGIONAL_RAIL",
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "tripTo": {
+       "name": "Porte de Reuilly",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:25340",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73649",
+       "importance": 1.3158151013215047e-08,
+       "lat": 48.83426699999999,
+       "lon": 2.4003637,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:45:00Z",
+       "scheduledArrival": "2026-12-16T07:45:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NOT_ALLOWED",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "routeId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:C01119",
+      "routeUrl": "",
+      "directionId": "1",
+      "routeColor": "640082",
+      "routeTextColor": "ffffff",
+      "routeType": 3,
+      "agencyName": "Rive Droite",
+      "agencyUrl": "https://www.iledefrance-mobilites.fr",
+      "agencyFareUrl": "https://app.idf-mobilites.fr/gtfs",
+      "agencyId": "IDFM:1099",
+      "tripId": "20261216_07:58_fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:RCRIVEDROITE:51857641",
+      "routeShortName": "87",
+      "routeLongName": "",
+      "tripShortName": "51857641",
+      "displayName": "87",
+      "cancelled": false,
+      "source": "fr_reseau-urbain-et-interurbain-dile-de-france-mobilites.gtfs.zip/stop_times.txt:11716953:11716981",
+      "intermediateStops": [
+       {
+        "name": "Cluny",
+        "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:26788",
+        "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73619",
+        "importance": 8.266287068181555e-07,
+        "lat": 48.85114699999999,
+        "lon": 2.3437910000000004,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T07:14:00Z",
+        "departure": "2026-12-16T07:14:00Z",
+        "scheduledArrival": "2026-12-16T07:14:00Z",
+        "scheduledDeparture": "2026-12-16T07:14:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "BUS"
+        ]
+       },
+       {
+        "name": "Dante",
+        "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:28418",
+        "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73619",
+        "importance": 8.266287068181555e-07,
+        "lat": 48.85059999999999,
+        "lon": 2.3460328999999995,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T07:15:00Z",
+        "departure": "2026-12-16T07:15:00Z",
+        "scheduledArrival": "2026-12-16T07:15:00Z",
+        "scheduledDeparture": "2026-12-16T07:15:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "BUS"
+        ]
+       },
+       {
+        "name": "Maubert - Mutualité",
+        "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:28633",
+        "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71190",
+        "importance": 8.093074370663089e-07,
+        "lat": 48.850178,
+        "lon": 2.3477142000000004,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T07:16:00Z",
+        "departure": "2026-12-16T07:16:00Z",
+        "scheduledArrival": "2026-12-16T07:16:00Z",
+        "scheduledDeparture": "2026-12-16T07:16:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "BUS"
+        ]
+       },
+       "… [tronqué : 13 éléments, 3 gardés]"
+      ],
+      "legGeometry": {
+       "points": "{jud|AmvxmCWgCz|@q|FfEuRrSyzAjGc`@bWwbBvBaN{@mHzO_dAjBiLvCwBhGca@hCgPjA_FRkClG{vENcOuA}Jz@eStAc`A?uTe@a][mHuu@}rDu\\scBcCoJo^{fB{~@isE{\\q`Bs@{HMeH}JoHkKoDaHkDmAy@s@gA}@iBiAuE_@iCO{Kt@mLhB{HrByChBaB|BiArCBvCf@hXpKbGnBnCh@pBO`SyFb`@cNti@sSlhA}_@~HmAjQsFdb@yOnn@{U~WyGlt@sVfEgAbj@oRrA[dEd@bAd@tAhA`@r@`@jBpCni@f@~EvA`JpC`IlDsDrF{HhHiNxGqH~]}`@nIoLx\\ip@f^{r@jFaLpEaKf_A_yB`HkS|KqVlNmYfc@kq@zEoG`PyTnPgW_C{GmAiEa@uEY{NpQuhBzB_@",
+       "precision": 6,
+       "length": 98
+      },
+      "bikesAllowed": false,
+      "wheelchairAccessible": "ACCESSIBLE",
+      "reservation": "NONE",
+      "ticketUrls": {
+       "web": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RCRIVEDROITE:51857641%22%5D&from_ticketing_stop_time_id=%5B%228%22%5D&to_ticketing_stop_time_id=%5B%2222%22%5D&boarding_time=%5B%222026-12-16T07:12:00%2B00:00%22%5D&arrival_time=%5B%222026-12-16T07:37:00%2B00:00%22%5D",
+       "android": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RCRIVEDROITE:51857641%22%5D&from_ticketing_stop_time_id=%5B%228%22%5D&to_ticketing_stop_time_id=%5B%2222%22%5D&boarding_time=%5B%222026-12-16T07:12:00%2B00:00%22%5D&arrival_time=%5B%222026-12-16T07:37:00%2B00:00%22%5D",
+       "ios": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RCRIVEDROITE:51857641%22%5D&from_ticketing_stop_time_id=%5B%228%22%5D&to_ticketing_stop_time_id=%5B%2222%22%5D&boarding_time=%5B%222026-12-16T07:12:00%2B00:00%22%5D&arrival_time=%5B%222026-12-16T07:37:00%2B00:00%22%5D"
+      },
+      "alternatives": []
+     },
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "Bercy",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:25723",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71607",
+       "importance": 2.686641664695344e-06,
+       "lat": 48.840033999999996,
+       "lon": 2.3815358,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:37:00Z",
+       "departure": "2026-12-16T07:37:00Z",
+       "scheduledArrival": "2026-12-16T07:37:00Z",
+       "scheduledDeparture": "2026-12-16T07:37:00Z",
+       "vertexType": "TRANSIT",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "REGIONAL_RAIL",
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Paris - Bercy-Seine Bus Station",
+       "stopId": "eu-blablacar-bus_XPB",
+       "importance": 5.926991661908687e-07,
+       "lat": 48.835685999999995,
+       "lon": 2.380161,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:44:00Z",
+       "scheduledArrival": "2026-12-16T07:44:00Z",
+       "description": "Pedestrians: via Bercy Park (behind the weight training area) from Bercy metro station. Cars: Quai de Bercy side. Free minute drop-off (10 min). Parking prohibited on the Quai de Bercy.",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "COACH"
+       ]
+      },
+      "duration": 420,
+      "startTime": "2026-12-16T07:37:00Z",
+      "endTime": "2026-12-16T07:44:00Z",
+      "scheduledStartTime": "2026-12-16T07:37:00Z",
+      "scheduledEndTime": "2026-12-16T07:44:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 669.0,
+      "legGeometry": {
+       "points": "}r}c|AaljpC~BgU??pAuL??Dk@l@c@fBy@??PsA??NuA??NwA??BU??P_B??LyA??v@TlA\\??dErAhf@bPfC^dCG??x@C??t@Q??b@K|@Q`BU??`DuA??fCcBfA}@??p@s@??n@q@??n@m@??r@w@??lA{A??tT}\\ZkBP}@??zBp@??`CrA??lE|F??Zl@??oAtC??\\\\??p@dA??PXXd@??vBzD??`AjB??Zr@??\\jA??JKlCuD??JV??~Szd@??h@jA??|BzE??lGmI??bGlK??fI|N??~GvL??lHtM??lQz[??dA~B??bFrLxFuHTj@??~DvI",
+       "precision": 6,
+       "length": 111
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 26.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 4701120403,
+        "polyline": {
+         "points": "}r}c|AaljpC~BgU",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 17.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 476593543,
+        "fromOsmNode": 4701120403,
+        "toOsmNode": 11104530377,
+        "polyline": {
+         "points": "}n}c|AibkpCpAuL",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 11.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 476593543,
+        "fromOsmNode": 11104530377,
+        "toOsmNode": 4701060633,
+        "polyline": {
+         "points": "kl}c|A_pkpCDk@l@c@fBy@",
+         "precision": 6,
+         "length": 4
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 48 éléments, 3 gardés]"
+      ]
+     },
+     "… [tronqué : 7 éléments, 3 gardés]"
+    ]
+   },
+   {
+    "duration": 58080,
+    "startTime": "2026-12-16T06:59:00Z",
+    "endTime": "2026-12-16T23:07:00Z",
+    "transfers": 3,
+    "id": "Cn0hsvShC+ptSEApWYtPATC+AkAyQ2ZyLXJlc2VhdS11cmJhaW4tZXQtaW50ZXJ1cmJhaW4tZGlsZS1kZS1mcmFuY2UtbW9iaWxpdGVzX0lERk06MjgwMjY5LINqgxNtSEBBB78eXba3AkBItO2I2QZQwPOI2QZaBFdBTEtgAQqpAgoCODcSYjIwMjYxMjE2XzA3OjU4X2ZyLXJlc2VhdS11cmJhaW4tZXQtaW50ZXJ1cmJhaW4tZGlsZS1kZS1mcmFuY2UtbW9iaWxpdGVzX0lERk06UkNSSVZFRFJPSVRFOjUxODU3NjQxGkNmci1yZXNlYXUtdXJiYWluLWV0LWludGVydXJiYWluLWRpbGUtZGUtZnJhbmNlLW1vYmlsaXRlc19JREZNOjI4MDI2ISyDaoMTbUhAKQe/Hl22twJAMkNmci1yZXNlYXUtdXJiYWluLWV0LWludGVydXJiYWluLWRpbGUtZGUtZnJhbmNlLW1vYmls… [tronqué : 2248 caractères]",
+    "legs": [
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "START",
+       "lat": 48.858705,
+       "lon": 2.342865,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T06:59:00Z",
+       "scheduledDeparture": "2026-12-16T06:59:00Z",
+       "vertexType": "NORMAL"
+      },
+      "to": {
+       "name": "Odéon",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:28026",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73618",
+       "importance": 2.1441821900225477e-06,
+       "lat": 48.852158,
+       "lon": 2.3397032999999996,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:12:00Z",
+       "scheduledArrival": "2026-12-16T07:12:00Z",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "duration": 780,
+      "startTime": "2026-12-16T06:59:00Z",
+      "endTime": "2026-12-16T07:12:00Z",
+      "scheduledStartTime": "2026-12-16T06:59:00Z",
+      "scheduledEndTime": "2026-12-16T07:12:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 917.0,
+      "legGeometry": {
+       "points": "_dbe|Ag|~mCxAfA|E`K??aD`H??a@fB??E`C??dAvE??xCt@??rBh@??t@v@??rAoB??fAZ??x~@br@??pG|E??x@r@??dNvL??`FpE??j@u@??bBtA??f@sB??Ry@^_B??T_A??t^lYn@Xt@R??l@Bf@E??|@vA??Xb@??d@f@??r@t@??tBxB??^^??@lC??~@r@lGtE`MxJdHfG??~@O??NZ??l@v@??d@l@??JN??rBhCnAP|HdG`DrC??tOtLTM??FB??RX??^\\??FF??Lv@??hB`AzDzC~P|Md@C??LN??p@v@??b@^??RL??f@~@??dW~RfAjA??r@XPy@??RF??d@P??p@V??LH??Fb@TD??xEk@rO{E??r_@kM??rF}A??bA_E??hAd@??dCz@??hBn@??l@T??~Jep@",
+       "precision": 6,
+       "length": 147
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 24.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 11085916689,
+        "polyline": {
+         "points": "_dbe|Ag|~mCxAfA|E`K",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 14.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1194324117,
+        "fromOsmNode": 11085916689,
+        "toOsmNode": 11086016988,
+        "polyline": {
+         "points": "gzae|A}m~mCaD`H",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 4.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1194324124,
+        "fromOsmNode": 11086016988,
+        "toOsmNode": 11086017002,
+        "polyline": {
+         "points": "i_be|A{d~mCa@fB",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 64 éléments, 3 gardés]"
+      ]
+     },
+     {
+      "mode": "BUS",
+      "from": {
+       "name": "Odéon",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:28026",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73618",
+       "importance": 2.1441821900225477e-06,
+       "lat": 48.852158,
+       "lon": 2.3397032999999996,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T07:12:00Z",
+       "scheduledDeparture": "2026-12-16T07:12:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Bercy",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:25723",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71607",
+       "importance": 2.686641664695344e-06,
+       "lat": 48.840033999999996,
+       "lon": 2.3815358,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:37:00Z",
+       "scheduledArrival": "2026-12-16T07:37:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "REGIONAL_RAIL",
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "duration": 1500,
+      "startTime": "2026-12-16T07:12:00Z",
+      "endTime": "2026-12-16T07:37:00Z",
+      "scheduledStartTime": "2026-12-16T07:12:00Z",
+      "scheduledEndTime": "2026-12-16T07:37:00Z",
+      "realTime": false,
+      "scheduled": true,
+      "interlineWithPreviousLeg": false,
+      "headsign": "Porte de Reuilly",
+      "tripFrom": {
+       "name": "Invalides",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:26364",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71274",
+       "importance": 3.5541565921448637e-06,
+       "lat": 48.86185,
+       "lon": 2.3149772,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T06:58:00Z",
+       "scheduledDeparture": "2026-12-16T06:58:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NOT_ALLOWED",
+       "cancelled": false,
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "REGIONAL_RAIL",
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "tripTo": {
+       "name": "Porte de Reuilly",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:25340",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73649",
+       "importance": 1.3158151013215047e-08,
+       "lat": 48.83426699999999,
+       "lon": 2.4003637,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:45:00Z",
+       "scheduledArrival": "2026-12-16T07:45:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NOT_ALLOWED",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "routeId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:C01119",
+      "routeUrl": "",
+      "directionId": "1",
+      "routeColor": "640082",
+      "routeTextColor": "ffffff",
+      "routeType": 3,
+      "agencyName": "Rive Droite",
+      "agencyUrl": "https://www.iledefrance-mobilites.fr",
+      "agencyFareUrl": "https://app.idf-mobilites.fr/gtfs",
+      "agencyId": "IDFM:1099",
+      "tripId": "20261216_07:58_fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:RCRIVEDROITE:51857641",
+      "routeShortName": "87",
+      "routeLongName": "",
+      "tripShortName": "51857641",
+      "displayName": "87",
+      "cancelled": false,
+      "source": "fr_reseau-urbain-et-interurbain-dile-de-france-mobilites.gtfs.zip/stop_times.txt:11716953:11716981",
+      "intermediateStops": [
+       {
+        "name": "Cluny",
+        "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:26788",
+        "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73619",
+        "importance": 8.266287068181555e-07,
+        "lat": 48.85114699999999,
+        "lon": 2.3437910000000004,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T07:14:00Z",
+        "departure": "2026-12-16T07:14:00Z",
+        "scheduledArrival": "2026-12-16T07:14:00Z",
+        "scheduledDeparture": "2026-12-16T07:14:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "BUS"
+        ]
+       },
+       {
+        "name": "Dante",
+        "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:28418",
+        "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73619",
+        "importance": 8.266287068181555e-07,
+        "lat": 48.85059999999999,
+        "lon": 2.3460328999999995,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T07:15:00Z",
+        "departure": "2026-12-16T07:15:00Z",
+        "scheduledArrival": "2026-12-16T07:15:00Z",
+        "scheduledDeparture": "2026-12-16T07:15:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "BUS"
+        ]
+       },
+       {
+        "name": "Maubert - Mutualité",
+        "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:28633",
+        "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71190",
+        "importance": 8.093074370663089e-07,
+        "lat": 48.850178,
+        "lon": 2.3477142000000004,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T07:16:00Z",
+        "departure": "2026-12-16T07:16:00Z",
+        "scheduledArrival": "2026-12-16T07:16:00Z",
+        "scheduledDeparture": "2026-12-16T07:16:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "BUS"
+        ]
+       },
+       "… [tronqué : 13 éléments, 3 gardés]"
+      ],
+      "legGeometry": {
+       "points": "{jud|AmvxmCWgCz|@q|FfEuRrSyzAjGc`@bWwbBvBaN{@mHzO_dAjBiLvCwBhGca@hCgPjA_FRkClG{vENcOuA}Jz@eStAc`A?uTe@a][mHuu@}rDu\\scBcCoJo^{fB{~@isE{\\q`Bs@{HMeH}JoHkKoDaHkDmAy@s@gA}@iBiAuE_@iCO{Kt@mLhB{HrByChBaB|BiArCBvCf@hXpKbGnBnCh@pBO`SyFb`@cNti@sSlhA}_@~HmAjQsFdb@yOnn@{U~WyGlt@sVfEgAbj@oRrA[dEd@bAd@tAhA`@r@`@jBpCni@f@~EvA`JpC`IlDsDrF{HhHiNxGqH~]}`@nIoLx\\ip@f^{r@jFaLpEaKf_A_yB`HkS|KqVlNmYfc@kq@zEoG`PyTnPgW_C{GmAiEa@uEY{NpQuhBzB_@",
+       "precision": 6,
+       "length": 98
+      },
+      "bikesAllowed": false,
+      "wheelchairAccessible": "ACCESSIBLE",
+      "reservation": "NONE",
+      "ticketUrls": {
+       "web": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RCRIVEDROITE:51857641%22%5D&from_ticketing_stop_time_id=%5B%228%22%5D&to_ticketing_stop_time_id=%5B%2222%22%5D&boarding_time=%5B%222026-12-16T07:12:00%2B00:00%22%5D&arrival_time=%5B%222026-12-16T07:37:00%2B00:00%22%5D",
+       "android": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RCRIVEDROITE:51857641%22%5D&from_ticketing_stop_time_id=%5B%228%22%5D&to_ticketing_stop_time_id=%5B%2222%22%5D&boarding_time=%5B%222026-12-16T07:12:00%2B00:00%22%5D&arrival_time=%5B%222026-12-16T07:37:00%2B00:00%22%5D",
+       "ios": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RCRIVEDROITE:51857641%22%5D&from_ticketing_stop_time_id=%5B%228%22%5D&to_ticketing_stop_time_id=%5B%2222%22%5D&boarding_time=%5B%222026-12-16T07:12:00%2B00:00%22%5D&arrival_time=%5B%222026-12-16T07:37:00%2B00:00%22%5D"
+      },
+      "alternatives": []
+     },
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "Bercy",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:25723",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71607",
+       "importance": 2.686641664695344e-06,
+       "lat": 48.840033999999996,
+       "lon": 2.3815358,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:37:00Z",
+       "departure": "2026-12-16T07:37:00Z",
+       "scheduledArrival": "2026-12-16T07:37:00Z",
+       "scheduledDeparture": "2026-12-16T07:37:00Z",
+       "vertexType": "TRANSIT",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "REGIONAL_RAIL",
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Paris - Bercy-Seine Bus Station",
+       "stopId": "eu-blablacar-bus_XPB",
+       "importance": 5.926991661908687e-07,
+       "lat": 48.835685999999995,
+       "lon": 2.380161,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:44:00Z",
+       "scheduledArrival": "2026-12-16T07:44:00Z",
+       "description": "Pedestrians: via Bercy Park (behind the weight training area) from Bercy metro station. Cars: Quai de Bercy side. Free minute drop-off (10 min). Parking prohibited on the Quai de Bercy.",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "COACH"
+       ]
+      },
+      "duration": 420,
+      "startTime": "2026-12-16T07:37:00Z",
+      "endTime": "2026-12-16T07:44:00Z",
+      "scheduledStartTime": "2026-12-16T07:37:00Z",
+      "scheduledEndTime": "2026-12-16T07:44:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 669.0,
+      "legGeometry": {
+       "points": "}r}c|AaljpC~BgU??pAuL??Dk@l@c@fBy@??PsA??NuA??NwA??BU??P_B??LyA??v@TlA\\??dErAhf@bPfC^dCG??x@C??t@Q??b@K|@Q`BU??`DuA??fCcBfA}@??p@s@??n@q@??n@m@??r@w@??lA{A??tT}\\ZkBP}@??zBp@??`CrA??lE|F??Zl@??oAtC??\\\\??p@dA??PXXd@??vBzD??`AjB??Zr@??\\jA??JKlCuD??JV??~Szd@??h@jA??|BzE??lGmI??bGlK??fI|N??~GvL??lHtM??lQz[??dA~B??bFrLxFuHTj@??~DvI",
+       "precision": 6,
+       "length": 111
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 26.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 4701120403,
+        "polyline": {
+         "points": "}r}c|AaljpC~BgU",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 17.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 476593543,
+        "fromOsmNode": 4701120403,
+        "toOsmNode": 11104530377,
+        "polyline": {
+         "points": "}n}c|AibkpCpAuL",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 11.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 476593543,
+        "fromOsmNode": 11104530377,
+        "toOsmNode": 4701060633,
+        "polyline": {
+         "points": "kl}c|A_pkpCDk@l@c@fBy@",
+         "precision": 6,
+         "length": 4
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 48 éléments, 3 gardés]"
+      ]
+     },
+     "… [tronqué : 9 éléments, 3 gardés]"
+    ]
+   },
+   {
+    "duration": 57780,
+    "startTime": "2026-12-16T07:23:00Z",
+    "endTime": "2026-12-16T23:26:00Z",
+    "transfers": 3,
+    "id": "Cn4hsvShC+ptSEApWYtPATC+AkAyRGZyLXJlc2VhdS11cmJhaW4tZXQtaW50ZXJ1cmJhaW4tZGlsZS1kZS1mcmFuY2UtbW9iaWxpdGVzX0lERk06NDYzMjMyORmKO97kbUhAQZRAlHn1uwJASNT4iNkGUMz5iNkGWgRXQUxLYAEKwgIKATcSeDIwMjYxMjE2XzA4OjAzX2ZyLXJlc2VhdS11cmJhaW4tZXQtaW50ZXJ1cmJhaW4tZGlsZS1kZS1mcmFuY2UtbW9iaWxpdGVzX0lERk06UkFUUDpDT1VfUkFUUF8wN0pPR0VBSTRfMjAyNl9JdnJ5MDZQdGVJMDItMxpEZnItcmVzZWF1LXVyYmFpbi1ldC1pbnRlcnVyYmFpbi1kaWxlLWRlLWZyYW5jZS1tb2JpbGl0ZXNfSURGTTo0NjMyMzIhGYo73uRtSEAplECUefW7AkAyQ2ZyLXJlc2VhdS11cmJhaW4tZXQtaW50ZXJ1cmJh… [tronqué : 2352 caractères]",
+    "legs": [
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "START",
+       "lat": 48.858705,
+       "lon": 2.342865,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T07:23:00Z",
+       "scheduledDeparture": "2026-12-16T07:23:00Z",
+       "vertexType": "NORMAL"
+      },
+      "to": {
+       "name": "Pont Neuf",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:463232",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71253",
+       "importance": 1.2466289263102226e-06,
+       "lat": 48.858546999999994,
+       "lon": 2.3417768,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:25:00Z",
+       "scheduledArrival": "2026-12-16T07:25:00Z",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "duration": 120,
+      "startTime": "2026-12-16T07:23:00Z",
+      "endTime": "2026-12-16T07:25:00Z",
+      "scheduledStartTime": "2026-12-16T07:23:00Z",
+      "scheduledEndTime": "2026-12-16T07:25:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 107.0,
+      "legGeometry": {
+       "points": "_dbe|Ag|~mCxAfA|E`K??aD`H??a@fB??E`C??dAvE??xCt@??rBh@??MtAy@lH??f@N{AhN",
+       "precision": 6,
+       "length": 21
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 24.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 11085916689,
+        "polyline": {
+         "points": "_dbe|Ag|~mCxAfA|E`K",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 14.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1194324117,
+        "fromOsmNode": 11085916689,
+        "toOsmNode": 11086016988,
+        "polyline": {
+         "points": "gzae|A}m~mCaD`H",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 4.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1194324124,
+        "fromOsmNode": 11086016988,
+        "toOsmNode": 11086017002,
+        "polyline": {
+         "points": "i_be|A{d~mCa@fB",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 9 éléments, 3 gardés]"
+      ]
+     },
+     {
+      "mode": "SUBWAY",
+      "from": {
+       "name": "Pont Neuf",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:463232",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71253",
+       "importance": 1.2466289263102226e-06,
+       "lat": 48.858546999999994,
+       "lon": 2.3417768,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T07:25:00Z",
+       "scheduledDeparture": "2026-12-16T07:25:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Pyramides",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:22375",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73788",
+       "importance": 2.5395972897968022e-06,
+       "lat": 48.865726,
+       "lon": 2.3344739999999997,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:28:00Z",
+       "scheduledArrival": "2026-12-16T07:28:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "duration": 180,
+      "startTime": "2026-12-16T07:25:00Z",
+      "endTime": "2026-12-16T07:28:00Z",
+      "scheduledStartTime": "2026-12-16T07:25:00Z",
+      "scheduledEndTime": "2026-12-16T07:28:00Z",
+      "realTime": false,
+      "scheduled": true,
+      "interlineWithPreviousLeg": false,
+      "headsign": "La Courneuve - 8 Mai 1945",
+      "tripFrom": {
+       "name": "Mairie d'Ivry",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:22396",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:70488",
+       "importance": 6.369808716044645e-07,
+       "lat": 48.811209999999996,
+       "lon": 2.383498,
+       "tz": "Europe/Paris",
+       "departure": "2026-12-16T07:03:00Z",
+       "scheduledDeparture": "2026-12-16T07:03:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NOT_ALLOWED",
+       "cancelled": false,
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "tripTo": {
+       "name": "La Courneuve - 8 Mai 1945",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:22395",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73696",
+       "importance": 1.234178398590302e-06,
+       "lat": 48.920246,
+       "lon": 2.4102213,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:52:00Z",
+       "scheduledArrival": "2026-12-16T07:52:00Z",
+       "vertexType": "TRANSIT",
+       "pickupType": "NOT_ALLOWED",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "TRAM",
+        "BUS"
+       ]
+      },
+      "routeId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:C01377",
+      "routeUrl": "",
+      "directionId": "0",
+      "routeColor": "ff82b4",
+      "routeTextColor": "000000",
+      "routeType": 1,
+      "agencyName": "RATP",
+      "agencyUrl": "https://www.iledefrance-mobilites.fr",
+      "agencyFareUrl": "https://app.idf-mobilites.fr/gtfs",
+      "agencyId": "IDFM:Operator_100",
+      "tripId": "20261216_08:03_fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:RATP:COU_RATP_07JOGEAI4_2026_Ivry06PteI02-3",
+      "routeShortName": "7",
+      "routeLongName": "",
+      "tripShortName": "RATP",
+      "displayName": "7",
+      "cancelled": false,
+      "source": "fr_reseau-urbain-et-interurbain-dile-de-france-mobilites.gtfs.zip/stop_times.txt:891670:891703",
+      "intermediateStops": [
+       {
+        "name": "Palais Royal - Musée du Louvre",
+        "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:463249",
+        "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:71297",
+        "importance": 2.670908770596725e-06,
+        "lat": 48.862826999999996,
+        "lon": 2.3369509999999996,
+        "tz": "Europe/Paris",
+        "arrival": "2026-12-16T07:26:00Z",
+        "departure": "2026-12-16T07:27:00Z",
+        "scheduledArrival": "2026-12-16T07:26:00Z",
+        "scheduledDeparture": "2026-12-16T07:27:00Z",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "SUBWAY",
+         "BUS"
+        ]
+       }
+      ],
+      "legGeometry": {
+       "points": "ezae|Aax|mC{F{B}Ezo@cAtUiCrM_DzIuFhHoGdDyMv@egBsFmOZ}Jv@_JxCsIhGwG~Lkr@p|D_O~e@{KzXiMlLaxBjt@{KrB",
+       "precision": 6,
+       "length": 21
+      },
+      "bikesAllowed": false,
+      "wheelchairAccessible": "NOT_ACCESSIBLE",
+      "reservation": "NONE",
+      "ticketUrls": {
+       "web": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RATP:COU_RATP_07JOGEAI4_2026_Ivry06PteI02-3%22%5D&from_ticketing_stop_time_id=%5B%2215%22%5D&to_ticketing_stop_time_id=%5B%2217%22%5D&boarding_time=%5B%222026-12-16T07:25:00%2B00:00%22%5D&arrival_time=%5B%222026-12-16T07:28:00%2B00:00%22%5D",
+       "android": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RATP:COU_RATP_07JOGEAI4_2026_Ivry06PteI02-3%22%5D&from_ticketing_stop_time_id=%5B%2215%22%5D&to_ticketing_stop_time_id=%5B%2217%22%5D&boarding_time=%5B%222026-12-16T07:25:00%2B00:00%22%5D&arrival_time=%5B%222026-12-16T07:28:00%2B00:00%22%5D",
+       "ios": "https://app.idf-mobilites.fr/gtfs?service_date=%5B%2220261216%22%5D&ticketing_trip_id=%5B%22IDFM:RATP:COU_RATP_07JOGEAI4_2026_Ivry06PteI02-3%22%5D&from_ticketing_stop_time_id=%5B%2215%22%5D&to_ticketing_stop_time_id=%5B%2217%22%5D&boarding_time=%5B%222026-12-16T07:25:00%2B00:00%22%5D&arrival_time=%5B%222026-12-16T07:28:00%2B00:00%22%5D"
+      },
+      "alternatives": []
+     },
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "Pyramides",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:22375",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73788",
+       "importance": 2.5395972897968022e-06,
+       "lat": 48.865726,
+       "lon": 2.3344739999999997,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:28:00Z",
+       "departure": "2026-12-16T07:28:00Z",
+       "scheduledArrival": "2026-12-16T07:28:00Z",
+       "scheduledDeparture": "2026-12-16T07:28:00Z",
+       "vertexType": "TRANSIT",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Pyramides",
+       "stopId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:21960",
+       "parentId": "fr-reseau-urbain-et-interurbain-dile-de-france-mobilites_IDFM:73788",
+       "importance": 2.5395972897968022e-06,
+       "lat": 48.865753000000005,
+       "lon": 2.3343918,
+       "tz": "Europe/Paris",
+       "arrival": "2026-12-16T07:32:00Z",
+       "scheduledArrival": "2026-12-16T07:32:00Z",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "SUBWAY",
+        "BUS"
+       ]
+      },
+      "duration": 240,
+      "startTime": "2026-12-16T07:28:00Z",
+      "endTime": "2026-12-16T07:32:00Z",
+      "scheduledStartTime": "2026-12-16T07:28:00Z",
+      "scheduledEndTime": "2026-12-16T07:32:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 6.0,
+      "legGeometry": {
+       "points": "{zoe|AsonmCu@bD",
+       "precision": 6,
+       "length": 2
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 6.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "polyline": {
+         "points": "{zoe|AsonmCu@bD",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       }
+      ]
+     },
+     "… [tronqué : 9 éléments, 3 gardés]"
+    ]
+   },
+   "… [tronqué : 19 éléments, 3 gardés]"
+  ],
+  "previousPageCursor": "EARLIER|1797397200",
+  "nextPageCursor": "LATER|1797444660"
+ },
+ "duree_s": 1.32
+}

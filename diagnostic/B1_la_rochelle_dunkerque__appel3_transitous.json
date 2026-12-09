@@ -1,0 +1,1273 @@
+{
+ "adresse": "https://api.transitous.org/api/v6/plan?fromPlace=46.162651%2C-1.145036&toPlace=51.037301%2C2.371848&time=2027-01-01T05%3A00%3A00Z&searchWindow=43200&transitModes=COACH%2CBUS%2CTRAM%2CSUBWAY%2CSUBURBAN",
+ "corps_envoye": null,
+ "issue": "réponse",
+ "reponse": {
+  "requestParameters": {},
+  "debugOutput": {
+   "algorithm": 1,
+   "direct": 0,
+   "execute_time": 99,
+   "fares": 0,
+   "fastest_direct": 0,
+   "fp_update_prevented_by_lower_bound": 0,
+   "gpu_supported": 1,
+   "gpu_used": 1,
+   "interval_extensions": 0,
+   "lb_time": 0,
+   "n_dest_offsets": 57,
+   "n_earliest_arrival_updated_by_footpath": 0,
+   "n_earliest_arrival_updated_by_route": 0,
+   "n_earliest_trip_calls": 0,
+   "n_events_skipped_by_early_termination": 0,
+   "n_execute_bwd": 7,
+   "n_execute_fwd": 5,
+   "n_footpaths_visited": 0,
+   "n_routes_visited": 0,
+   "n_routing_time": 0,
+   "n_start_offsets": 147,
+   "n_td_dest_offsets": 0,
+   "n_td_start_offsets": 0,
+   "prepare": 8,
+   "prepare_backward_WALK": 5,
+   "prepare_forward_WALK": 3,
+   "route_update_prevented_by_lower_bound": 0,
+   "search_interval_reduction_by_early_termination": 0
+  },
+  "from": {
+   "name": "START",
+   "lat": 46.162651,
+   "lon": -1.145036,
+   "vertexType": "NORMAL"
+  },
+  "to": {
+   "name": "END",
+   "lat": 51.037301,
+   "lon": 2.371848,
+   "vertexType": "NORMAL"
+  },
+  "direct": [],
+  "itineraries": [
+   {
+    "duration": 47340,
+    "startTime": "2027-01-01T08:20:00Z",
+    "endTime": "2027-01-01T21:29:00Z",
+    "transfers": 2,
+    "id": "CpoBIbLUer/RFEdAKevhy0QRUvK/MmBmci1hcnJldHMtaG9yYWlyZXMtZXQtcGFyY291cnMtdGhlb3JpcXVlcy1kZXMtcmVzZWF1eC1udmEtbW9iaWxpdGUtYWdyZWdlcy0xX01PQklJVEk6UXVheToxMTQ2MTA5OGxblNkUR0BB7LyNzY5U8r9IsMPd2QZQqMTd2QZaBFdBTEtgAQqEAwoCRDkSggEyMDI3MDEwMV8wODo1OV9mci1hcnJldHMtaG9yYWlyZXMtZXQtcGFyY291cnMtdGhlb3JpcXVlcy1kZXMtcmVzZWF1eC1udmEtbW9iaWxpdGUtYWdyZWdlcy0xX0NBX0xBX1JPQ0hFTExFOlZlaGljbGVKb3VybmV5OkMzNTIyMDg5GmBmci1hcnJldHMtaG9yYWlyZXMtZXQtcGFyY291cnMtdGhlb3JpcXVlcy1kZXMtcmVzZWF1eC1udmEtbW9iaWxpdGUtYWdyZWdlcy0x… [tronqué : 1964 caractères]",
+    "legs": [
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "START",
+       "lat": 46.162651,
+       "lon": -1.145036,
+       "tz": "Europe/Paris",
+       "departure": "2027-01-01T08:20:00Z",
+       "scheduledDeparture": "2027-01-01T08:20:00Z",
+       "vertexType": "NORMAL"
+      },
+      "to": {
+       "name": "Porte de Cougnes",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114610",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79113",
+       "importance": 4.990249991010387e-08,
+       "lat": 46.162890000000004,
+       "lon": -1.1456439999999999,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T08:22:00Z",
+       "scheduledArrival": "2027-01-01T08:22:00Z",
+       "stopCode": "PCougMn",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "duration": 120,
+      "startTime": "2027-01-01T08:20:00Z",
+      "endTime": "2027-01-01T08:22:00Z",
+      "scheduledStartTime": "2027-01-01T08:20:00Z",
+      "scheduledEndTime": "2027-01-01T08:22:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 69.0,
+      "legGeometry": {
+       "points": "sap`wAvm{dAe@lLK~@??OfA??eBbA{BpA??wCjB??uEtC??uBfA??iAr@",
+       "precision": 6,
+       "length": 16
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 19.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 10289813866,
+        "polyline": {
+         "points": "sap`wAvm{dAe@lLK~@",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 3.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 35039808,
+        "fromOsmNode": 10289813866,
+        "toOsmNode": 195463051,
+        "polyline": {
+         "points": "ecp`wAd}{dAOfA",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "Rue Saint-François",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 14.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 18899754,
+        "fromOsmNode": 195463051,
+        "toOsmNode": 2281826971,
+        "polyline": {
+         "points": "ucp`wAl_|dAeBbA{BpA",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "Rue Saint-Louis",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 7 éléments, 3 gardés]"
+      ]
+     },
+     {
+      "mode": "BUS",
+      "from": {
+       "name": "Porte de Cougnes",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114610",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79113",
+       "importance": 4.990249991010387e-08,
+       "lat": 46.162890000000004,
+       "lon": -1.1456439999999999,
+       "tz": "Europe/Paris",
+       "departure": "2027-01-01T08:22:00Z",
+       "scheduledDeparture": "2027-01-01T08:22:00Z",
+       "stopCode": "PCougMn",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Gare La Rochelle - Joffre",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114567",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79088",
+       "importance": 2.3436190765835363e-09,
+       "lat": 46.153503,
+       "lon": -1.145955,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T08:27:00Z",
+       "scheduledArrival": "2027-01-01T08:27:00Z",
+       "stopCode": "GLRJoGa",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "duration": 300,
+      "startTime": "2027-01-01T08:22:00Z",
+      "endTime": "2027-01-01T08:27:00Z",
+      "scheduledStartTime": "2027-01-01T08:22:00Z",
+      "scheduledEndTime": "2027-01-01T08:27:00Z",
+      "realTime": false,
+      "scheduled": true,
+      "interlineWithPreviousLeg": false,
+      "headsign": "Gare La Rochelle",
+      "tripFrom": {
+       "name": "Oncor",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:113794",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:78674",
+       "importance": 2.9116996813627338e-08,
+       "lat": 46.16762,
+       "lon": -1.196269,
+       "tz": "Europe/Paris",
+       "departure": "2027-01-01T07:59:00Z",
+       "scheduledDeparture": "2027-01-01T07:59:00Z",
+       "stopCode": "OncorLl",
+       "description": "ASpln",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "tripTo": {
+       "name": "Gare La Rochelle - Joffre",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114567",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79088",
+       "importance": 2.3436190765835363e-09,
+       "lat": 46.153503,
+       "lon": -1.145955,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T08:27:00Z",
+       "scheduledArrival": "2027-01-01T08:27:00Z",
+       "stopCode": "GLRJoGa",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "routeId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_CA_LA_ROCHELLE:Line:D9",
+      "routeUrl": "",
+      "directionId": "0",
+      "routeColor": "84c8ac",
+      "routeTextColor": "000000",
+      "routeType": 3,
+      "agencyName": "YELO (La Rochelle)",
+      "agencyUrl": "http://www.yelo-larochelle.fr",
+      "agencyFareUrl": "",
+      "agencyId": "CA_LA_ROCHELLE:Operator:YELOLaRochelle",
+      "tripId": "20270101_08:59_fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_CA_LA_ROCHELLE:VehicleJourney:C3522089",
+      "routeShortName": "D9",
+      "routeLongName": "Laleu Aéroport <> Gare La Rochelle (Dimanche)",
+      "tripShortName": "",
+      "displayName": "D9",
+      "cancelled": false,
+      "source": "fr_arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1.gtfs.zip/stop_times.txt:1468454:1468475",
+      "intermediateStops": [
+       {
+        "name": "Saint-Louis",
+        "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114606",
+        "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79111",
+        "importance": 1.1986341696967884e-08,
+        "lat": 46.159879999999994,
+        "lon": -1.14603,
+        "tz": "Europe/Paris",
+        "arrival": "2027-01-01T08:23:00Z",
+        "departure": "2027-01-01T08:23:00Z",
+        "scheduledArrival": "2027-01-01T08:23:00Z",
+        "scheduledDeparture": "2027-01-01T08:23:00Z",
+        "stopCode": "StLouMn",
+        "description": "ASpln",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "BUS"
+        ]
+       },
+       {
+        "name": "Hôpital - Schweitzer",
+        "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:119806",
+        "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:78687",
+        "importance": 1.3762056028099323e-07,
+        "lat": 46.15818,
+        "lon": -1.14388,
+        "tz": "Europe/Paris",
+        "arrival": "2027-01-01T08:24:00Z",
+        "departure": "2027-01-01T08:24:00Z",
+        "scheduledArrival": "2027-01-01T08:24:00Z",
+        "scheduledDeparture": "2027-01-01T08:24:00Z",
+        "stopCode": "HopScGa",
+        "description": "Abri",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "BUS"
+        ]
+       }
+      ],
+      "legGeometry": {
+       "points": "s{p`wAvq|dA`A{BpHqD~BiCdFqC`BG~l@fHjM`Add@zGhXrEzO~CnUzIb~@rXrIf@bB?~CcBzEw[zJwVvG{OnAgJ?wG{@gJ{EkMqBkCu@}En@qIzEgTvLczAv@{BjAe@rCP~HlCfOxFpOrEtYpE|EbBlElBvKxCrIfCnUtGr]bKfElAfElCfEhDlGpHxFbI`Tlb@`BhD~LpVhd@fbA",
+       "precision": 6,
+       "length": 50
+      },
+      "bikesAllowed": false,
+      "wheelchairAccessible": "NOT_ACCESSIBLE",
+      "reservation": "NONE",
+      "alternatives": []
+     },
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "Gare La Rochelle - Joffre",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114567",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79088",
+       "importance": 2.3436190765835363e-09,
+       "lat": 46.153503,
+       "lon": -1.145955,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T08:27:00Z",
+       "departure": "2027-01-01T08:27:00Z",
+       "scheduledArrival": "2027-01-01T08:27:00Z",
+       "scheduledDeparture": "2027-01-01T08:27:00Z",
+       "stopCode": "GLRJoGa",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "La Rochelle (Pôle d'échanges Jean Moulin)",
+       "stopId": "eu-flixbus_dcc0a8be-9603-11e6-9066-549f350fcb0c",
+       "importance": 2.9674666279788653e-07,
+       "lat": 46.15292,
+       "lon": -1.14093,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T08:32:00Z",
+       "scheduledArrival": "2027-01-01T08:32:00Z",
+       "stopCode": "LAR",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "COACH"
+       ]
+      },
+      "duration": 300,
+      "startTime": "2027-01-01T08:27:00Z",
+      "endTime": "2027-01-01T08:32:00Z",
+      "scheduledStartTime": "2027-01-01T08:27:00Z",
+      "scheduledEndTime": "2027-01-01T08:32:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 528.0,
+      "legGeometry": {
+       "points": "um~_wAfa}dADLdBnE??t@_A??`@i@??nAaB??rBcC??x@cA??vP{S??h@u@??rBoC??z@iA??vAqB??uGmN??{F_L??uB_E??i@t@g@eA??aDsG??c@w@??hG{H??hEoF??fB{Bc@{@z[oa@??gAoB??o[_n@??aIqOrEc`@??VqB??Jq@??PqA??f@uD??gAuDtGip@",
+       "precision": 6,
+       "length": 62
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 10.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 12459338644,
+        "polyline": {
+         "points": "um~_wAfa}dADLdBnE",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 4.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1190135185,
+        "fromOsmNode": 12459338644,
+        "toOsmNode": 14397212289,
+        "polyline": {
+         "points": "ij~_wAdh}dAt@_A",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 2.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1014180573,
+        "fromOsmNode": 14397212289,
+        "toOsmNode": 12140341582,
+        "polyline": {
+         "points": "sh~_wAdf}dA`@i@",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 28 éléments, 3 gardés]"
+      ]
+     },
+     "… [tronqué : 7 éléments, 3 gardés]"
+    ]
+   },
+   {
+    "duration": 64260,
+    "startTime": "2027-01-01T14:20:00Z",
+    "endTime": "2027-01-02T08:11:00Z",
+    "transfers": 6,
+    "id": "CpoBIbLUer/RFEdAKevhy0QRUvK/MmBmci1hcnJldHMtaG9yYWlyZXMtZXQtcGFyY291cnMtdGhlb3JpcXVlcy1kZXMtcmVzZWF1eC1udmEtbW9iaWxpdGUtYWdyZWdlcy0xX01PQklJVEk6UXVheToxMTQ2MTA5OGxblNkUR0BB7LyNzY5U8r9IkOze2QZQiO3e2QZaBFdBTEtgAQqEAwoCRDkSggEyMDI3MDEwMV8xNTowNl9mci1hcnJldHMtaG9yYWlyZXMtZXQtcGFyY291cnMtdGhlb3JpcXVlcy1kZXMtcmVzZWF1eC1udmEtbW9iaWxpdGUtYWdyZWdlcy0xX0NBX0xBX1JPQ0hFTExFOlZlaGljbGVKb3VybmV5OkMzNTIyMTA2GmBmci1hcnJldHMtaG9yYWlyZXMtZXQtcGFyY291cnMtdGhlb3JpcXVlcy1kZXMtcmVzZWF1eC1udmEtbW9iaWxpdGUtYWdyZWdlcy0x… [tronqué : 5568 caractères]",
+    "legs": [
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "START",
+       "lat": 46.162651,
+       "lon": -1.145036,
+       "tz": "Europe/Paris",
+       "departure": "2027-01-01T14:20:00Z",
+       "scheduledDeparture": "2027-01-01T14:20:00Z",
+       "vertexType": "NORMAL"
+      },
+      "to": {
+       "name": "Porte de Cougnes",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114610",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79113",
+       "importance": 4.990249991010387e-08,
+       "lat": 46.162890000000004,
+       "lon": -1.1456439999999999,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T14:22:00Z",
+       "scheduledArrival": "2027-01-01T14:22:00Z",
+       "stopCode": "PCougMn",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "duration": 120,
+      "startTime": "2027-01-01T14:20:00Z",
+      "endTime": "2027-01-01T14:22:00Z",
+      "scheduledStartTime": "2027-01-01T14:20:00Z",
+      "scheduledEndTime": "2027-01-01T14:22:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 69.0,
+      "legGeometry": {
+       "points": "sap`wAvm{dAe@lLK~@??OfA??eBbA{BpA??wCjB??uEtC??uBfA??iAr@",
+       "precision": 6,
+       "length": 16
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 19.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 10289813866,
+        "polyline": {
+         "points": "sap`wAvm{dAe@lLK~@",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 3.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 35039808,
+        "fromOsmNode": 10289813866,
+        "toOsmNode": 195463051,
+        "polyline": {
+         "points": "ecp`wAd}{dAOfA",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "Rue Saint-François",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 14.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 18899754,
+        "fromOsmNode": 195463051,
+        "toOsmNode": 2281826971,
+        "polyline": {
+         "points": "ucp`wAl_|dAeBbA{BpA",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "Rue Saint-Louis",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 7 éléments, 3 gardés]"
+      ]
+     },
+     {
+      "mode": "BUS",
+      "from": {
+       "name": "Porte de Cougnes",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114610",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79113",
+       "importance": 4.990249991010387e-08,
+       "lat": 46.162890000000004,
+       "lon": -1.1456439999999999,
+       "tz": "Europe/Paris",
+       "departure": "2027-01-01T14:22:00Z",
+       "scheduledDeparture": "2027-01-01T14:22:00Z",
+       "stopCode": "PCougMn",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Gare La Rochelle - Joffre",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114567",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79088",
+       "importance": 2.3436190765835363e-09,
+       "lat": 46.153503,
+       "lon": -1.145955,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T14:27:00Z",
+       "scheduledArrival": "2027-01-01T14:27:00Z",
+       "stopCode": "GLRJoGa",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "duration": 300,
+      "startTime": "2027-01-01T14:22:00Z",
+      "endTime": "2027-01-01T14:27:00Z",
+      "scheduledStartTime": "2027-01-01T14:22:00Z",
+      "scheduledEndTime": "2027-01-01T14:27:00Z",
+      "realTime": false,
+      "scheduled": true,
+      "interlineWithPreviousLeg": false,
+      "headsign": "Gare La Rochelle",
+      "tripFrom": {
+       "name": "Aéroport",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:113843",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:78695",
+       "importance": 1.785421233080342e-08,
+       "lat": 46.17562,
+       "lon": -1.195444,
+       "tz": "Europe/Paris",
+       "departure": "2027-01-01T14:06:00Z",
+       "scheduledDeparture": "2027-01-01T14:06:00Z",
+       "stopCode": "AeropAy",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "tripTo": {
+       "name": "Gare La Rochelle - Joffre",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114567",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79088",
+       "importance": 2.3436190765835363e-09,
+       "lat": 46.153503,
+       "lon": -1.145955,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T14:27:00Z",
+       "scheduledArrival": "2027-01-01T14:27:00Z",
+       "stopCode": "GLRJoGa",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "routeId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_CA_LA_ROCHELLE:Line:D9",
+      "routeUrl": "",
+      "directionId": "0",
+      "routeColor": "84c8ac",
+      "routeTextColor": "000000",
+      "routeType": 3,
+      "agencyName": "YELO (La Rochelle)",
+      "agencyUrl": "http://www.yelo-larochelle.fr",
+      "agencyFareUrl": "",
+      "agencyId": "CA_LA_ROCHELLE:Operator:YELOLaRochelle",
+      "tripId": "20270101_15:06_fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_CA_LA_ROCHELLE:VehicleJourney:C3522106",
+      "routeShortName": "D9",
+      "routeLongName": "Laleu Aéroport <> Gare La Rochelle (Dimanche)",
+      "tripShortName": "",
+      "displayName": "D9",
+      "cancelled": false,
+      "source": "fr_arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1.gtfs.zip/stop_times.txt:1468933:1468951",
+      "intermediateStops": [
+       {
+        "name": "Saint-Louis",
+        "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114606",
+        "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79111",
+        "importance": 1.1986341696967884e-08,
+        "lat": 46.159879999999994,
+        "lon": -1.14603,
+        "tz": "Europe/Paris",
+        "arrival": "2027-01-01T14:23:00Z",
+        "departure": "2027-01-01T14:23:00Z",
+        "scheduledArrival": "2027-01-01T14:23:00Z",
+        "scheduledDeparture": "2027-01-01T14:23:00Z",
+        "stopCode": "StLouMn",
+        "description": "ASpln",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "BUS"
+        ]
+       },
+       {
+        "name": "Hôpital - Schweitzer",
+        "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:119806",
+        "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:78687",
+        "importance": 1.3762056028099323e-07,
+        "lat": 46.15818,
+        "lon": -1.14388,
+        "tz": "Europe/Paris",
+        "arrival": "2027-01-01T14:24:00Z",
+        "departure": "2027-01-01T14:24:00Z",
+        "scheduledArrival": "2027-01-01T14:24:00Z",
+        "scheduledDeparture": "2027-01-01T14:24:00Z",
+        "stopCode": "HopScGa",
+        "description": "Abri",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "BUS"
+        ]
+       }
+      ],
+      "legGeometry": {
+       "points": "s{p`wAvq|dA`A{BpHqD~BiCdFqC`BG~l@fHjM`Add@zGhXrEzO~CnUzIb~@rXrIf@bB?~CcBzEw[zJwVvG{OnAgJ?wG{@gJ{EkMqBkCu@}En@qIzEgTvLczAv@{BjAe@rCP~HlCfOxFpOrEtYpE|EbBlElBvKxCrIfCnUtGr]bKfElAfElCfEhDlGpHxFbI`Tlb@`BhD~LpVhd@fbA",
+       "precision": 6,
+       "length": 50
+      },
+      "bikesAllowed": false,
+      "wheelchairAccessible": "NOT_ACCESSIBLE",
+      "reservation": "NONE",
+      "alternatives": []
+     },
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "Gare La Rochelle - Joffre",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114567",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79088",
+       "importance": 2.3436190765835363e-09,
+       "lat": 46.153503,
+       "lon": -1.145955,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T14:27:00Z",
+       "departure": "2027-01-01T14:27:00Z",
+       "scheduledArrival": "2027-01-01T14:27:00Z",
+       "scheduledDeparture": "2027-01-01T14:27:00Z",
+       "stopCode": "GLRJoGa",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "La Rochelle - Bus Station",
+       "stopId": "eu-blablacar-bus_XLR",
+       "importance": 1.3368159024196302e-08,
+       "lat": 46.153045999999996,
+       "lon": -1.141486,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T14:32:00Z",
+       "scheduledArrival": "2027-01-01T14:32:00Z",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "COACH"
+       ]
+      },
+      "duration": 300,
+      "startTime": "2027-01-01T14:27:00Z",
+      "endTime": "2027-01-01T14:32:00Z",
+      "scheduledStartTime": "2027-01-01T14:27:00Z",
+      "scheduledEndTime": "2027-01-01T14:32:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 484.0,
+      "legGeometry": {
+       "points": "um~_wAfa}dADLdBnE??t@_A??`@i@??nAaB??rBcC??x@cA??vP{S??h@u@??rBoC??z@iA??vAqB??uGmN??{F_L??uB_E??i@t@g@eA??aDsG??c@w@??hG{H??hEoF??fB{Bc@{@z[oa@??gAoB??o[_n@??aIqOrEc`@??VqB??Jq@??PqA??f@uD??e@U??c@e@??[q@??O{@??E_A??nA{K",
+       "precision": 6,
+       "length": 71
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 10.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 12459338644,
+        "polyline": {
+         "points": "um~_wAfa}dADLdBnE",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 4.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1190135185,
+        "fromOsmNode": 12459338644,
+        "toOsmNode": 14397212289,
+        "polyline": {
+         "points": "ij~_wAdh}dAt@_A",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 2.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1014180573,
+        "fromOsmNode": 14397212289,
+        "toOsmNode": 12140341582,
+        "polyline": {
+         "points": "sh~_wAdf}dA`@i@",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 33 éléments, 3 gardés]"
+      ]
+     },
+     "… [tronqué : 15 éléments, 3 gardés]"
+    ]
+   },
+   {
+    "duration": 69000,
+    "startTime": "2027-01-01T17:20:00Z",
+    "endTime": "2027-01-02T12:30:00Z",
+    "transfers": 6,
+    "id": "CpoBIbLUer/RFEdAKevhy0QRUvK/MmBmci1hcnJldHMtaG9yYWlyZXMtZXQtcGFyY291cnMtdGhlb3JpcXVlcy1kZXMtcmVzZWF1eC1udmEtbW9iaWxpdGUtYWdyZWdlcy0xX01PQklJVEk6UXVheToxMTQ2MTA5OGxblNkUR0BB7LyNzY5U8r9IwMDf2QZQuMHf2QZaBFdBTEtgAQqEAwoCRDkSggEyMDI3MDEwMV8xODowNl9mci1hcnJldHMtaG9yYWlyZXMtZXQtcGFyY291cnMtdGhlb3JpcXVlcy1kZXMtcmVzZWF1eC1udmEtbW9iaWxpdGUtYWdyZWdlcy0xX0NBX0xBX1JPQ0hFTExFOlZlaGljbGVKb3VybmV5OkMzNTIyMTA5GmBmci1hcnJldHMtaG9yYWlyZXMtZXQtcGFyY291cnMtdGhlb3JpcXVlcy1kZXMtcmVzZWF1eC1udmEtbW9iaWxpdGUtYWdyZWdlcy0x… [tronqué : 5416 caractères]",
+    "legs": [
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "START",
+       "lat": 46.162651,
+       "lon": -1.145036,
+       "tz": "Europe/Paris",
+       "departure": "2027-01-01T17:20:00Z",
+       "scheduledDeparture": "2027-01-01T17:20:00Z",
+       "vertexType": "NORMAL"
+      },
+      "to": {
+       "name": "Porte de Cougnes",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114610",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79113",
+       "importance": 4.990249991010387e-08,
+       "lat": 46.162890000000004,
+       "lon": -1.1456439999999999,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T17:22:00Z",
+       "scheduledArrival": "2027-01-01T17:22:00Z",
+       "stopCode": "PCougMn",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "duration": 120,
+      "startTime": "2027-01-01T17:20:00Z",
+      "endTime": "2027-01-01T17:22:00Z",
+      "scheduledStartTime": "2027-01-01T17:20:00Z",
+      "scheduledEndTime": "2027-01-01T17:22:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 69.0,
+      "legGeometry": {
+       "points": "sap`wAvm{dAe@lLK~@??OfA??eBbA{BpA??wCjB??uEtC??uBfA??iAr@",
+       "precision": 6,
+       "length": 16
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 19.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 10289813866,
+        "polyline": {
+         "points": "sap`wAvm{dAe@lLK~@",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 3.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 35039808,
+        "fromOsmNode": 10289813866,
+        "toOsmNode": 195463051,
+        "polyline": {
+         "points": "ecp`wAd}{dAOfA",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "Rue Saint-François",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 14.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 18899754,
+        "fromOsmNode": 195463051,
+        "toOsmNode": 2281826971,
+        "polyline": {
+         "points": "ucp`wAl_|dAeBbA{BpA",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "Rue Saint-Louis",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 7 éléments, 3 gardés]"
+      ]
+     },
+     {
+      "mode": "BUS",
+      "from": {
+       "name": "Porte de Cougnes",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114610",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79113",
+       "importance": 4.990249991010387e-08,
+       "lat": 46.162890000000004,
+       "lon": -1.1456439999999999,
+       "tz": "Europe/Paris",
+       "departure": "2027-01-01T17:22:00Z",
+       "scheduledDeparture": "2027-01-01T17:22:00Z",
+       "stopCode": "PCougMn",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "Gare La Rochelle - Joffre",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114567",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79088",
+       "importance": 2.3436190765835363e-09,
+       "lat": 46.153503,
+       "lon": -1.145955,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T17:27:00Z",
+       "scheduledArrival": "2027-01-01T17:27:00Z",
+       "stopCode": "GLRJoGa",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "duration": 300,
+      "startTime": "2027-01-01T17:22:00Z",
+      "endTime": "2027-01-01T17:27:00Z",
+      "scheduledStartTime": "2027-01-01T17:22:00Z",
+      "scheduledEndTime": "2027-01-01T17:27:00Z",
+      "realTime": false,
+      "scheduled": true,
+      "interlineWithPreviousLeg": false,
+      "headsign": "Gare La Rochelle",
+      "tripFrom": {
+       "name": "Aéroport",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:113843",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:78695",
+       "importance": 1.785421233080342e-08,
+       "lat": 46.17562,
+       "lon": -1.195444,
+       "tz": "Europe/Paris",
+       "departure": "2027-01-01T17:06:00Z",
+       "scheduledDeparture": "2027-01-01T17:06:00Z",
+       "stopCode": "AeropAy",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "departureTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "tripTo": {
+       "name": "Gare La Rochelle - Joffre",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114567",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79088",
+       "importance": 2.3436190765835363e-09,
+       "lat": 46.153503,
+       "lon": -1.145955,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T17:27:00Z",
+       "scheduledArrival": "2027-01-01T17:27:00Z",
+       "stopCode": "GLRJoGa",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "pickupType": "NORMAL",
+       "dropoffType": "NORMAL",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "routeId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_CA_LA_ROCHELLE:Line:D9",
+      "routeUrl": "",
+      "directionId": "0",
+      "routeColor": "84c8ac",
+      "routeTextColor": "000000",
+      "routeType": 3,
+      "agencyName": "YELO (La Rochelle)",
+      "agencyUrl": "http://www.yelo-larochelle.fr",
+      "agencyFareUrl": "",
+      "agencyId": "CA_LA_ROCHELLE:Operator:YELOLaRochelle",
+      "tripId": "20270101_18:06_fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_CA_LA_ROCHELLE:VehicleJourney:C3522109",
+      "routeShortName": "D9",
+      "routeLongName": "Laleu Aéroport <> Gare La Rochelle (Dimanche)",
+      "tripShortName": "",
+      "displayName": "D9",
+      "cancelled": false,
+      "source": "fr_arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1.gtfs.zip/stop_times.txt:1468990:1469008",
+      "intermediateStops": [
+       {
+        "name": "Saint-Louis",
+        "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114606",
+        "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79111",
+        "importance": 1.1986341696967884e-08,
+        "lat": 46.159879999999994,
+        "lon": -1.14603,
+        "tz": "Europe/Paris",
+        "arrival": "2027-01-01T17:23:00Z",
+        "departure": "2027-01-01T17:23:00Z",
+        "scheduledArrival": "2027-01-01T17:23:00Z",
+        "scheduledDeparture": "2027-01-01T17:23:00Z",
+        "stopCode": "StLouMn",
+        "description": "ASpln",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "BUS"
+        ]
+       },
+       {
+        "name": "Hôpital - Schweitzer",
+        "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:119806",
+        "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:78687",
+        "importance": 1.3762056028099323e-07,
+        "lat": 46.15818,
+        "lon": -1.14388,
+        "tz": "Europe/Paris",
+        "arrival": "2027-01-01T17:24:00Z",
+        "departure": "2027-01-01T17:24:00Z",
+        "scheduledArrival": "2027-01-01T17:24:00Z",
+        "scheduledDeparture": "2027-01-01T17:24:00Z",
+        "stopCode": "HopScGa",
+        "description": "Abri",
+        "vertexType": "TRANSIT",
+        "pickupType": "NORMAL",
+        "dropoffType": "NORMAL",
+        "cancelled": false,
+        "arrivalTimestampReason": "NO_RT_DATA",
+        "departureTimestampReason": "NO_RT_DATA",
+        "modes": [
+         "BUS"
+        ]
+       }
+      ],
+      "legGeometry": {
+       "points": "s{p`wAvq|dA`A{BpHqD~BiCdFqC`BG~l@fHjM`Add@zGhXrEzO~CnUzIb~@rXrIf@bB?~CcBzEw[zJwVvG{OnAgJ?wG{@gJ{EkMqBkCu@}En@qIzEgTvLczAv@{BjAe@rCP~HlCfOxFpOrEtYpE|EbBlElBvKxCrIfCnUtGr]bKfElAfElCfEhDlGpHxFbI`Tlb@`BhD~LpVhd@fbA",
+       "precision": 6,
+       "length": 50
+      },
+      "bikesAllowed": false,
+      "wheelchairAccessible": "NOT_ACCESSIBLE",
+      "reservation": "NONE",
+      "alternatives": []
+     },
+     {
+      "mode": "WALK",
+      "from": {
+       "name": "Gare La Rochelle - Joffre",
+       "stopId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:Quay:114567",
+       "parentId": "fr-arrets-horaires-et-parcours-theoriques-des-reseaux-nva-mobilite-agreges-1_MOBIITI:StopPlace:79088",
+       "importance": 2.3436190765835363e-09,
+       "lat": 46.153503,
+       "lon": -1.145955,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T17:27:00Z",
+       "departure": "2027-01-01T17:27:00Z",
+       "scheduledArrival": "2027-01-01T17:27:00Z",
+       "scheduledDeparture": "2027-01-01T17:27:00Z",
+       "stopCode": "GLRJoGa",
+       "description": "Abri",
+       "vertexType": "TRANSIT",
+       "cancelled": false,
+       "arrivalTimestampReason": "NO_RT_DATA",
+       "modes": [
+        "BUS"
+       ]
+      },
+      "to": {
+       "name": "La Rochelle (Pôle d'échanges Jean Moulin)",
+       "stopId": "eu-flixbus_dcc0a8be-9603-11e6-9066-549f350fcb0c",
+       "importance": 2.9674666279788653e-07,
+       "lat": 46.15292,
+       "lon": -1.14093,
+       "tz": "Europe/Paris",
+       "arrival": "2027-01-01T17:32:00Z",
+       "scheduledArrival": "2027-01-01T17:32:00Z",
+       "stopCode": "LAR",
+       "vertexType": "TRANSIT",
+       "modes": [
+        "COACH"
+       ]
+      },
+      "duration": 300,
+      "startTime": "2027-01-01T17:27:00Z",
+      "endTime": "2027-01-01T17:32:00Z",
+      "scheduledStartTime": "2027-01-01T17:27:00Z",
+      "scheduledEndTime": "2027-01-01T17:32:00Z",
+      "realTime": false,
+      "scheduled": false,
+      "distance": 528.0,
+      "legGeometry": {
+       "points": "um~_wAfa}dADLdBnE??t@_A??`@i@??nAaB??rBcC??x@cA??vP{S??h@u@??rBoC??z@iA??vAqB??uGmN??{F_L??uB_E??i@t@g@eA??aDsG??c@w@??hG{H??hEoF??fB{Bc@{@z[oa@??gAoB??o[_n@??aIqOrEc`@??VqB??Jq@??PqA??f@uD??gAuDtGip@",
+       "precision": 6,
+       "length": 62
+      },
+      "steps": [
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 10.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "toOsmNode": 12459338644,
+        "polyline": {
+         "points": "um~_wAfa}dADLdBnE",
+         "precision": 6,
+         "length": 3
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 4.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1190135185,
+        "fromOsmNode": 12459338644,
+        "toOsmNode": 14397212289,
+        "polyline": {
+         "points": "ij~_wAdh}dAt@_A",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       {
+        "relativeDirection": "CONTINUE",
+        "distance": 2.0,
+        "fromLevel": 0.0,
+        "toLevel": 0.0,
+        "osmWay": 1014180573,
+        "fromOsmNode": 14397212289,
+        "toOsmNode": 12140341582,
+        "polyline": {
+         "points": "sh~_wAdf}dA`@i@",
+         "precision": 6,
+         "length": 2
+        },
+        "streetName": "",
+        "exit": "",
+        "stayOn": false,
+        "area": false,
+        "toll": false,
+        "elevationUp": 0,
+        "elevationDown": 0
+       },
+       "… [tronqué : 28 éléments, 3 gardés]"
+      ]
+     },
+     "… [tronqué : 15 éléments, 3 gardés]"
+    ]
+   },
+   "… [tronqué : 5 éléments, 3 gardés]"
+  ],
+  "previousPageCursor": "EARLIER|1798779600",
+  "nextPageCursor": "LATER|1798879260"
+ },
+ "duree_s": 0.73
+}

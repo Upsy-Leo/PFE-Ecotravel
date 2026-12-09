@@ -1,0 +1,241 @@
+{
+ "adresse": "https://api.heigit.org/pelias/v1/autocomplete?text=Madrid&size=10&layers=locality&lang=fr",
+ "corps_envoye": null,
+ "code_http": 200,
+ "duree_s": 0.56,
+ "entetes_quota": {
+  "X-Ratelimit-Limit": "3000",
+  "X-Ratelimit-Remaining": "2952",
+  "X-Ratelimit-Reset": "1796834808"
+ },
+ "reponse": {
+  "geocoding": {
+   "version": "0.2",
+   "attribution": "https://openrouteservice.org/terms-of-service/#attribution-geocode",
+   "query": {
+    "text": "Madrid",
+    "parser": "pelias",
+    "parsed_text": {
+     "subject": "Madrid",
+     "locality": "Madrid"
+    },
+    "size": 10,
+    "layers": [
+     "locality"
+    ],
+    "private": false,
+    "lang": {
+     "name": "French",
+     "iso6391": "fr",
+     "iso6393": "fra",
+     "via": "querystring",
+     "defaulted": false
+    },
+    "querySize": 20
+   },
+   "engine": {
+    "name": "Pelias",
+    "author": "Mapzen",
+    "version": "1.0"
+   },
+   "timestamp": 1796827584435
+  },
+  "type": "FeatureCollection",
+  "features": [
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -3.669245,
+      40.429913
+     ]
+    },
+    "properties": {
+     "id": "101748283",
+     "gid": "whosonfirst:locality:101748283",
+     "layer": "locality",
+     "source": "whosonfirst",
+     "source_id": "101748283",
+     "name": "Madrid",
+     "accuracy": "centroid",
+     "country": "Espagne",
+     "country_gid": "whosonfirst:country:85633129",
+     "country_a": "ESP",
+     "macroregion": "Communauté de Madrid",
+     "macroregion_gid": "whosonfirst:macroregion:404227387",
+     "region": "Province de Madrid",
+     "region_gid": "whosonfirst:region:85682783",
+     "region_a": "MD",
+     "locality": "Madrid",
+     "locality_gid": "whosonfirst:locality:101748283",
+     "continent": "Europe",
+     "continent_gid": "whosonfirst:continent:102191581",
+     "label": "Madrid, MD, Espagne",
+     "addendum": {
+      "concordances": {
+       "dbp:id": "Madrid",
+       "fb:id": "en.madrid",
+       "fct:id": "08539f80-8f76-11e1-848f-cfd5bf3ef515",
+       "gn:id": 3117735,
+       "gp:id": 766273,
+       "loc:id": "n78089046",
+       "ne:id": 1159151503,
+       "nyt:id": "51083708004460018461",
+       "qs_pg:id": 799363,
+       "wd:id": "Q2807",
+       "wk:page": "Madrid"
+      }
+     }
+    },
+    "bbox": [
+     -3.888962,
+     40.312064,
+     -3.518051,
+     40.643271
+    ]
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -3.870233,
+      40.490599
+     ]
+    },
+    "properties": {
+     "id": "101753771",
+     "gid": "whosonfirst:locality:101753771",
+     "layer": "locality",
+     "source": "whosonfirst",
+     "source_id": "101753771",
+     "name": "Las Rozas de Madrid",
+     "accuracy": "centroid",
+     "country": "Espagne",
+     "country_gid": "whosonfirst:country:85633129",
+     "country_a": "ESP",
+     "macroregion": "Communauté de Madrid",
+     "macroregion_gid": "whosonfirst:macroregion:404227387",
+     "region": "Province de Madrid",
+     "region_gid": "whosonfirst:region:85682783",
+     "region_a": "MD",
+     "localadmin": "Las Rozas De Madrid",
+     "localadmin_gid": "whosonfirst:localadmin:404338963",
+     "locality": "Las Rozas de Madrid",
+     "locality_gid": "whosonfirst:locality:101753771",
+     "continent": "Europe",
+     "continent_gid": "whosonfirst:continent:102191581",
+     "label": "Las Rozas de Madrid, MD, Espagne",
+     "addendum": {
+      "concordances": {
+       "fct:id": "082a5800-8f76-11e1-848f-cfd5bf3ef515",
+       "gn:id": 3118849,
+       "gp:id": 764863,
+       "qs_pg:id": 239891,
+       "wd:id": "Q592747",
+       "wk:page": "Las Rozas de Madrid",
+       "qs:id": 239891
+      }
+     }
+    },
+    "bbox": [
+     -3.89888438208,
+     40.4772402708,
+     -3.84365490839,
+     40.513570162
+    ]
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -74.26419,
+      4.73244
+     ]
+    },
+    "properties": {
+     "id": "421201239",
+     "gid": "whosonfirst:locality:421201239",
+     "layer": "locality",
+     "source": "whosonfirst",
+     "source_id": "421201239",
+     "name": "Madrid",
+     "accuracy": "centroid",
+     "country": "Colombie",
+     "country_gid": "whosonfirst:country:85632519",
+     "country_a": "COL",
+     "region": "Cundinamarca",
+     "region_gid": "whosonfirst:region:85670159",
+     "region_a": "CU",
+     "county": "Madrid",
+     "county_gid": "whosonfirst:county:421190823",
+     "locality": "Madrid",
+     "locality_gid": "whosonfirst:locality:421201239",
+     "continent": "Amérique du Sud",
+     "continent_gid": "whosonfirst:continent:102191577",
+     "label": "Madrid, CU, Colombie",
+     "addendum": {
+      "concordances": {
+       "gn:id": 3675707,
+       "gp:id": 361938,
+       "qs_pg:id": 1341770,
+       "wd:id": "Q2316396"
+      }
+     }
+    },
+    "bbox": [
+     -74.28419,
+     4.71244,
+     -74.24419,
+     4.75244
+    ]
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      123.73333,
+      11.26667
+     ]
+    },
+    "properties": {
+     "id": "1704128",
+     "gid": "geonames:locality:1704128",
+     "layer": "locality",
+     "source": "geonames",
+     "source_id": "1704128",
+     "name": "Madridejos",
+     "accuracy": "centroid",
+     "country": "Philippines",
+     "country_gid": "whosonfirst:country:85632509",
+     "country_a": "PHL",
+     "region": "Cebu",
+     "region_gid": "whosonfirst:region:85675939",
+     "region_a": "CB",
+     "county": "Bantayan",
+     "county_gid": "whosonfirst:county:1108696891",
+     "locality": "Madridejos",
+     "locality_gid": "geonames:locality:1704128",
+     "continent": "Asie",
+     "continent_gid": "whosonfirst:continent:102191569",
+     "label": "Madridejos, CB, Philippines",
+     "addendum": {
+      "geonames": {
+       "feature_code": "ADM3"
+      }
+     }
+    }
+   },
+   "… [tronqué : 9 éléments, 4 gardés]"
+  ],
+  "bbox": [
+   -103.878732,
+   4.71244,
+   125.93368,
+   40.643271
+  ]
+ }
+}

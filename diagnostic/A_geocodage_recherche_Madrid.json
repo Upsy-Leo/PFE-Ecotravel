@@ -1,0 +1,213 @@
+{
+ "adresse": "https://api.heigit.org/pelias/v1/search?text=Madrid&size=10&layers=locality&lang=fr",
+ "corps_envoye": null,
+ "code_http": 200,
+ "duree_s": 0.47,
+ "entetes_quota": {
+  "X-Ratelimit-Limit": "3000",
+  "X-Ratelimit-Remaining": "2953",
+  "X-Ratelimit-Reset": "1796834808"
+ },
+ "reponse": {
+  "geocoding": {
+   "version": "0.2",
+   "attribution": "https://openrouteservice.org/terms-of-service/#attribution-geocode",
+   "query": {
+    "text": "Madrid",
+    "size": 10,
+    "layers": [
+     "locality"
+    ],
+    "private": false,
+    "lang": {
+     "name": "French",
+     "iso6391": "fr",
+     "iso6393": "fra",
+     "via": "querystring",
+     "defaulted": false
+    },
+    "querySize": 20,
+    "parser": "libpostal",
+    "parsed_text": {
+     "city": "madrid"
+    }
+   },
+   "engine": {
+    "name": "Pelias",
+    "author": "Mapzen",
+    "version": "1.0"
+   },
+   "timestamp": 1796827583818
+  },
+  "type": "FeatureCollection",
+  "features": [
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -3.669245,
+      40.429913
+     ]
+    },
+    "properties": {
+     "id": "101748283",
+     "gid": "whosonfirst:locality:101748283",
+     "layer": "locality",
+     "source": "whosonfirst",
+     "source_id": "101748283",
+     "name": "Madrid",
+     "confidence": 1,
+     "match_type": "exact",
+     "accuracy": "centroid",
+     "country": "Espagne",
+     "country_gid": "whosonfirst:country:85633129",
+     "country_a": "ESP",
+     "macroregion": "Communauté de Madrid",
+     "macroregion_gid": "whosonfirst:macroregion:404227387",
+     "region": "Province de Madrid",
+     "region_gid": "whosonfirst:region:85682783",
+     "region_a": "MD",
+     "locality": "Madrid",
+     "locality_gid": "whosonfirst:locality:101748283",
+     "continent": "Europe",
+     "continent_gid": "whosonfirst:continent:102191581",
+     "label": "Madrid, MD, Espagne"
+    },
+    "bbox": [
+     -3.888962,
+     40.312064,
+     -3.518051,
+     40.643271
+    ]
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -74.26419,
+      4.73244
+     ]
+    },
+    "properties": {
+     "id": "421201239",
+     "gid": "whosonfirst:locality:421201239",
+     "layer": "locality",
+     "source": "whosonfirst",
+     "source_id": "421201239",
+     "name": "Madrid",
+     "confidence": 1,
+     "match_type": "exact",
+     "accuracy": "centroid",
+     "country": "Colombie",
+     "country_gid": "whosonfirst:country:85632519",
+     "country_a": "COL",
+     "region": "Cundinamarca",
+     "region_gid": "whosonfirst:region:85670159",
+     "region_a": "CU",
+     "county": "Madrid",
+     "county_gid": "whosonfirst:county:421190823",
+     "county_a": "FZ",
+     "locality": "Madrid",
+     "locality_gid": "whosonfirst:locality:421201239",
+     "continent": "Amérique du Sud",
+     "continent_gid": "whosonfirst:continent:102191577",
+     "label": "Madrid, CU, Colombie"
+    },
+    "bbox": [
+     -74.28419,
+     4.71244,
+     -74.24419,
+     4.75244
+    ]
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      66.96667,
+      39.7
+     ]
+    },
+    "properties": {
+     "id": "1360202793",
+     "gid": "whosonfirst:locality:1360202793",
+     "layer": "locality",
+     "source": "whosonfirst",
+     "source_id": "1360202793",
+     "name": "Matrid",
+     "confidence": 1,
+     "match_type": "exact",
+     "accuracy": "centroid",
+     "country": "Ouzbékistan",
+     "country_gid": "whosonfirst:country:85632645",
+     "country_a": "UZB",
+     "region": "province de Samarcande",
+     "region_gid": "whosonfirst:region:85680389",
+     "region_a": "SA",
+     "locality": "Matrid",
+     "locality_gid": "whosonfirst:locality:1360202793",
+     "continent": "Asie",
+     "continent_gid": "whosonfirst:continent:102191569",
+     "label": "Matrid, SA, Ouzbékistan"
+    },
+    "bbox": [
+     66.94667,
+     39.68,
+     66.98667,
+     39.72
+    ]
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -73.55389,
+      4.97167
+     ]
+    },
+    "properties": {
+     "id": "1327071399",
+     "gid": "whosonfirst:locality:1327071399",
+     "layer": "locality",
+     "source": "whosonfirst",
+     "source_id": "1327071399",
+     "name": "Madrid",
+     "confidence": 1,
+     "match_type": "exact",
+     "accuracy": "centroid",
+     "country": "Colombie",
+     "country_gid": "whosonfirst:country:85632519",
+     "country_a": "COL",
+     "region": "Cundinamarca",
+     "region_gid": "whosonfirst:region:85670159",
+     "region_a": "CU",
+     "county": "Manta",
+     "county_gid": "whosonfirst:county:1108700681",
+     "county_a": "MN",
+     "locality": "Madrid",
+     "locality_gid": "whosonfirst:locality:1327071399",
+     "continent": "Amérique du Sud",
+     "continent_gid": "whosonfirst:continent:102191577",
+     "label": "Madrid, CU, Colombie"
+    },
+    "bbox": [
+     -73.57389,
+     4.95167,
+     -73.53389,
+     4.99167
+    ]
+   },
+   "… [tronqué : 10 éléments, 4 gardés]"
+  ],
+  "bbox": [
+   -104.68304,
+   1.0679,
+   66.98667,
+   40.643271
+  ]
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "adresse": "https://travelimpactmodel.googleapis.com/v1/flights:computeTypicalFlightEmissions?key=***",
+ "corps_envoye": {
+  "markets": [
+   {
+    "origin": "LYS",
+    "destination": "TRN"
+   }
+  ]
+ },
+ "issue": "réponse",
+ "reponse": {
+  "typicalFlightEmissions": [
+   {
+    "market": {
+     "origin": "LYS",
+     "destination": "TRN"
+    },
+    "emissionsGramsPerPax": {
+     "first": 135984,
+     "business": 135984,
+     "premiumEconomy": 90656,
+     "economy": 90656
+    }
+   }
+  ],
+  "modelVersion": {
+   "major": 4,
+   "minor": 0,
+   "patch": 0,
+   "dated": "20261209"
+  }
+ },
+ "duree_s": 0.32
+}

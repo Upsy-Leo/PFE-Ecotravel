@@ -1,0 +1,87 @@
+{
+ "code_http": 200,
+ "reponse": {
+  "lieux": [
+   {
+    "ville": "Grenade",
+    "region": "Provincia de Granada",
+    "pays": "Espagne",
+    "lon": -3.601235,
+    "lat": 37.182504,
+    "nom": "Grenade, Provincia de Granada, Espagne"
+   },
+   {
+    "ville": "Grenoble",
+    "region": "Isère",
+    "pays": "France",
+    "lon": 5.718545,
+    "lat": 45.177879,
+    "nom": "Grenoble, Isère, France"
+   },
+   {
+    "ville": "Green Bay",
+    "region": "Wisconsin",
+    "pays": "États-Unis",
+    "lon": -87.954535,
+    "lat": 44.517448,
+    "nom": "Green Bay, Wisconsin, États-Unis"
+   },
+   {
+    "ville": "City of Green Bay",
+    "region": "Wisconsin",
+    "pays": "États-Unis",
+    "lon": -87.98542,
+    "lat": 44.52071,
+    "nom": "City of Green Bay, Wisconsin, États-Unis"
+   },
+   {
+    "ville": "Bowling Green",
+    "region": "Kentucky",
+    "pays": "États-Unis",
+    "lon": -86.448058,
+    "lat": 36.984763,
+    "nom": "Bowling Green, Kentucky, États-Unis"
+   },
+   {
+    "ville": "City of Bowling Green",
+    "region": "Kentucky",
+    "pays": "États-Unis",
+    "lon": -86.43741,
+    "lat": 36.97228,
+    "nom": "City of Bowling Green, Kentucky, États-Unis"
+   },
+   {
+    "ville": "Bowling Green",
+    "region": "Ohio",
+    "pays": "États-Unis",
+    "lon": -83.65132,
+    "lat": 41.37477,
+    "nom": "Bowling Green, Ohio, États-Unis"
+   },
+   {
+    "ville": "City of Bowling Green",
+    "region": "Ohio",
+    "pays": "États-Unis",
+    "lon": -83.64996,
+    "lat": 41.37718,
+    "nom": "City of Bowling Green, Ohio, États-Unis"
+   },
+   {
+    "ville": "Wood Green",
+    "region": "Greater London",
+    "pays": "Royaume-Uni",
+    "lon": -0.11667,
+    "lat": 51.6,
+    "nom": "Wood Green, Greater London, Royaume-Uni"
+   },
+   {
+    "ville": "Green",
+    "region": "Ohio",
+    "pays": "États-Unis",
+    "lon": -81.48317,
+    "lat": 40.94589,
+    "nom": "Green, Ohio, États-Unis"
+   }
+  ]
+ }
+}

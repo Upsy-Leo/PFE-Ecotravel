@@ -1,0 +1,32 @@
+{
+ "adresse": "https://api.heigit.org/vroom/optimization",
+ "corps_envoye": {
+  "jobs": [
+   {
+    "id": 1,
+    "location": [
+     2.14319,
+     48.805711
+    ]
+   }
+  ],
+  "vehicles": [
+   {
+    "id": 1,
+    "profile": "driving-car",
+    "start": [
+     2.342865,
+     48.858705
+    ],
+    "end": [
+     2.342865,
+     48.858705
+    ]
+   }
+  ]
+ },
+ "code_http": 404,
+ "duree_s": 0.56,
+ "entetes_quota": {},
+ "reponse": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx/1.31.9</center>\r\n</body>\r\n</html>\r\n"
+}

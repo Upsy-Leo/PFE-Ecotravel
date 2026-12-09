@@ -1,0 +1,87 @@
+{
+ "demande": {
+  "depart": "Brest",
+  "arrivee": "Lyon",
+  "date": "2026-12-16"
+ },
+ "code_http": 200,
+ "reponse": {
+  "a_preciser": {
+   "depart": [
+    {
+     "ville": "Brest",
+     "region": "Brest",
+     "pays": "Biélorussie",
+     "lon": 23.68775,
+     "lat": 52.09755,
+     "nom": "Brest, Biélorussie",
+     "source": "OpenRouteService"
+    },
+    {
+     "ville": "Brest",
+     "region": "Finistère",
+     "pays": "France",
+     "lon": -4.484974,
+     "lat": 48.404244,
+     "nom": "Brest, Finistère, France",
+     "source": "OpenRouteService"
+    },
+    {
+     "ville": "Brest",
+     "region": "République serbe de Bosnie",
+     "pays": "Bosnie-Herzégovine",
+     "lon": 19.03763,
+     "lat": 43.65482,
+     "nom": "Brest, République serbe de Bosnie, Bosnie-Herzégovine",
+     "source": "OpenRouteService"
+    },
+    {
+     "ville": "Brest",
+     "region": "Nišava",
+     "pays": "Serbie",
+     "lon": 21.72972,
+     "lat": 43.27944,
+     "nom": "Brest, Nišava, Serbie",
+     "source": "OpenRouteService"
+    },
+    {
+     "ville": "Brest",
+     "region": "Tchoutcher Sandevo",
+     "pays": "Macédoine du Nord",
+     "lon": 21.47664,
+     "lat": 42.19873,
+     "nom": "Brest, Tchoutcher Sandevo, Macédoine du Nord",
+     "source": "OpenRouteService"
+    },
+    {
+     "ville": "Brest",
+     "region": "Nouveau-Brunswick",
+     "pays": "Canada",
+     "lon": -65.00319,
+     "lat": 46.46349,
+     "nom": "Brest, Nouveau-Brunswick, Canada",
+     "source": "OpenRouteService"
+    },
+    {
+     "ville": "Brest",
+     "region": "Comitat d'Istrie",
+     "pays": "Croatie",
+     "lon": 14.00639,
+     "lat": 45.45389,
+     "nom": "Brest, Comitat d'Istrie, Croatie",
+     "source": "OpenRouteService"
+    },
+    {
+     "ville": "Brest",
+     "region": "Municipalité de Chtip",
+     "pays": "Macédoine du Nord",
+     "lon": 22.32435,
+     "lat": 41.60639,
+     "nom": "Brest, Municipalité de Chtip, Macédoine du Nord",
+     "source": "OpenRouteService"
+    }
+   ]
+  },
+  "date": "2026-12-16"
+ }
+}

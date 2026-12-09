@@ -1,0 +1,14 @@
+{
+ "adresse": "https://api.heigit.org/openelevationservice/elevation/point",
+ "corps_envoye": {
+  "format_in": "point",
+  "geometry": [
+   2.342865,
+   48.858705
+  ]
+ },
+ "code_http": 404,
+ "duree_s": 0.36,
+ "entetes_quota": {},
+ "reponse": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx/1.31.9</center>\r\n</body>\r\n</html>\r\n"
+}

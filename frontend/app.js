@@ -446,7 +446,7 @@ function construireOption(option, badges, reponse, choix) {
   // En-tête : pictogramme, nom du mode, badges éventuels.
   const tete = creer("div", "option-tete");
   const nom = creer("div", "option-nom");
-  nom.append(creer("h4", "", mode.nom));
+  nom.append(creer("h3", "", mode.nom));
   if (badges.length) {
     const liste = creer("ul", "badges");
     badges.forEach((badge) => liste.append(creer("li", "badge", badge)));
@@ -716,7 +716,7 @@ function construireSegment(segment, rang, reponse) {
   const trajet = `${segment.depart.ville} → ${segment.arrivee.ville}`;
 
   const bloc = creer("section", "segment");
-  const titre = creer("h3", "", plusieurs ? `Segment ${rang + 1} : ${trajet}` : "Les options");
+  const titre = creer("h2", "", plusieurs ? `Segment ${rang + 1} : ${trajet}` : "Les options");
   titre.id = `titre-segment-${rang}`;
   bloc.setAttribute("aria-labelledby", titre.id);
   bloc.append(titre);
@@ -734,7 +734,7 @@ function construireSegment(segment, rang, reponse) {
   const absents = Object.entries(segment.sans_option || {});
   if (absents.length || !options.length) {
     const encart = creer("div", "carte");
-    encart.append(creer("h4", "", options.length ? "Modes sans option pour ce trajet" : "Aucune option pour ce trajet"));
+    encart.append(creer("h3", "", options.length ? "Modes sans option pour ce trajet" : "Aucune option pour ce trajet"));
     const lignes = creer("ul", "liste");
     for (const [mode, raison] of absents) {
       const ligne = creer("li");
@@ -825,7 +825,7 @@ async function comparer(parametres) {
     donnees = await reponse.json();
   } catch (erreur) {
     console.error("Appel de /comparer impossible :", erreur);
-    afficherErreur("Le serveur ne répond pas. Vérifiez qu'il est lancé (python -m backend.serveur), puis réessayez.");
+    afficherErreur("Le site ne répond pas pour le moment. Vérifiez votre connexion, puis réessayez dans une minute : après une période sans visite, le site met un moment à redémarrer.");
     bouton.disabled = false;
     return;
   }

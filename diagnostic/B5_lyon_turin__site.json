@@ -1,0 +1,187 @@
+{
+ "date": "2026-12-16",
+ "duree_totale_s": 2.92,
+ "reponse_du_site": {
+  "depart": {
+   "nom": "Lyon, France",
+   "ville": "Lyon",
+   "lon": 4.840823,
+   "lat": 45.752181,
+   "source": "OpenRouteService (ville choisie dans la liste proposée)"
+  },
+  "arrivee": {
+   "nom": "Turin, Italie",
+   "ville": "Turin",
+   "lon": 7.652514,
+   "lat": 45.059405,
+   "source": "OpenRouteService (ville choisie dans la liste proposée)"
+  },
+  "date": "2026-12-16",
+  "options": [
+   {
+    "mode": "avion",
+    "distance_km": 207.96661953231612,
+    "duree_min": 294.17954224083974,
+    "prix_min": 12,
+    "prix_max": 62,
+    "type_prix": "indicatif",
+    "co2_kg": 46.62611609914527,
+    "intensite_g_pkm": 224.2,
+    "niveau": "E",
+    "incertitude": [
+     30.155159832185838,
+     60.310319664371676
+    ],
+    "source": {
+     "distance": "Vol d'oiseau entre les aéroports LYS et TRN, les plus proches de chaque ville",
+     "duree": "Barème (à valider) : trajets vers et depuis l'aéroport, temps d'aéroport, vol direct",
+     "prix": "Barème de prix au km (à valider)",
+     "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : Avion trajet court, traînées de condensation incluses (à valider)"
+    },
+    "co2_indicatif": {
+     "co2_kg": 90.656,
+     "intensite_g_pkm": 435.9161109791126,
+     "source": "Travel Impact Model (Google), vol typique, classe économique, sans les traînées de condensation"
+    },
+    "remarques": [
+     "Vol direct non vérifié : aucune de nos sources ne dit si un vol direct relie ces deux aéroports. La durée et le prix sont ceux d'un vol direct ; avec une escale, comptez davantage."
+    ],
+    "reperes": {
+     "niveau_libelle": "très élevé",
+     "rang_co2": 4,
+     "classement": "4e option sur 4 : la plus émettrice.",
+     "comparaison": "Option la plus émettrice : 79 fois plus de CO₂ que le train sur ce trajet.",
+     "part_budget_pct": null
+    }
+   },
+   {
+    "mode": "train",
+    "distance_km": 255.87294142907325,
+    "duree_min": 269.0,
+    "prix_min": 10,
+    "prix_max": 69,
+    "type_prix": "indicatif",
+    "co2_kg": 0.5885077652868684,
+    "intensite_g_pkm": 2.3,
+    "niveau": "A",
+    "incertitude": [
+     0.5117458828581465,
+     7.676188242872198
+    ],
+    "source": {
+     "distance": "Barème (à valider) : vol d'oiseau × coefficient de détour",
+     "duree": "Transitous",
+     "prix": "Barème de prix au km (à valider)",
+     "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : TGV (à valider)"
+    },
+    "co2_indicatif": null,
+    "remarques": [],
+    "reperes": {
+     "niveau_libelle": "très faible",
+     "rang_co2": 1,
+     "classement": "1re option sur 4 : la moins émettrice.",
+     "comparaison": "Émet 79 fois moins de CO₂ que l'avion sur ce trajet.",
+     "part_budget_pct": null
+    }
+   },
+   {
+    "mode": "bus",
+    "distance_km": 279.1341179226253,
+    "duree_min": 287.0,
+    "prix_min": 6,
+    "prix_max": 22,
+    "type_prix": "indicatif",
+    "co2_kg": 9.250504667955804,
+    "intensite_g_pkm": 33.14,
+    "niveau": "B",
+    "incertitude": [
+     9.239339303238898,
+     10.495442833890714
+    ],
+    "source": {
+     "distance": "Barème (à valider) : vol d'oiseau × coefficient de détour",
+     "duree": "Transitous",
+     "prix": "Barème de prix au km (à valider)",
+     "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : Autocar thermique (à valider)"
+    },
+    "co2_indicatif": null,
+    "remarques": [],
+    "reperes": {
+     "niveau_libelle": "faible",
+     "rang_co2": 2,
+     "classement": "2e option sur 4, de la moins à la plus émettrice.",
+     "comparaison": "Émet 5 fois moins de CO₂ que l'avion sur ce trajet.",
+     "part_budget_pct": null
+    }
+   },
+   {
+    "mode": "voiture",
+    "distance_km": 301.9718,
+    "duree_min": 210.78,
+    "prix_min": 30,
+    "prix_max": 85,
+    "type_prix": "indicatif",
+    "co2_kg": 33.386002208,
+    "intensite_g_pkm": 110.56,
+    "niveau": "C",
+    "incertitude": [
+     30.197179999999996,
+     66.43379599999999
+    ],
+    "source": {
+     "distance": "OpenRouteService",
+     "duree": "OpenRouteService",
+     "prix": "Barème de prix au km (à valider)",
+     "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : Voiture thermique, une personne à bord (à valider)"
+    },
+    "co2_indicatif": null,
+    "remarques": [],
+    "reperes": {
+     "niveau_libelle": "moyen",
+     "rang_co2": 3,
+     "classement": "3e option sur 4, de la moins à la plus émettrice.",
+     "comparaison": "Émet 28 % de CO₂ en moins que l'avion sur ce trajet.",
+     "part_budget_pct": null
+    }
+   }
+  ],
+  "niveaux": [
+   {
+    "lettre": "A",
+    "libelle": "très faible",
+    "en_dessous_de": 10
+   },
+   {
+    "lettre": "B",
+    "libelle": "faible",
+    "en_dessous_de": 50
+   },
+   {
+    "lettre": "C",
+    "libelle": "moyen",
+    "en_dessous_de": 120
+   },
+   {
+    "lettre": "D",
+    "libelle": "élevé",
+    "en_dessous_de": 200
+   },
+   {
+    "lettre": "E",
+    "libelle": "très élevé",
+    "en_dessous_de": null
+   }
+  ],
+  "budget_carbone": null,
+  "sans_option": {},
+  "facteurs": {
+   "source": "API Impact CO2 (ADEME)",
+   "date": "2026-11-24"
+  },
+  "avertissements": [
+   "La date ne sert qu'à la durée en train et en bus. Prix, CO2 et durées en voiture et en avion n'en dépendent pas.",
+   "Les prix sont indicatifs : ce sont des fourchettes, pas des tarifs à la date demandée.",
+   "Facteurs d'émission et barèmes sont provisoires (« à valider »)."
+  ]
+ }
+}

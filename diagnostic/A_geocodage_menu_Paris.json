@@ -1,0 +1,255 @@
+{
+ "adresse": "https://api.heigit.org/pelias/v1/autocomplete?text=Paris&size=10&layers=locality&lang=fr",
+ "corps_envoye": null,
+ "code_http": 200,
+ "duree_s": 0.55,
+ "entetes_quota": {
+  "X-Ratelimit-Limit": "3000",
+  "X-Ratelimit-Remaining": "2970",
+  "X-Ratelimit-Reset": "1796834808"
+ },
+ "reponse": {
+  "geocoding": {
+   "version": "0.2",
+   "attribution": "https://openrouteservice.org/terms-of-service/#attribution-geocode",
+   "query": {
+    "text": "Paris",
+    "parser": "pelias",
+    "parsed_text": {
+     "subject": "Paris",
+     "locality": "Paris"
+    },
+    "size": 10,
+    "layers": [
+     "locality"
+    ],
+    "private": false,
+    "lang": {
+     "name": "French",
+     "iso6391": "fr",
+     "iso6393": "fra",
+     "via": "querystring",
+     "defaulted": false
+    },
+    "querySize": 20
+   },
+   "engine": {
+    "name": "Pelias",
+    "author": "Mapzen",
+    "version": "1.0"
+   },
+   "timestamp": 1796827573130
+  },
+  "type": "FeatureCollection",
+  "features": [
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      2.342865,
+      48.858705
+     ]
+    },
+    "properties": {
+     "id": "101751119",
+     "gid": "whosonfirst:locality:101751119",
+     "layer": "locality",
+     "source": "whosonfirst",
+     "source_id": "101751119",
+     "name": "Paris",
+     "accuracy": "centroid",
+     "country": "France",
+     "country_gid": "whosonfirst:country:85633147",
+     "country_a": "FRA",
+     "macroregion": "Île-De-France",
+     "macroregion_gid": "whosonfirst:macroregion:404227465",
+     "region": "Paris",
+     "region_gid": "whosonfirst:region:85683497",
+     "region_a": "VP",
+     "localadmin": "Paris",
+     "localadmin_gid": "whosonfirst:localadmin:1159322569",
+     "locality": "Paris",
+     "locality_gid": "whosonfirst:locality:101751119",
+     "continent": "Europe",
+     "continent_gid": "whosonfirst:continent:102191581",
+     "label": "Paris, France",
+     "addendum": {
+      "concordances": {
+       "dbp:id": "Paris",
+       "fb:id": "en.paris",
+       "fct:id": "0a65c8b6-8f76-11e1-848f-cfd5bf3ef515",
+       "gn:id": 2988507,
+       "gp:id": 615702,
+       "loc:id": "n79058874",
+       "ne:id": 1159151613,
+       "nyt:id": "N38451885616396959731",
+       "qs:id": 783857,
+       "qs_pg:id": 783857,
+       "wd:id": "Q90",
+       "wk:page": "Paris"
+      }
+     }
+    },
+    "bbox": [
+     2.224225,
+     48.815607,
+     2.469769,
+     48.902008
+    ]
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -95.561576,
+      33.659317
+     ]
+    },
+    "properties": {
+     "id": "101725293",
+     "gid": "whosonfirst:locality:101725293",
+     "layer": "locality",
+     "source": "whosonfirst",
+     "source_id": "101725293",
+     "name": "Paris",
+     "accuracy": "centroid",
+     "country": "États-Unis",
+     "country_gid": "whosonfirst:country:85633793",
+     "country_a": "USA",
+     "region": "Texas",
+     "region_gid": "whosonfirst:region:85688753",
+     "region_a": "TX",
+     "county": "comté de Lamar",
+     "county_gid": "whosonfirst:county:102080701",
+     "locality": "Paris",
+     "locality_gid": "whosonfirst:locality:101725293",
+     "continent": "Amérique du Nord",
+     "continent_gid": "whosonfirst:continent:102191575",
+     "label": "Paris, TX, USA",
+     "addendum": {
+      "concordances": {
+       "dbp:id": "Paris%2C_Texas",
+       "fb:id": "en.paris_texas",
+       "fct:id": "08c9c796-8f76-11e1-848f-cfd5bf3ef515",
+       "fips:code": "4855080",
+       "gn:id": 4717560,
+       "gp:id": 2468279,
+       "nyt:id": "60884200120407807261",
+       "qs_pg:id": 1049735,
+       "wd:id": "Q830149",
+       "wk:page": "Paris, Texas"
+      }
+     }
+    },
+    "bbox": [
+     -95.627928,
+     33.62054,
+     -95.435455,
+     33.738378
+    ]
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -95.54435,
+      33.66855
+     ]
+    },
+    "properties": {
+     "id": "7174050",
+     "gid": "geonames:locality:7174050",
+     "layer": "locality",
+     "source": "geonames",
+     "source_id": "7174050",
+     "name": "City of Paris",
+     "accuracy": "centroid",
+     "country": "États-Unis",
+     "country_gid": "whosonfirst:country:85633793",
+     "country_a": "USA",
+     "region": "Texas",
+     "region_gid": "whosonfirst:region:85688753",
+     "region_a": "TX",
+     "county": "comté de Lamar",
+     "county_gid": "whosonfirst:county:102080701",
+     "county_a": "LR",
+     "locality": "City of Paris",
+     "locality_gid": "geonames:locality:7174050",
+     "continent": "Amérique du Nord",
+     "continent_gid": "whosonfirst:continent:102191575",
+     "label": "City of Paris, TX, USA",
+     "addendum": {
+      "geonames": {
+       "feature_code": "ADM3"
+      }
+     }
+    }
+   },
+   {
+    "type": "Feature",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      2.195381,
+      48.965549
+     ]
+    },
+    "properties": {
+     "id": "101750039",
+     "gid": "whosonfirst:locality:101750039",
+     "layer": "locality",
+     "source": "whosonfirst",
+     "source_id": "101750039",
+     "name": "Cormeilles-en-Parisis",
+     "accuracy": "centroid",
+     "country": "France",
+     "country_gid": "whosonfirst:country:85633147",
+     "country_a": "FRA",
+     "macroregion": "Île-De-France",
+     "macroregion_gid": "whosonfirst:macroregion:404227465",
+     "region": "Val-d'Oise",
+     "region_gid": "whosonfirst:region:85683451",
+     "region_a": "VO",
+     "macrocounty": "Argenteuil",
+     "macrocounty_gid": "whosonfirst:macrocounty:404227795",
+     "county": "Cormeilles-En-Parisis",
+     "county_gid": "whosonfirst:county:102065075",
+     "localadmin": "Cormeilles-en-Parisis",
+     "localadmin_gid": "whosonfirst:localadmin:404424501",
+     "locality": "Cormeilles-en-Parisis",
+     "locality_gid": "whosonfirst:locality:101750039",
+     "continent": "Europe",
+     "continent_gid": "whosonfirst:continent:102191581",
+     "label": "Cormeilles-en-Parisis, France",
+     "addendum": {
+      "concordances": {
+       "fct:id": "0a3f5d2a-8f76-11e1-848f-cfd5bf3ef515",
+       "gn:id": 3023645,
+       "gp:id": 55863457,
+       "qs:id": 889815,
+       "qs_pg:id": 889815,
+       "wd:id": "Q841957",
+       "wk:page": "Cormeilles-en-Parisis"
+      }
+     }
+    },
+    "bbox": [
+     2.17314148979,
+     48.9496409527,
+     2.22875423939,
+     48.9904741501
+    ]
+   },
+   "… [tronqué : 10 éléments, 4 gardés]"
+  ],
+  "bbox": [
+   -95.627928,
+   18.48583,
+   5.70136082055,
+   48.9904741501
+  ]
+ }
+}

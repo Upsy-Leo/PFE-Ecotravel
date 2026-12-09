@@ -1,0 +1,113 @@
+{
+ "adresse": "https://api.heigit.org/openrouteservice/v2/directions/driving-car",
+ "corps_envoye": {
+  "coordinates": [
+   [
+    -1.145036,
+    46.162651
+   ],
+   [
+    2.371848,
+    51.037301
+   ]
+  ]
+ },
+ "issue": "réponse",
+ "reponse": {
+  "bbox": [
+   -1.145071,
+   46.162004,
+   3.103537,
+   "… [tronqué : 4 éléments, 3 gardés]"
+  ],
+  "metadata": {
+   "query": {
+    "coordinates": [
+     [
+      -1.145036,
+      46.162651
+     ],
+     [
+      2.371848,
+      51.037301
+     ]
+    ],
+    "format": "json",
+    "profile": "driving-car",
+    "profileName": "driving-car"
+   },
+   "attribution": "openrouteservice.org | OpenStreetMap contributors",
+   "engine": {
+    "build_date": "2026-12-09T13:37:50Z",
+    "graph_date": "2026-12-08T22:44:56Z",
+    "osm_date": "2026-12-06T00:00:00Z",
+    "version": "10.2.0"
+   },
+   "service": "routing",
+   "system_message": "Please note that the URL api.openrouteservice.org has been deprecated. All information available at ask.openrouteservice.org",
+   "timestamp": 1796827643495
+  },
+  "routes": [
+   {
+    "bbox": [
+     -1.145071,
+     46.162004,
+     3.103537,
+     "… [tronqué : 4 éléments, 3 gardés]"
+    ],
+    "geometry": "obwxGts~E\\qHFEx@?Cg@K}@[_B?k@?Q@qCF_@AODOCSGCE?WW_BkE_AeCAc@DI@QCIQ[IYKSOAQO[i@gCiHAMGKCCOBCBcADcGl@m@H]LSi@Qk@{F{Vc@mBe@qB]uAcCsKi@}Ba@eBuAcGEOk@eCuAiG}@{DWqAMk@GUEWuAwGw@wDqAmGiAkF}@mEcF_WQ{@Oq@y@eEu@oDmBwJgFaWwDmRsNqs@qCkNWqAm@{C_CiMcEcUmBwJy@yCyAwEmAeDoAuCq@uAeAsBu@sAw_@qm@uBkD}@eB{BuE{@oBmA}CoByFiBiG{@eDw@kDw@aEaAmGw@qGg@yFeA}NK}AcDgd@_@mEYiCm@gEs@gEwCaOs@mE]uC[kD]oFe@qMQuDUgEo@iH{@gHg@gDgAgGqAaGoAyEuAsEm@iBsAsDwEoLcGkOaBsEyAsE_AkD]yAeAwE_SibAgAiFsQu}@oK_i@cTifA{i@cpCoAgGwGgWmAkGu@{Ea@oD[iC… [tronqué : 17173 caractères]",
+    "segments": [
+     {
+      "distance": 764109.1,
+      "duration": 26892.9,
+      "steps": [
+       {
+        "distance": 119.0,
+        "duration": 28.6,
+        "instruction": "Head east on Rue Saint-François",
+        "name": "Rue Saint-François",
+        "type": 11,
+        "way_points": [
+         0,
+         1
+        ]
+       },
+       {
+        "distance": 36.9,
+        "duration": 8.9,
+        "instruction": "Turn right onto Rue Saint-François",
+        "name": "Rue Saint-François",
+        "type": 1,
+        "way_points": [
+         1,
+         3
+        ]
+       },
+       {
+        "distance": 179.5,
+        "duration": 43.1,
+        "instruction": "Turn left onto Rue Gambetta",
+        "name": "Rue Gambetta",
+        "type": 0,
+        "way_points": [
+         3,
+         11
+        ]
+       },
+       "… [tronqué : 42 éléments, 3 gardés]"
+      ]
+     }
+    ],
+    "summary": {
+     "distance": 764109.1,
+     "duration": 26892.9
+    },
+    "way_points": [
+     0,
+     4552
+    ]
+   }
+  ]
+ },
+ "duree_s": 0.86
+}

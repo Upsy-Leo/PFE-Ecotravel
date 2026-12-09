@@ -1,0 +1,88 @@
+{
+ "adresse": "https://api.heigit.org/openrouteservice/v2/isochrones/driving-car",
+ "corps_envoye": {
+  "locations": [
+   [
+    2.342865,
+    48.858705
+   ]
+  ],
+  "range": [
+   600
+  ]
+ },
+ "code_http": 200,
+ "duree_s": 0.35,
+ "entetes_quota": {
+  "X-Ratelimit-Limit": "500",
+  "X-Ratelimit-Remaining": "499",
+  "X-Ratelimit-Reset": "1796914232"
+ },
+ "reponse": {
+  "bbox": [
+   2.315115,
+   48.831615,
+   2.384073,
+   "… [tronqué : 4 éléments, 3 gardés]"
+  ],
+  "features": [
+   {
+    "geometry": {
+     "coordinates": [
+      [
+       [
+        2.315152,
+        48.861072
+       ],
+       [
+        2.318087,
+        48.858989
+       ],
+       [
+        2.318598,
+        48.850811
+       ],
+       "… [tronqué : 55 éléments, 3 gardés]"
+      ]
+     ],
+     "type": "Polygon"
+    },
+    "properties": {
+     "center": [
+      2.3426880519008897,
+      48.85842203408509
+     ],
+     "group_index": 0,
+     "value": 600.0
+    },
+    "type": "Feature"
+   }
+  ],
+  "metadata": {
+   "query": {
+    "locations": [
+     [
+      2.342865,
+      48.858705
+     ]
+    ],
+    "profile": "driving-car",
+    "profileName": "driving-car",
+    "range": [
+     600.0
+    ]
+   },
+   "attribution": "openrouteservice.org | OpenStreetMap contributors",
+   "engine": {
+    "build_date": "2026-12-09T13:37:50Z",
+    "graph_date": "2026-12-08T22:44:56Z",
+    "osm_date": "2026-12-06T00:00:00Z",
+    "version": "10.2.0"
+   },
+   "service": "isochrones",
+   "system_message": "Please note that the URL api.openrouteservice.org has been deprecated. All information available at ask.openrouteservice.org",
+   "timestamp": 1796827832932
+  },
+  "type": "FeatureCollection"
+ }
+}

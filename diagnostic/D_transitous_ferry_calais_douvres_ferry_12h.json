@@ -1,0 +1,56 @@
+{
+ "adresse": "https://api.transitous.org/api/v6/plan?fromPlace=50.953617%2C1.871361&toPlace=51.1279%2C1.3089&time=2026-12-16T05%3A00%3A00Z&searchWindow=43200&transitModes=FERRY",
+ "corps_envoye": null,
+ "code_http": 200,
+ "duree_s": 0.37,
+ "entetes_quota": {},
+ "reponse": {
+  "requestParameters": {},
+  "debugOutput": {
+   "algorithm": 1,
+   "direct": 0,
+   "execute_time": 12,
+   "fares": 0,
+   "fastest_direct": 0,
+   "fp_update_prevented_by_lower_bound": 0,
+   "gpu_supported": 1,
+   "gpu_used": 1,
+   "interval_extensions": 0,
+   "lb_time": 0,
+   "n_dest_offsets": 44,
+   "n_earliest_arrival_updated_by_footpath": 0,
+   "n_earliest_arrival_updated_by_route": 0,
+   "n_earliest_trip_calls": 0,
+   "n_events_skipped_by_early_termination": 0,
+   "n_execute_bwd": 0,
+   "n_execute_fwd": 1,
+   "n_footpaths_visited": 0,
+   "n_routes_visited": 0,
+   "n_routing_time": 0,
+   "n_start_offsets": 28,
+   "n_td_dest_offsets": 0,
+   "n_td_start_offsets": 0,
+   "prepare": 2,
+   "prepare_backward_WALK": 1,
+   "prepare_forward_WALK": 1,
+   "route_update_prevented_by_lower_bound": 0,
+   "search_interval_reduction_by_early_termination": 0
+  },
+  "from": {
+   "name": "START",
+   "lat": 50.953617,
+   "lon": 1.871361,
+   "vertexType": "NORMAL"
+  },
+  "to": {
+   "name": "END",
+   "lat": 51.1279,
+   "lon": 1.3089,
+   "vertexType": "NORMAL"
+  },
+  "direct": [],
+  "itineraries": [],
+  "previousPageCursor": "EARLIER|1797397200",
+  "nextPageCursor": "LATER|1797397200"
+ }
+}

@@ -1,0 +1,627 @@
+{
+ "adresse": "https://api.heigit.org/openrouteservice/v2/directions/driving-car",
+ "corps_envoye": {
+  "coordinates": [
+   [
+    1.871361,
+    50.953617
+   ],
+   [
+    1.3089,
+    51.1279
+   ]
+  ],
+  "extra_info": [
+   "waytype",
+   "waycategory"
+  ],
+  "language": "fr"
+ },
+ "code_http": 200,
+ "duree_s": 0.57,
+ "entetes_quota": {
+  "X-Ratelimit-Limit": "2000",
+  "X-Ratelimit-Remaining": "1949",
+  "X-Ratelimit-Reset": "1796834808"
+ },
+ "reponse": {
+  "bbox": [
+   1.30881,
+   50.953555,
+   1.876228,
+   51.129928
+  ],
+  "metadata": {
+   "query": {
+    "coordinates": [
+     [
+      1.871361,
+      50.953617
+     ],
+     [
+      1.3089,
+      51.1279
+     ]
+    ],
+    "extra_info": [
+     "waytype",
+     "waycategory"
+    ],
+    "format": "json",
+    "language": "fr",
+    "profile": "driving-car",
+    "profileName": "driving-car"
+   },
+   "attribution": "openrouteservice.org | OpenStreetMap contributors",
+   "engine": {
+    "build_date": "2026-12-09T13:37:50Z",
+    "graph_date": "2026-12-08T22:44:56Z",
+    "osm_date": "2026-12-06T00:00:00Z",
+    "version": "10.2.0"
+   },
+   "service": "routing",
+   "system_message": "Please note that the URL api.openrouteservice.org has been deprecated. All information available at ask.openrouteservice.org",
+   "timestamp": 1796827844916
+  },
+  "routes": [
+   {
+    "bbox": [
+     1.30881,
+     50.953555,
+     1.876228,
+     51.129928
+    ],
+    "extras": {
+     "waytype": {
+      "summary": [
+       {
+        "value": 9.0,
+        "distance": 41981.4,
+        "amount": 84.71
+       },
+       {
+        "value": 3.0,
+        "distance": 3762.1,
+        "amount": 7.59
+       },
+       {
+        "value": 2.0,
+        "distance": 2110.5,
+        "amount": 4.26
+       },
+       {
+        "value": 1.0,
+        "distance": 1706.6,
+        "amount": 3.44
+       }
+      ],
+      "values": [
+       [
+        0,
+        5,
+        3
+       ],
+       [
+        5,
+        76,
+        2
+       ],
+       [
+        76,
+        154,
+        3
+       ],
+       [
+        154,
+        191,
+        9
+       ],
+       [
+        191,
+        275,
+        3
+       ],
+       [
+        275,
+        327,
+        1
+       ]
+      ]
+     },
+     "waycategory": {
+      "summary": [
+       {
+        "value": 10.0,
+        "distance": 41981.4,
+        "amount": 84.71
+       },
+       {
+        "value": 0.0,
+        "distance": 7579.1,
+        "amount": 15.29
+       }
+      ],
+      "values": [
+       [
+        0,
+        154,
+        0
+       ],
+       [
+        154,
+        191,
+        10
+       ],
+       [
+        191,
+        327,
+        0
+       ]
+      ]
+     }
+    },
+    "geometry": "uz~uHcmlJm@Vo@wEmA_JIq@iAgIaEr@qAX}AVaEn@{@FCg@E}@A]WI}BgBUI_BGiAE]D{EvBUJYRy@z@[T[JwHvAaFbAg@De@A[GkBw@U?UFMLOXm@lAOXqAfBWNKBUCMGoB}Ay@w@m@k@sAoA]e@g@g@KSEUK{@Oi@Ym@a@]WIWEWBWFULSRQXO\\ERKr@APAf@Bf@Lz@J^R^TXVNZHd@?BAPERHV\\Tb@`DjEb@dBJl@h@vFA`ACP?PDTHJN^b@t@Rc@DQH{@HSFCX@HHHLR~@?BB`AAz@?f@DlAj@hEnA`I… [tronqué : 975 caractères]",
+    "segments": [
+     {
+      "distance": 49560.5,
+      "duration": 8827.9,
+      "steps": [
+       {
+        "distance": 26.4,
+        "duration": 6.3,
+        "instruction": "Démarrez en direction du Nord sur Rue Pascal",
+        "name": "Rue Pascal",
+        "type": 11,
+        "way_points": [
+         0,
+         1
+        ]
+       },
+       {
+        "distance": 351.3,
+        "duration": 84.3,
+        "instruction": "Tournez à droite sur Rue Anatole France",
+        "name": "Rue Anatole France",
+        "type": 1,
+        "way_points": [
+         1,
+         5
+        ]
+       },
+       {
+        "distance": 352.1,
+        "duration": 28.2,
+        "instruction": "Tournez à gauche sur Rue de Phalsbourg, D 119",
+        "name": "Rue de Phalsbourg, D 119",
+        "type": 0,
+        "way_points": [
+         5,
+         10
+        ]
+       },
+       {
+        "distance": 46.7,
+        "duration": 12.5,
+        "instruction": "Tournez à droite sur Rue Mollien",
+        "name": "Rue Mollien",
+        "type": 1,
+        "way_points": [
+         10,
+         13
+        ]
+       },
+       {
+        "distance": 1043.5,
+        "duration": 120.1,
+        "instruction": "Tournez à gauche sur Rue du Nord, D 119",
+        "name": "Rue du Nord, D 119",
+        "type": 0,
+        "way_points": [
+         13,
+         39
+        ]
+       },
+       {
+        "distance": 6.4,
+        "duration": 1.5,
+        "exit_number": 1,
+        "instruction": "Entrez sur le rond-point et prenez la 1ère sortie sur Avenue du Commandant Cousteau",
+        "name": "Avenue du Commandant Cousteau",
+        "type": 7,
+        "way_points": [
+         39,
+         40
+        ]
+       },
+       {
+        "distance": 279.1,
+        "duration": 43.8,
+        "instruction": "Continuez tout droit sur Avenue du Commandant Cousteau",
+        "name": "Avenue du Commandant Cousteau",
+        "type": 6,
+        "way_points": [
+         40,
+         50
+        ]
+       },
+       {
+        "distance": 382.7,
+        "duration": 56.8,
+        "exit_number": 5,
+        "instruction": "Entrez sur le rond-point et prenez la 5ème sortie",
+        "name": "-",
+        "type": 7,
+        "way_points": [
+         50,
+         76
+        ]
+       },
+       {
+        "distance": 332.7,
+        "duration": 61.6,
+        "instruction": "Continuez tout droit",
+        "name": "-",
+        "type": 6,
+        "way_points": [
+         76,
+         84
+        ]
+       },
+       {
+        "distance": 28.5,
+        "duration": 10.3,
+        "exit_number": 1,
+        "instruction": "Entrez sur le rond-point et prenez la 1ère sortie",
+        "name": "-",
+        "type": 7,
+        "way_points": [
+         84,
+         88
+        ]
+       },
+       {
+        "distance": 42.0,
+        "duration": 10.1,
+        "instruction": "Continuez tout droit",
+        "name": "-",
+        "type": 6,
+        "way_points": [
+         88,
+         90
+        ]
+       },
+       {
+        "distance": 114.1,
+        "duration": 20.5,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 0,
+        "way_points": [
+         90,
+         100
+        ]
+       },
+       {
+        "distance": 594.6,
+        "duration": 107.0,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         100,
+         115
+        ]
+       },
+       {
+        "distance": 9.1,
+        "duration": 2.7,
+        "instruction": "Tournez à droite",
+        "name": "-",
+        "type": 1,
+        "way_points": [
+         115,
+         117
+        ]
+       },
+       {
+        "distance": 65.5,
+        "duration": 17.8,
+        "instruction": "Tournez à droite",
+        "name": "-",
+        "type": 13,
+        "way_points": [
+         117,
+         122
+        ]
+       },
+       {
+        "distance": 14.0,
+        "duration": 2.5,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         122,
+         123
+        ]
+       },
+       {
+        "distance": 13.6,
+        "duration": 2.4,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         123,
+         124
+        ]
+       },
+       {
+        "distance": 12.8,
+        "duration": 2.3,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         124,
+         125
+        ]
+       },
+       {
+        "distance": 12.6,
+        "duration": 2.3,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         125,
+         126
+        ]
+       },
+       {
+        "distance": 14.2,
+        "duration": 2.6,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         126,
+         127
+        ]
+       },
+       {
+        "distance": 13.2,
+        "duration": 2.4,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         127,
+         128
+        ]
+       },
+       {
+        "distance": 42.0,
+        "duration": 7.6,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         128,
+         129
+        ]
+       },
+       {
+        "distance": 14.3,
+        "duration": 2.6,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         129,
+         130
+        ]
+       },
+       {
+        "distance": 13.4,
+        "duration": 2.4,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         130,
+         131
+        ]
+       },
+       {
+        "distance": 14.3,
+        "duration": 2.6,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         131,
+         132
+        ]
+       },
+       {
+        "distance": 14.9,
+        "duration": 2.7,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         132,
+         133
+        ]
+       },
+       {
+        "distance": 13.5,
+        "duration": 2.4,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         133,
+         134
+        ]
+       },
+       {
+        "distance": 13.8,
+        "duration": 2.5,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         134,
+         135
+        ]
+       },
+       {
+        "distance": 15.1,
+        "duration": 2.7,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         135,
+         136
+        ]
+       },
+       {
+        "distance": 13.8,
+        "duration": 2.5,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         136,
+         137
+        ]
+       },
+       {
+        "distance": 13.9,
+        "duration": 2.5,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         137,
+         138
+        ]
+       },
+       {
+        "distance": 2.9,
+        "duration": 0.5,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         138,
+         139
+        ]
+       },
+       {
+        "distance": 12.1,
+        "duration": 2.9,
+        "instruction": "Tournez à droite",
+        "name": "-",
+        "type": 13,
+        "way_points": [
+         139,
+         140
+        ]
+       },
+       {
+        "distance": 65.9,
+        "duration": 15.8,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         140,
+         143
+        ]
+       },
+       {
+        "distance": 77.0,
+        "duration": 18.5,
+        "instruction": "Tournez à droite sur Ligne/Lane 203",
+        "name": "Ligne/Lane 203",
+        "type": 13,
+        "way_points": [
+         143,
+         145
+        ]
+       },
+       {
+        "distance": 7.6,
+        "duration": 2.7,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 0,
+        "way_points": [
+         145,
+         146
+        ]
+       },
+       {
+        "distance": 66.6,
+        "duration": 16.0,
+        "instruction": "Tournez à droite",
+        "name": "-",
+        "type": 1,
+        "way_points": [
+         146,
+         150
+        ]
+       },
+       {
+        "distance": 41305.2,
+        "duration": 7466.9,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 0,
+        "way_points": [
+         150,
+         180
+        ]
+       },
+       {
+        "distance": 413.9,
+        "duration": 74.5,
+        "instruction": "Tournez à droite sur Dover (UK) - Calais (F)",
+        "name": "Dover (UK) - Calais (F)",
+        "type": 13,
+        "way_points": [
+         180,
+         186
+        ]
+       },
+       {
+        "distance": 459.8,
+        "duration": 82.8,
+        "instruction": "Tournez à droite sur Dover (UK) - Calais (F)",
+        "name": "Dover (UK) - Calais (F)",
+        "type": 13,
+        "way_points": [
+         186,
+         191
+        ]
+       },
+       "… [tronqué : 55 éléments, 40 gardés]"
+      ]
+     }
+    ],
+    "summary": {
+     "distance": 49560.5,
+     "duration": 8827.9
+    },
+    "way_points": [
+     0,
+     327
+    ]
+   }
+  ]
+ }
+}

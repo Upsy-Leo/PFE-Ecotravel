@@ -16,12 +16,23 @@ Puis, dans un navigateur :
 - /reference renvoie les facteurs, seuils et barèmes (pour la page « Méthode et limites ») ;
 - toute autre adresse sert les fichiers du dossier frontend/ (index.html, style.css, app.js).
 
-Le serveur n'écoute que sur cet ordinateur (127.0.0.1). Il utilise le serveur web
-fourni avec Python : suffisant pour développer, pas pour une mise en ligne.
-Les clés restent ici, côté serveur : elles ne sont jamais envoyées au navigateur.
+Par défaut, le serveur n'écoute que sur cet ordinateur (127.0.0.1, port 8000).
+Chez un hébergeur, deux variables d'environnement changent cela :
+
+    HOTE=0.0.0.0    écouter les demandes venues d'Internet
+    PORT=10000      le port imposé par l'hébergeur (beaucoup le fournissent eux-mêmes)
+
+Les clés d'API se lisent dans le fichier .env (en local) ou dans les variables
+d'environnement (chez l'hébergeur). Elles restent ici, côté serveur : elles ne sont
+jamais envoyées au navigateur.
+
+Le serveur web est celui fourni avec Python : suffisant pour développer, pour des
+tests utilisateurs et pour une soutenance, pas pour un site très fréquenté.
 """
 
 import json
+import os
+import sys
 import traceback
 import urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -34,22 +45,41 @@ from backend.voyage import SEGMENTS_MAX
 RACINE = Path(__file__).parent.parent
 FICHIER_ENV = RACINE / ".env"
 DOSSIER_FRONTEND = RACINE / "frontend"
-ADRESSE = "127.0.0.1"
-PORT = 8000
+ADRESSE_LOCALE = "127.0.0.1"
+PORT_LOCAL = 8000
 LETTRES_MINIMUM = 3  # nombre de lettres à partir duquel des villes sont proposées
+LONGUEUR_MAXIMUM = 100  # nombre de caractères acceptés pour un nom de ville
+# Les variables attendues, dans .env ou dans l'environnement de l'hébergeur.
+# Attention : chez un hébergeur (Linux), majuscules et minuscules comptent.
+VARIABLES = ("TIM_API_Key", "ORS_API_Key", "IMPACT_API_Key", "TRANSITOUS_CONTACT")
+# En-têtes de sécurité envoyés avec chaque réponse.
+ENTETES_DE_SECURITE = {
+    # Le navigateur ne charge que ce qui vient du site lui-même : ni script, ni police,
+    # ni image d'un autre site. C'est aussi une garantie de vie privée (aucun traceur).
+    "Content-Security-Policy": "default-src 'self'",
+    "X-Content-Type-Options": "nosniff",  # ne pas deviner le type d'un fichier
+    "Referrer-Policy": "no-referrer",  # les autres sites ne savent pas d'où vient le visiteur
+}
 
 
-def lire_env(chemin=FICHIER_ENV):
-    """Lit le fichier .env et renvoie un dictionnaire {NOM: valeur}. Ne jamais l'afficher."""
+def lire_env(chemin=FICHIER_ENV, environnement=None):
+    """Renvoie les clés et réglages sous la forme {NOM: valeur}. Ne jamais l'afficher.
+
+    Deux endroits sont lus : le fichier .env (en local), puis les variables
+    d'environnement (chez l'hébergeur), qui l'emportent si les deux existent.
+    """
+    environnement = os.environ if environnement is None else environnement
     cles = {}
-    if not chemin.exists():
-        return cles
-    for ligne in chemin.read_text(encoding="utf-8").splitlines():
-        ligne = ligne.strip()
-        if not ligne or ligne.startswith("#") or "=" not in ligne:
-            continue
-        nom, valeur = ligne.split("=", 1)
-        cles[nom.strip()] = valeur.strip().strip("\"'")
+    if chemin.exists():
+        for ligne in chemin.read_text(encoding="utf-8").splitlines():
+            ligne = ligne.strip()
+            if not ligne or ligne.startswith("#") or "=" not in ligne:
+                continue
+            nom, valeur = ligne.split("=", 1)
+            cles[nom.strip()] = valeur.strip().strip("\"'")
+    for nom in VARIABLES:
+        if environnement.get(nom):
+            cles[nom] = environnement[nom]
     return cles
 
 
@@ -63,6 +93,8 @@ def repondre_a_comparer(parametres, cles):
         for champ in champs
         if champ in ("depart", "arrivee") or (parametres.get(champ) or "").strip()
     ]
+    if any(len(etape["nom"] or "") > LONGUEUR_MAXIMUM for etape in etapes):
+        return 400, {"erreur": f"Un nom de ville ne peut pas dépasser {LONGUEUR_MAXIMUM} caractères."}
     try:
         return 200, comparer_voyage(etapes, parametres.get("date"), cles)
     except ErreurDemande as erreur:
@@ -77,7 +109,7 @@ def repondre_a_lieux(parametres, cles):
     """Traite une demande /lieux?texte=Bre : villes proposées pendant la frappe."""
     texte = (parametres.get("texte") or "").strip()
     # Moins de 3 lettres : trop de villes possibles, on n'interroge pas la source (quota).
-    if len(texte) < LETTRES_MINIMUM or not cles.get("ORS_API_Key"):
+    if not LETTRES_MINIMUM <= len(texte) <= LONGUEUR_MAXIMUM or not cles.get("ORS_API_Key"):
         return 200, {"lieux": []}
     try:
         lieux = ors.suggerer_lieux(texte, cles["ORS_API_Key"])
@@ -104,14 +136,26 @@ def lire_reference():
 
 
 class Gestionnaire(SimpleHTTPRequestHandler):
+    # Une connexion qui n'envoie rien est fermée au bout de 30 secondes : sur Internet,
+    # elles s'accumuleraient sinon.
+    timeout = 30
+
     def __init__(self, *arguments, **options):
         super().__init__(*arguments, directory=str(DOSSIER_FRONTEND), **options)
+
+    def log_message(self, format, *arguments):
+        # Journal du serveur : l'heure et la demande, **sans l'adresse IP du visiteur**
+        # (le serveur fourni avec Python l'écrit par défaut). Le site n'enregistre ainsi
+        # aucune donnée personnelle ; voir « Vie privée » dans README.md.
+        print(f"[{self.log_date_time_string()}] {format % arguments}", file=sys.stderr)
 
     def end_headers(self):
         # « no-cache » : le navigateur doit vérifier à chaque fois que sa copie est à jour.
         # Sans cela, il peut garder un vieil app.js pendant des heures et l'utiliser avec
         # un serveur plus récent (constaté le 2026-11-24 : menu absent, comparaison en erreur).
         self.send_header("Cache-Control", "no-cache")
+        for nom, valeur in ENTETES_DE_SECURITE.items():
+            self.send_header(nom, valeur)
         super().end_headers()
 
     def do_GET(self):
@@ -151,13 +195,26 @@ class Serveur(ThreadingHTTPServer):
     allow_reuse_address = False
 
 
+def lire_adresse(environnement=None):
+    """Renvoie (hôte, port) : ceux de l'hébergeur s'il les fournit, sinon ceux du travail en local."""
+    environnement = os.environ if environnement is None else environnement
+    return environnement.get("HOTE") or ADRESSE_LOCALE, int(environnement.get("PORT") or PORT_LOCAL)
+
+
 def main():
+    hote, port = lire_adresse()
     try:
-        serveur = Serveur((ADRESSE, PORT), Gestionnaire)
+        serveur = Serveur((hote, port), Gestionnaire)
     except OSError:
-        print(f"Le port {PORT} est déjà utilisé : un autre serveur tourne sans doute déjà. Arrêtez-le (Ctrl+C) puis relancez.")
+        print(f"Le port {port} est déjà utilisé : un autre serveur tourne sans doute déjà. Arrêtez-le (Ctrl+C) puis relancez.")
         return
-    print(f"Serveur lancé : http://localhost:{PORT}/")
+    if hote == ADRESSE_LOCALE:
+        print(f"Serveur lancé : http://localhost:{port}/")
+    else:
+        print(f"Serveur lancé sur {hote}, port {port} (ouvert à Internet).")
+    manquantes = [nom for nom in ("ORS_API_Key", "TRANSITOUS_CONTACT", "TIM_API_Key") if not lire_env().get(nom)]
+    if manquantes:  # on écrit les noms, jamais les valeurs
+        print(f"Attention, variables absentes : {', '.join(manquantes)}. Voir README.md.")
     print("Ctrl+C pour l'arrêter.")
     try:
         serveur.serve_forever()

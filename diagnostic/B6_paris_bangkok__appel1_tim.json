@@ -1,0 +1,35 @@
+{
+ "adresse": "https://travelimpactmodel.googleapis.com/v1/flights:computeTypicalFlightEmissions?key=***",
+ "corps_envoye": {
+  "markets": [
+   {
+    "origin": "ORY",
+    "destination": "DMK"
+   }
+  ]
+ },
+ "issue": "réponse",
+ "reponse": {
+  "typicalFlightEmissions": [
+   {
+    "market": {
+     "origin": "ORY",
+     "destination": "DMK"
+    },
+    "emissionsGramsPerPax": {
+     "first": 3517747,
+     "business": 2814196,
+     "premiumEconomy": 1092303,
+     "economy": 768389
+    }
+   }
+  ],
+  "modelVersion": {
+   "major": 4,
+   "minor": 0,
+   "patch": 0,
+   "dated": "20261209"
+  }
+ },
+ "duree_s": 0.35
+}

@@ -1,0 +1,129 @@
+{
+ "date": "2027-01-08",
+ "reponse_du_site": {
+  "depart": {
+   "nom": "Paris, France",
+   "ville": "Paris",
+   "lon": 2.342865,
+   "lat": 48.858705,
+   "source": "OpenRouteService (ville choisie dans la liste proposée)"
+  },
+  "arrivee": {
+   "nom": "Lyon, France",
+   "ville": "Lyon",
+   "lon": 4.840823,
+   "lat": 45.752181,
+   "source": "OpenRouteService (ville choisie dans la liste proposée)"
+  },
+  "date": "2027-01-08",
+  "options": [
+   {
+    "mode": "avion",
+    "distance_km": 392.4574996032456,
+    "duree_min": 306.75846588203945,
+    "prix_min": 24,
+    "prix_max": 118,
+    "type_prix": "indicatif",
+    "co2_kg": 87.98897141104766,
+    "intensite_g_pkm": 224.2,
+    "niveau": "E",
+    "incertitude": [
+     56.906337442470615,
+     113.81267488494123
+    ],
+    "source": {
+     "distance": "Vol d'oiseau entre les aéroports ORY et LYS, les plus proches de chaque ville",
+     "duree": "Barème (à valider) : trajets vers et depuis l'aéroport, temps d'aéroport, vol direct",
+     "prix": "Barème de prix au km (à valider)",
+     "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : Avion trajet court, traînées de condensation incluses (à valider)"
+    },
+    "co2_indicatif": {
+     "co2_kg": 72.949,
+     "intensite_g_pkm": 185.87745188650413,
+     "source": "Travel Impact Model (Google), vol typique, classe économique, sans les traînées de condensation"
+    },
+    "remarques": [
+     "Vol direct non vérifié : aucune de nos sources ne dit si un vol direct relie ces deux aéroports. La durée et le prix sont ceux d'un vol direct ; avec une escale, comptez davantage."
+    ],
+    "reperes": {
+     "niveau_libelle": "très élevé",
+     "rang_co2": 2,
+     "classement": "2e option sur 2 : la plus émettrice.",
+     "comparaison": "Option la plus émettrice : 71 % de CO₂ en plus que la voiture sur ce trajet.",
+     "part_budget_pct": null
+    }
+   },
+   {
+    "mode": "voiture",
+    "distance_km": 464.9682,
+    "duree_min": 271.5383333333333,
+    "prix_min": 46,
+    "prix_max": 130,
+    "type_prix": "indicatif",
+    "co2_kg": 51.40688419200001,
+    "intensite_g_pkm": 110.56,
+    "niveau": "C",
+    "incertitude": [
+     46.49682,
+     102.293004
+    ],
+    "source": {
+     "distance": "OpenRouteService",
+     "duree": "OpenRouteService",
+     "prix": "Barème de prix au km (à valider)",
+     "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : Voiture thermique, une personne à bord (à valider)"
+    },
+    "co2_indicatif": null,
+    "remarques": [],
+    "reperes": {
+     "niveau_libelle": "moyen",
+     "rang_co2": 1,
+     "classement": "1re option sur 2 : la moins émettrice.",
+     "comparaison": "Émet 42 % de CO₂ en moins que l'avion sur ce trajet.",
+     "part_budget_pct": null
+    }
+   }
+  ],
+  "niveaux": [
+   {
+    "lettre": "A",
+    "libelle": "très faible",
+    "en_dessous_de": 10
+   },
+   {
+    "lettre": "B",
+    "libelle": "faible",
+    "en_dessous_de": 50
+   },
+   {
+    "lettre": "C",
+    "libelle": "moyen",
+    "en_dessous_de": 120
+   },
+   {
+    "lettre": "D",
+    "libelle": "élevé",
+    "en_dessous_de": 200
+   },
+   {
+    "lettre": "E",
+    "libelle": "très élevé",
+    "en_dessous_de": null
+   }
+  ],
+  "budget_carbone": null,
+  "sans_option": {
+   "train": "Aucun trajet en train trouvé par Transitous ce jour-là.",
+   "bus": "Aucun trajet en car trouvé par Transitous ce jour-là."
+  },
+  "facteurs": {
+   "source": "API Impact CO2 (ADEME)",
+   "date": "2026-11-24"
+  },
+  "avertissements": [
+   "La date ne sert qu'à la durée en train et en bus. Prix, CO2 et durées en voiture et en avion n'en dépendent pas.",
+   "Les prix sont indicatifs : ce sont des fourchettes, pas des tarifs à la date demandée.",
+   "Facteurs d'émission et barèmes sont provisoires (« à valider »)."
+  ]
+ }
+}

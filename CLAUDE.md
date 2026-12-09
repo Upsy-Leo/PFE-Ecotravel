@@ -171,14 +171,32 @@ La page « Méthode et limites » l'explique aux utilisateurs.
 
 ## Où en est le projet (9 décembre 2026)
 
-Les étapes 1 à 8 de `PLAN_SUITE.md` sont faites, ainsi qu'une étape 8 bis de corrections (menu de villes et choix entre homonymes, durée de vie du cache pour les réponses « rien trouvé », serveur qui ne se bloque plus) , **l'étape 10** (méthode de l'avion) , **l'étape 11** (repères de lecture du CO₂, sauf le budget carbone annuel, en attente de la valeur de l'équipe), **l'étape 12** (voyage en plusieurs segments, vérifié sur Paris → Barcelone → Madrid) et **l'étape 13** (robustesse, douze trajets de référence, tri des options par CO₂, durée ou prix ; faite le 9 décembre 2026). **L'étape 9 est faite en version allégée** : un script récupère les facteurs sur l'API Impact CO2 et réécrit le fichier JSON ; le site continue de lire ce fichier (pas d'adaptateur `impact_co2.py`, pas d'appel à l'API pendant une recherche).
+Les étapes 1 à 8 de `PLAN_SUITE.md` sont faites, ainsi qu'une étape 8 bis de corrections (menu de villes et choix entre homonymes, durée de vie du cache pour les réponses « rien trouvé », serveur qui ne se bloque plus) , **l'étape 10** (méthode de l'avion) , **l'étape 11** (repères de lecture du CO₂, sauf le budget carbone annuel, en attente de la valeur de l'équipe), **l'étape 12** (voyage en plusieurs segments, vérifié sur Paris → Barcelone → Madrid) **l'étape 13** (robustesse, douze trajets de référence, tri des options par CO₂, durée ou prix ; faite le 9 décembre 2026) et **l'étape 14** (accessibilité et page « Méthode et limites » ; faite le 9 décembre 2026, sauf les essais avec un lecteur d'écran). **L'étape 15 (mise en ligne) est préparée mais pas terminée** : le site n'est pas en ligne, l'hébergeur reste à choisir par l'équipe (détail ci-dessous). **L'étape 9 est faite en version allégée** : un script récupère les facteurs sur l'API Impact CO2 et réécrit le fichier JSON ; le site continue de lire ce fichier (pas d'adaptateur `impact_co2.py`, pas d'appel à l'API pendant une recherche).
 
 Ce qui fonctionne : recherche d'un trajet, quatre modes, prix, durée, kg de CO₂e, niveau A–E, source de chaque valeur, page « Méthode et limites ».
 
 Ce qui manque par rapport aux « Must have » du portfolio :
 
 - la part d'un budget carbone annuel : le code est prêt, il manque la valeur et sa source (`budget_carbone.json`) ;
-- la conformité WCAG 2.2 AA, **pas encore mesurée** : ni audit automatique, ni lecteur d'écran, ni parcours complet au clavier (étape 14).
+- la conformité WCAG 2.2 AA **ne peut pas encore être déclarée** : l'audit automatique et le parcours au clavier sont passés (étape 14, détail ci-dessous), mais aucun essai avec un lecteur d'écran ni avec des personnes concernées n'a été fait.
+
+Accessibilité, état au 9 décembre 2026 (étape 14) :
+
+- audit automatique avec axe 4.14 sur sept états (accueil, formulaire en erreur, question entre homonymes, ville introuvable, résultats d'un trajet, résultats d'un voyage, page Méthode) : **aucune erreur**. Un seul défaut trouvé et corrigé : pas de titre de niveau 1 quand les résultats s'affichent. Depuis, le trajet est le `h1`, les blocs des `h2`, les cartes des `h3` ;
+- parcours complet au clavier, avec de vraies touches dans Edge piloté par programme : recherche, choix entre homonymes, tri, ajout d'une étape, choix d'un mode par segment, page Méthode. Contour de focus visible partout ;
+- contrastes mesurés : textes ≥ 4,5:1 (le plus faible : lettre A sur son vert, 4,54), contour des champs 4,4:1, contour de focus ≥ 4,5:1 ;
+- pas de défilement horizontal à 320 px de large ; cases à cocher et boutons radio de 24 px ;
+- **non vérifié** : lecteur d'écran (NVDA, VoiceOver, TalkBack), autres navigateurs qu'Edge, vrai téléphone, agrandissement du texte seul et espacements ;
+- limites connues : le menu de villes est un `<datalist>` du navigateur, inégalement restitué par les lecteurs d'écran (jamais obligatoire) ; les boutons lime se détachent peu du fond (1,3:1), c'est leur texte qui les signale ;
+- axe n'est pas dans le dépôt (aucune dépendance). Pour refaire un audit sans rien installer : outils de développement d'Edge ou de Chrome (F12), onglet « Lighthouse », catégorie « Accessibilité », sur l'accueil, une page de résultats et la page Méthode ;
+- la page « Méthode et limites » porte ce bilan (section « Accessibilité »), ainsi que les douze trajets de contrôle et la date de chaque donnée.
+
+Mise en ligne, état au 9 décembre 2026 (étape 15) :
+
+- fait : le serveur lit `HOTE` et `PORT` dans l'environnement (par défaut 127.0.0.1:8000, fermé à Internet) ; clés lues dans l'environnement ; journal du serveur **sans adresse IP** ; en-têtes de sécurité (`Content-Security-Policy: default-src 'self'`, donc aucun script ni style écrit dans les pages HTML) ; connexion muette fermée après 30 s ; noms de ville limités à 100 caractères ; `README.md` (installation, lancement, tests, déploiement, vie privée) ;
+- **à décider par l'équipe : l'hébergeur.** Trois propositions dans `README.md` (Render, Koyeb, alwaysdata), conditions relevées le 9 décembre 2026 sur des sites tiers, à vérifier à l'inscription ;
+- reste à faire après ce choix : procédure exacte dans `README.md`, clés saisies chez l'hébergeur, vérification sur ordinateur et téléphone, relevé de ce que l'hébergeur garde dans ses journaux (contenu, durée, pays) pour `README.md` et le portfolio ;
+- avant d'ouvrir au public : retirer le PDF du portfolio du dépôt s'il devient public ; rien ne protège les quotas d'OpenRouteService contre un abus.
 
 Défauts connus, non corrigés :
 
@@ -193,7 +211,7 @@ Défauts connus, non corrigés :
 
 ## Secrets
 
-- Les clés sont dans `.env` à la racine, **jamais dans le code ni dans Git**.
+- Les clés sont dans `.env` à la racine, **jamais dans le code ni dans Git**. Chez un hébergeur, elles sont dans ses variables d'environnement (mêmes noms) : `serveur.lire_env` lit les deux, l'environnement l'emporte.
 - Variables attendues : `TIM_API_Key`, `ORS_API_Key`, `IMPACT_API_Key`, `TRANSITOUS_CONTACT` (une adresse de contact de l'équipe, envoyée à Transitous dans le User-Agent).
 - `.gitignore` est un **fichier** à la racine qui contient au minimum `.env`.
 - Ne jamais afficher, journaliser ou committer le contenu de `.env`.
@@ -207,7 +225,7 @@ backend/
   comparateur.py       # pour chaque segment d'un voyage, assemble les quatre options ; villes homonymes
   reperes.py           # repères de lecture du CO2 : libellés, classement, phrase de comparaison, budget
   voyage.py            # voyage en plusieurs segments : totaux, attente, raccourcis
-  serveur.py           # serveur web local : /comparer, /lieux, /reference et les fichiers du site
+  serveur.py           # serveur web (local ou hébergé) : /comparer, /lieux, /reference et les fichiers du site
   adaptateurs/
     commun.py          # appel HTTP, cache, repli, barèmes, fabrication d'une Option
     ors.py             # OpenRouteService : villes, distance et durée en voiture
@@ -244,7 +262,7 @@ python -m backend.serveur             # site sur http://localhost:8000/
 
 ## Tâches
 
-Les quatre premières tâches (structure, moteur, validation des sources, écran de comparaison) sont faites. La suite est dans `PLAN_SUITE.md` : étapes restantes : 14 et 15, **une étape à la fois**. Critère de fin de l'étape 11 encore à vérifier par l'équipe : une personne extérieure classe correctement les quatre options en regardant l'écran.
+Les quatre premières tâches (structure, moteur, validation des sources, écran de comparaison) sont faites. La suite est dans `PLAN_SUITE.md` : étape restante : la fin de la 15 (choix de l'hébergeur, puis mise en ligne), **une étape à la fois**. Critère de fin de l'étape 11 encore à vérifier par l'équipe : une personne extérieure classe correctement les quatre options en regardant l'écran.
 
 ## Façon de travailler
 

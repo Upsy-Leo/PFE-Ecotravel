@@ -1,0 +1,402 @@
+{
+ "demande": {
+  "depart": "Paris, France",
+  "depart_point": "2.342865,48.858705",
+  "etape1": "Barcelone, Espagne",
+  "etape1_point": "2.159592,41.400347",
+  "arrivee": "Madrid, Espagne",
+  "arrivee_point": "-3.70379,40.416775",
+  "date": "2026-12-16"
+ },
+ "code_http": 200,
+ "reponse": {
+  "etapes": [
+   {
+    "nom": "Paris, France",
+    "ville": "Paris",
+    "lon": 2.342865,
+    "lat": 48.858705,
+    "source": "OpenRouteService (ville choisie dans la liste proposée)"
+   },
+   {
+    "nom": "Barcelone, Espagne",
+    "ville": "Barcelone",
+    "lon": 2.159592,
+    "lat": 41.400347,
+    "source": "OpenRouteService (ville choisie dans la liste proposée)"
+   },
+   {
+    "nom": "Madrid, Espagne",
+    "ville": "Madrid",
+    "lon": -3.70379,
+    "lat": 40.416775,
+    "source": "OpenRouteService (ville choisie dans la liste proposée)"
+   }
+  ],
+  "date": "2026-12-16",
+  "segments": [
+   {
+    "depart": {
+     "nom": "Paris, France",
+     "ville": "Paris",
+     "lon": 2.342865,
+     "lat": 48.858705,
+     "source": "OpenRouteService (ville choisie dans la liste proposée)"
+    },
+    "arrivee": {
+     "nom": "Barcelone, Espagne",
+     "ville": "Barcelone",
+     "lon": 2.159592,
+     "lat": 41.400347,
+     "source": "OpenRouteService (ville choisie dans la liste proposée)"
+    },
+    "options": [
+     {
+      "mode": "avion",
+      "distance_km": 826.7375069631174,
+      "duree_min": 336.3684663838489,
+      "prix_min": 50,
+      "prix_max": 248,
+      "type_prix": "indicatif",
+      "co2_kg": 185.3545490611309,
+      "intensite_g_pkm": 224.2,
+      "niveau": "E",
+      "incertitude": [
+       119.87693850965202,
+       239.75387701930404
+      ],
+      "source": {
+       "distance": "Vol d'oiseau entre les aéroports ORY et BCN, les plus proches de chaque ville",
+       "duree": "Barème (à valider) : trajets vers et depuis l'aéroport, temps d'aéroport, vol direct",
+       "prix": "Barème de prix au km (à valider)",
+       "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : Avion trajet court, traînées de condensation incluses (à valider)"
+      },
+      "co2_indicatif": {
+       "co2_kg": 90.128,
+       "intensite_g_pkm": 109.01646440485106,
+       "source": "Travel Impact Model (Google), vol typique, classe économique, sans les traînées de condensation"
+      },
+      "remarques": [
+       "Vol direct non vérifié : aucune de nos sources ne dit si un vol direct relie ces deux aéroports. La durée et le prix sont ceux d'un vol direct ; avec une escale, comptez davantage."
+      ],
+      "reperes": {
+       "niveau_libelle": "très élevé",
+       "rang_co2": 4,
+       "classement": "4e option sur 4 : la plus émettrice.",
+       "comparaison": "Option la plus émettrice : 88 fois plus de CO₂ que le train sur ce trajet.",
+       "part_budget_pct": null
+      }
+     },
+     {
+      "mode": "train",
+      "distance_km": 912.4010262917888,
+      "duree_min": 449.0,
+      "prix_min": 36,
+      "prix_max": 246,
+      "type_prix": "indicatif",
+      "co2_kg": 2.0985223604711143,
+      "intensite_g_pkm": 2.3,
+      "niveau": "A",
+      "incertitude": [
+       1.8248020525835775,
+       27.372030788753662
+      ],
+      "source": {
+       "distance": "Barème (à valider) : vol d'oiseau × coefficient de détour",
+       "duree": "Transitous",
+       "prix": "Barème de prix au km (à valider)",
+       "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : TGV (à valider)"
+      },
+      "co2_indicatif": null,
+      "remarques": [],
+      "reperes": {
+       "niveau_libelle": "très faible",
+       "rang_co2": 1,
+       "classement": "1re option sur 4 : la moins émettrice.",
+       "comparaison": "Émet 88 fois moins de CO₂ que l'avion sur ce trajet.",
+       "part_budget_pct": null
+      }
+     },
+     {
+      "mode": "bus",
+      "distance_km": 995.3465741364967,
+      "duree_min": 856.0,
+      "prix_min": 20,
+      "prix_max": 80,
+      "type_prix": "indicatif",
+      "co2_kg": 32.9857854668835,
+      "intensite_g_pkm": 33.14,
+      "niveau": "B",
+      "incertitude": [
+       32.94597160391804,
+       37.42503118753228
+      ],
+      "source": {
+       "distance": "Barème (à valider) : vol d'oiseau × coefficient de détour",
+       "duree": "Transitous",
+       "prix": "Barème de prix au km (à valider)",
+       "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : Autocar thermique (à valider)"
+      },
+      "co2_indicatif": null,
+      "remarques": [],
+      "reperes": {
+       "niveau_libelle": "faible",
+       "rang_co2": 2,
+       "classement": "2e option sur 4, de la moins à la plus émettrice.",
+       "comparaison": "Émet 5,6 fois moins de CO₂ que l'avion sur ce trajet.",
+       "part_budget_pct": null
+      }
+     },
+     {
+      "mode": "voiture",
+      "distance_km": 1035.3953000000001,
+      "duree_min": 589.1666666666666,
+      "prix_min": 104,
+      "prix_max": 290,
+      "type_prix": "indicatif",
+      "co2_kg": 114.47330436800002,
+      "intensite_g_pkm": 110.56,
+      "niveau": "C",
+      "incertitude": [
+       103.53953000000001,
+       227.786966
+      ],
+      "source": {
+       "distance": "OpenRouteService",
+       "duree": "OpenRouteService",
+       "prix": "Barème de prix au km (à valider)",
+       "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : Voiture thermique, une personne à bord (à valider)"
+      },
+      "co2_indicatif": null,
+      "remarques": [],
+      "reperes": {
+       "niveau_libelle": "moyen",
+       "rang_co2": 3,
+       "classement": "3e option sur 4, de la moins à la plus émettrice.",
+       "comparaison": "Émet 38 % de CO₂ en moins que l'avion sur ce trajet.",
+       "part_budget_pct": null
+      }
+     }
+    ],
+    "sans_option": {}
+   },
+   {
+    "depart": {
+     "nom": "Barcelone, Espagne",
+     "ville": "Barcelone",
+     "lon": 2.159592,
+     "lat": 41.400347,
+     "source": "OpenRouteService (ville choisie dans la liste proposée)"
+    },
+    "arrivee": {
+     "nom": "Madrid, Espagne",
+     "ville": "Madrid",
+     "lon": -3.70379,
+     "lat": 40.416775,
+     "source": "OpenRouteService (ville choisie dans la liste proposée)"
+    },
+    "options": [
+     {
+      "mode": "avion",
+      "distance_km": 483.2003745200124,
+      "duree_min": 312.94548008090993,
+      "prix_min": 29,
+      "prix_max": 145,
+      "type_prix": "indicatif",
+      "co2_kg": 108.33352396738678,
+      "intensite_g_pkm": 224.2,
+      "niveau": "E",
+      "incertitude": [
+       70.06405430540181,
+       140.12810861080362
+      ],
+      "source": {
+       "distance": "Vol d'oiseau entre les aéroports BCN et MAD, les plus proches de chaque ville",
+       "duree": "Barème (à valider) : trajets vers et depuis l'aéroport, temps d'aéroport, vol direct",
+       "prix": "Barème de prix au km (à valider)",
+       "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : Avion trajet court, traînées de condensation incluses (à valider)"
+      },
+      "co2_indicatif": {
+       "co2_kg": 117.969,
+       "intensite_g_pkm": 244.14095315465065,
+       "source": "Travel Impact Model (Google), vol typique, classe économique, sans les traînées de condensation"
+      },
+      "remarques": [
+       "Vol direct non vérifié : aucune de nos sources ne dit si un vol direct relie ces deux aéroports. La durée et le prix sont ceux d'un vol direct ; avec une escale, comptez davantage."
+      ],
+      "reperes": {
+       "niveau_libelle": "très élevé",
+       "rang_co2": 3,
+       "classement": "3e option sur 3 : la plus émettrice.",
+       "comparaison": "Option la plus émettrice : 85 fois plus de CO₂ que le train sur ce trajet.",
+       "part_budget_pct": null
+      }
+     },
+     {
+      "mode": "train",
+      "distance_km": 555.0807169308895,
+      "duree_min": 209.0,
+      "prix_min": 22,
+      "prix_max": 150,
+      "type_prix": "indicatif",
+      "co2_kg": 1.2766856489410456,
+      "intensite_g_pkm": 2.3,
+      "niveau": "A",
+      "incertitude": [
+       1.110161433861779,
+       16.652421507926682
+      ],
+      "source": {
+       "distance": "Barème (à valider) : vol d'oiseau × coefficient de détour",
+       "duree": "Transitous",
+       "prix": "Barème de prix au km (à valider)",
+       "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : TGV (à valider)"
+      },
+      "co2_indicatif": null,
+      "remarques": [],
+      "reperes": {
+       "niveau_libelle": "très faible",
+       "rang_co2": 1,
+       "classement": "1re option sur 3 : la moins émettrice.",
+       "comparaison": "Émet 85 fois moins de CO₂ que l'avion sur ce trajet.",
+       "part_budget_pct": null
+      }
+     },
+     {
+      "mode": "voiture",
+      "distance_km": 616.7696,
+      "duree_min": 368.6,
+      "prix_min": 62,
+      "prix_max": 173,
+      "type_prix": "indicatif",
+      "co2_kg": 68.19004697599999,
+      "intensite_g_pkm": 110.56,
+      "niveau": "C",
+      "incertitude": [
+       61.67696,
+       135.689312
+      ],
+      "source": {
+       "distance": "OpenRouteService",
+       "duree": "OpenRouteService",
+       "prix": "Barème de prix au km (à valider)",
+       "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : Voiture thermique, une personne à bord (à valider)"
+      },
+      "co2_indicatif": null,
+      "remarques": [],
+      "reperes": {
+       "niveau_libelle": "moyen",
+       "rang_co2": 2,
+       "classement": "2e option sur 3, de la moins à la plus émettrice.",
+       "comparaison": "Émet 37 % de CO₂ en moins que l'avion sur ce trajet.",
+       "part_budget_pct": null
+      }
+     }
+    ],
+    "sans_option": {
+     "bus": "Aucun trajet en car trouvé par Transitous ce jour-là."
+    }
+   }
+  ],
+  "raccourcis": {
+   "moins_emetteur": {
+    "modes": [
+     "train",
+     "train"
+    ],
+    "distance_km": 1467.4817432226782,
+    "duree_min": 718.0,
+    "attente_totale_min": 60,
+    "prix_min": 58,
+    "prix_max": 396,
+    "co2_kg": 3.3752080094121597,
+    "intensite_g_pkm": 2.3,
+    "niveau": "A",
+    "niveau_libelle": "très faible",
+    "incertitude": [
+     2.9349634864453567,
+     44.024452296680344
+    ],
+    "part_budget_pct": null
+   },
+   "plus_rapide": {
+    "modes": [
+     "avion",
+     "train"
+    ],
+    "distance_km": 1381.818223894007,
+    "duree_min": 605.368466383849,
+    "attente_totale_min": 60,
+    "prix_min": 72,
+    "prix_max": 398,
+    "co2_kg": 186.63123471007196,
+    "intensite_g_pkm": 135.06207363812248,
+    "niveau": "D",
+    "niveau_libelle": "élevé",
+    "incertitude": [
+     120.9870999435138,
+     256.4062985272307
+    ],
+    "part_budget_pct": null
+   },
+   "moins_cher": {
+    "modes": [
+     "bus",
+     "train"
+    ],
+    "distance_km": 1550.4272910673862,
+    "duree_min": 1125.0,
+    "attente_totale_min": 60,
+    "prix_min": 42,
+    "prix_max": 230,
+    "co2_kg": 34.262471115824546,
+    "intensite_g_pkm": 22.098728081751364,
+    "niveau": "B",
+    "niveau_libelle": "faible",
+    "incertitude": [
+     34.056133037779816,
+     54.07745269545896
+    ],
+    "part_budget_pct": null
+   }
+  },
+  "attente_entre_segments_min": 60,
+  "niveaux": [
+   {
+    "lettre": "A",
+    "libelle": "très faible",
+    "en_dessous_de": 10
+   },
+   {
+    "lettre": "B",
+    "libelle": "faible",
+    "en_dessous_de": 50
+   },
+   {
+    "lettre": "C",
+    "libelle": "moyen",
+    "en_dessous_de": 120
+   },
+   {
+    "lettre": "D",
+    "libelle": "élevé",
+    "en_dessous_de": 200
+   },
+   {
+    "lettre": "E",
+    "libelle": "très élevé",
+    "en_dessous_de": null
+   }
+  ],
+  "budget_carbone": null,
+  "facteurs": {
+   "source": "API Impact CO2 (ADEME)",
+   "date": "2026-11-24"
+  },
+  "avertissements": [
+   "La date ne sert qu'à la durée en train et en bus. Prix, CO2 et durées en voiture et en avion n'en dépendent pas.",
+   "Les prix sont indicatifs : ce sont des fourchettes, pas des tarifs à la date demandée.",
+   "Facteurs d'émission et barèmes sont provisoires (« à valider »)."
+  ]
+ }
+}

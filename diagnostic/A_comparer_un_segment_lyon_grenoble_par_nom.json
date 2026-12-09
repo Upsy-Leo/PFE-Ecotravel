@@ -1,0 +1,245 @@
+{
+ "demande": {
+  "depart": "Lyon",
+  "arrivee": "Grenoble",
+  "date": "2026-12-16"
+ },
+ "code_http": 200,
+ "reponse": {
+  "etapes": [
+   {
+    "ville": "Lyon",
+    "region": "Rhône",
+    "pays": "France",
+    "lon": 4.840823,
+    "lat": 45.752181,
+    "nom": "Lyon, Rhône, France",
+    "source": "OpenRouteService"
+   },
+   {
+    "ville": "Grenoble",
+    "region": "Isère",
+    "pays": "France",
+    "lon": 5.718545,
+    "lat": 45.177879,
+    "nom": "Grenoble, Isère, France",
+    "source": "OpenRouteService"
+   }
+  ],
+  "date": "2026-12-16",
+  "segments": [
+   {
+    "depart": {
+     "ville": "Lyon",
+     "region": "Rhône",
+     "pays": "France",
+     "lon": 4.840823,
+     "lat": 45.752181,
+     "nom": "Lyon, Rhône, France",
+     "source": "OpenRouteService"
+    },
+    "arrivee": {
+     "ville": "Grenoble",
+     "region": "Isère",
+     "pays": "France",
+     "lon": 5.718545,
+     "lat": 45.177879,
+     "nom": "Grenoble, Isère, France",
+     "source": "OpenRouteService"
+    },
+    "options": [
+     {
+      "mode": "train",
+      "distance_km": 102.97330373360715,
+      "duree_min": 116.0,
+      "prix_min": 10.0,
+      "prix_max": 31.0,
+      "type_prix": "indicatif",
+      "co2_kg": 0.23683859858729644,
+      "intensite_g_pkm": 2.3,
+      "niveau": "A",
+      "incertitude": [
+       0.2059466074672143,
+       3.089199112008215
+      ],
+      "source": {
+       "distance": "Barème (à valider) : vol d'oiseau × coefficient de détour",
+       "duree": "Transitous",
+       "prix": "SNCF Voyageurs, Tarifs TGV INOUI et OUIGO (ODbL), 2de classe plein tarif, fichier du 2026-03-17",
+       "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : TGV (à valider)"
+      },
+      "co2_indicatif": null,
+      "remarques": [],
+      "reperes": {
+       "niveau_libelle": "très faible",
+       "rang_co2": 1,
+       "classement": "1re option sur 3 : la moins émettrice.",
+       "comparaison": "Émet 49 fois moins de CO₂ que la voiture sur ce trajet.",
+       "part_budget_pct": null
+      }
+     },
+     {
+      "mode": "bus",
+      "distance_km": 112.33451316393506,
+      "duree_min": 117.0,
+      "prix_min": 2,
+      "prix_max": 9,
+      "type_prix": "indicatif",
+      "co2_kg": 3.7227657662528078,
+      "intensite_g_pkm": 33.14,
+      "niveau": "B",
+      "incertitude": [
+       3.7182723857262503,
+       4.2237776949639585
+      ],
+      "source": {
+       "distance": "Barème (à valider) : vol d'oiseau × coefficient de détour",
+       "duree": "Transitous",
+       "prix": "Barème de prix au km (à valider)",
+       "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : Autocar thermique (à valider)"
+      },
+      "co2_indicatif": null,
+      "remarques": [],
+      "reperes": {
+       "niveau_libelle": "faible",
+       "rang_co2": 2,
+       "classement": "2e option sur 3, de la moins à la plus émettrice.",
+       "comparaison": "Émet 3,1 fois moins de CO₂ que la voiture sur ce trajet.",
+       "part_budget_pct": null
+      }
+     },
+     {
+      "mode": "voiture",
+      "distance_km": 104.9993,
+      "duree_min": 72.795,
+      "prix_min": 10,
+      "prix_max": 29,
+      "type_prix": "indicatif",
+      "co2_kg": 11.608722608,
+      "intensite_g_pkm": 110.56,
+      "niveau": "C",
+      "incertitude": [
+       10.49993,
+       23.099846000000003
+      ],
+      "source": {
+       "distance": "OpenRouteService",
+       "duree": "OpenRouteService",
+       "prix": "Barème de prix au km (à valider)",
+       "co2": "Impact CO2 (ADEME), récupéré le 2026-11-24 : Voiture thermique, une personne à bord (à valider)"
+      },
+      "co2_indicatif": null,
+      "remarques": [],
+      "reperes": {
+       "niveau_libelle": "moyen",
+       "rang_co2": 3,
+       "classement": "3e option sur 3 : la plus émettrice.",
+       "comparaison": "Option la plus émettrice : 49 fois plus de CO₂ que le train sur ce trajet.",
+       "part_budget_pct": null
+      }
+     }
+    ],
+    "sans_option": {
+     "avion": "Pas d'aéroport à moins de 100 km d'une des deux villes, ou même aéroport pour les deux."
+    }
+   }
+  ],
+  "raccourcis": {
+   "moins_emetteur": {
+    "modes": [
+     "train"
+    ],
+    "distance_km": 102.97330373360715,
+    "duree_min": 116.0,
+    "attente_totale_min": 0,
+    "prix_min": 10.0,
+    "prix_max": 31.0,
+    "co2_kg": 0.23683859858729644,
+    "intensite_g_pkm": 2.3,
+    "niveau": "A",
+    "niveau_libelle": "très faible",
+    "incertitude": [
+     0.2059466074672143,
+     3.089199112008215
+    ],
+    "part_budget_pct": null
+   },
+   "plus_rapide": {
+    "modes": [
+     "voiture"
+    ],
+    "distance_km": 104.9993,
+    "duree_min": 72.795,
+    "attente_totale_min": 0,
+    "prix_min": 10,
+    "prix_max": 29,
+    "co2_kg": 11.608722608,
+    "intensite_g_pkm": 110.56,
+    "niveau": "C",
+    "niveau_libelle": "moyen",
+    "incertitude": [
+     10.49993,
+     23.099846000000003
+    ],
+    "part_budget_pct": null
+   },
+   "moins_cher": {
+    "modes": [
+     "bus"
+    ],
+    "distance_km": 112.33451316393506,
+    "duree_min": 117.0,
+    "attente_totale_min": 0,
+    "prix_min": 2,
+    "prix_max": 9,
+    "co2_kg": 3.7227657662528078,
+    "intensite_g_pkm": 33.14,
+    "niveau": "B",
+    "niveau_libelle": "faible",
+    "incertitude": [
+     3.7182723857262503,
+     4.2237776949639585
+    ],
+    "part_budget_pct": null
+   }
+  },
+  "attente_entre_segments_min": 60,
+  "niveaux": [
+   {
+    "lettre": "A",
+    "libelle": "très faible",
+    "en_dessous_de": 10
+   },
+   {
+    "lettre": "B",
+    "libelle": "faible",
+    "en_dessous_de": 50
+   },
+   {
+    "lettre": "C",
+    "libelle": "moyen",
+    "en_dessous_de": 120
+   },
+   {
+    "lettre": "D",
+    "libelle": "élevé",
+    "en_dessous_de": 200
+   },
+   {
+    "lettre": "E",
+    "libelle": "très élevé",
+    "en_dessous_de": null
+   }
+  ],
+  "budget_carbone": null,
+  "facteurs": {
+   "source": "API Impact CO2 (ADEME)",
+   "date": "2026-11-24"
+  },
+  "avertissements": [
+   "La date ne sert qu'à la durée en train et en bus. Prix, CO2 et durées en voiture et en avion n'en dépendent pas.",
+   "Les prix sont indicatifs : ce sont des fourchettes, pas des tarifs à la date demandée.",
+   "Facteurs d'émission et barèmes sont provisoires (« à valider »)."
+  ]
+ }
+}

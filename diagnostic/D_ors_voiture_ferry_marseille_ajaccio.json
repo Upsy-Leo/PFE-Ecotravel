@@ -1,0 +1,803 @@
+{
+ "adresse": "https://api.heigit.org/openrouteservice/v2/directions/driving-car",
+ "corps_envoye": {
+  "coordinates": [
+   [
+    5.401581,
+    43.295314
+   ],
+   [
+    8.735367,
+    41.926997
+   ]
+  ],
+  "extra_info": [
+   "waytype",
+   "waycategory"
+  ],
+  "language": "fr"
+ },
+ "code_http": 200,
+ "duree_s": 0.52,
+ "entetes_quota": {
+  "X-Ratelimit-Limit": "2000",
+  "X-Ratelimit-Remaining": "1948",
+  "X-Ratelimit-Reset": "1796834808"
+ },
+ "reponse": {
+  "bbox": [
+   5.40082,
+   41.926386,
+   9.580947,
+   44.431666
+  ],
+  "metadata": {
+   "query": {
+    "coordinates": [
+     [
+      5.401581,
+      43.295314
+     ],
+     [
+      8.735367,
+      41.926997
+     ]
+    ],
+    "extra_info": [
+     "waytype",
+     "waycategory"
+    ],
+    "format": "json",
+    "language": "fr",
+    "profile": "driving-car",
+    "profileName": "driving-car"
+   },
+   "attribution": "openrouteservice.org | OpenStreetMap contributors",
+   "engine": {
+    "build_date": "2026-12-09T13:37:50Z",
+    "graph_date": "2026-12-08T22:44:56Z",
+    "osm_date": "2026-12-06T00:00:00Z",
+    "version": "10.2.0"
+   },
+   "service": "routing",
+   "system_message": "Please note that the URL api.openrouteservice.org has been deprecated. All information available at ask.openrouteservice.org",
+   "timestamp": 1796827845299
+  },
+  "routes": [
+   {
+    "bbox": [
+     5.40082,
+     41.926386,
+     9.580947,
+     44.431666
+    ],
+    "extras": {
+     "waytype": {
+      "summary": [
+       {
+        "value": 1.0,
+        "distance": 529425.3,
+        "amount": 71.04
+       },
+       {
+        "value": 9.0,
+        "distance": 204328.2,
+        "amount": 27.42
+       },
+       {
+        "value": 2.0,
+        "distance": 10452.9,
+        "amount": 1.4
+       },
+       {
+        "value": 3.0,
+        "distance": 1087.3,
+        "amount": 0.15
+       }
+      ],
+      "values": [
+       [
+        0,
+        2,
+        3
+       ],
+       [
+        2,
+        51,
+        2
+       ],
+       [
+        51,
+        4245,
+        1
+       ],
+       [
+        4245,
+        4275,
+        2
+       ],
+       [
+        4275,
+        4287,
+        3
+       ],
+       [
+        4287,
+        4336,
+        9
+       ],
+       [
+        4336,
+        4350,
+        3
+       ],
+       [
+        4350,
+        4383,
+        2
+       ],
+       [
+        4383,
+        4442,
+        1
+       ],
+       [
+        4442,
+        4483,
+        2
+       ],
+       [
+        4483,
+        4717,
+        1
+       ],
+       [
+        4717,
+        4748,
+        2
+       ],
+       [
+        4748,
+        7468,
+        1
+       ],
+       [
+        7468,
+        7535,
+        2
+       ],
+       [
+        7535,
+        7562,
+        1
+       ],
+       [
+        7562,
+        7580,
+        2
+       ],
+       [
+        7580,
+        7615,
+        1
+       ],
+       [
+        7615,
+        7622,
+        2
+       ]
+      ]
+     },
+     "waycategory": {
+      "summary": [
+       {
+        "value": 3.0,
+        "distance": 353139.4,
+        "amount": 47.38
+       },
+       {
+        "value": 8.0,
+        "distance": 204328.2,
+        "amount": 27.42
+       },
+       {
+        "value": 0.0,
+        "distance": 151767.1,
+        "amount": 20.36
+       },
+       {
+        "value": 1.0,
+        "distance": 36058.9,
+        "amount": 4.84
+       }
+      ],
+      "values": [
+       [
+        0,
+        51,
+        0
+       ],
+       [
+        51,
+        177,
+        1
+       ],
+       [
+        177,
+        1487,
+        3
+       ],
+       [
+        1487,
+        1596,
+        1
+       ],
+       [
+        1596,
+        1820,
+        3
+       ],
+       [
+        1820,
+        1849,
+        1
+       ],
+       [
+        1849,
+        1979,
+        3
+       ],
+       [
+        1979,
+        2036,
+        1
+       ],
+       [
+        2036,
+        2235,
+        3
+       ],
+       [
+        2235,
+        2326,
+        1
+       ],
+       [
+        2326,
+        2394,
+        3
+       ],
+       [
+        2394,
+        2409,
+        1
+       ],
+       [
+        2409,
+        4210,
+        3
+       ],
+       [
+        4210,
+        4287,
+        0
+       ],
+       [
+        4287,
+        4336,
+        8
+       ],
+       [
+        4336,
+        7622,
+        0
+       ]
+      ]
+     },
+     "roadaccessrestrictions": {
+      "summary": [
+       {
+        "value": 0.0,
+        "distance": 744183.6,
+        "amount": 99.85
+       },
+       {
+        "value": 32.0,
+        "distance": 1110.1,
+        "amount": 0.15
+       }
+      ],
+      "values": [
+       [
+        0,
+        4245,
+        0
+       ],
+       [
+        4245,
+        4287,
+        32
+       ],
+       [
+        4287,
+        7622,
+        0
+       ]
+      ]
+     }
+    },
+    "geometry": "ebggGa_~_@VlCBNhAaAPOLMl@c@z@YVBj@BBYn@gH^_ELoAHoABOACGGIDKa@]aCEu@KsCEs@K}BOsDS_EMmCAME{@i@cLKsAUcBCgB[mGGq@]eD[eAGc@Ci@A[O}BAc@@w@HoE?yCPyG@cAI}AGcAO_BMm@Ei@@a@BOFGZGhCJ|BAb@IfFA`KKpJe@z@IxFi@t@Sx@k@t@cAR]Te@ZgBH{A?iB_@mGcBiTmAwPyAqQWcCGg@w@qGeAaHUqAs@eDuAaGaJs\\Me@kB{GcNig@m@eCYuAm@kDWoBUuBa@oGCo@… [tronqué : 25402 caractères]",
+    "segments": [
+     {
+      "distance": 745293.7,
+      "duration": 49828.0,
+      "steps": [
+       {
+        "distance": 65.4,
+        "duration": 15.7,
+        "instruction": "Démarrez en direction de l’Ouest sur Rue du Lieutenant Jean-Baptiste Meschi",
+        "name": "Rue du Lieutenant Jean-Baptiste Meschi",
+        "type": 11,
+        "way_points": [
+         0,
+         2
+        ]
+       },
+       {
+        "distance": 173.6,
+        "duration": 39.5,
+        "instruction": "Tournez franchement à gauche sur Boulevard Sakakini",
+        "name": "Boulevard Sakakini",
+        "type": 2,
+        "way_points": [
+         2,
+         9
+        ]
+       },
+       {
+        "distance": 279.4,
+        "duration": 32.9,
+        "instruction": "Tournez à gauche sur Boulevard Jeanne d'Arc",
+        "name": "Boulevard Jeanne d'Arc",
+        "type": 0,
+        "way_points": [
+         9,
+         14
+        ]
+       },
+       {
+        "distance": 20.4,
+        "duration": 2.1,
+        "exit_number": 2,
+        "instruction": "Entrez sur le rond-point et prenez la 2ème sortie sur Chemin Saint-Jean-du-Désert",
+        "name": "Chemin Saint-Jean-du-Désert",
+        "type": 7,
+        "way_points": [
+         14,
+         18
+        ]
+       },
+       {
+        "distance": 1121.2,
+        "duration": 155.1,
+        "instruction": "Continuez tout droit sur Chemin Saint-Jean-du-Désert",
+        "name": "Chemin Saint-Jean-du-Désert",
+        "type": 6,
+        "way_points": [
+         18,
+         43
+        ]
+       },
+       {
+        "distance": 355.5,
+        "duration": 36.3,
+        "instruction": "Continuez tout droit sur Rue Hrant Dink",
+        "name": "Rue Hrant Dink",
+        "type": 6,
+        "way_points": [
+         43,
+         49
+        ]
+       },
+       {
+        "distance": 59.9,
+        "duration": 5.4,
+        "instruction": "Continuez tout droit sur Chemin de la Parette",
+        "name": "Chemin de la Parette",
+        "type": 6,
+        "way_points": [
+         49,
+         51
+        ]
+       },
+       {
+        "distance": 11035.5,
+        "duration": 539.4,
+        "instruction": "Tournez à droite",
+        "name": "-",
+        "type": 13,
+        "way_points": [
+         51,
+         124
+        ]
+       },
+       {
+        "distance": 9476.3,
+        "duration": 349.1,
+        "instruction": "Tournez à droite sur Autoroute Est, A 501",
+        "name": "Autoroute Est, A 501",
+        "type": 13,
+        "way_points": [
+         124,
+         199
+        ]
+       },
+       {
+        "distance": 16057.5,
+        "duration": 512.1,
+        "instruction": "Tournez à gauche sur A 52",
+        "name": "A 52",
+        "type": 12,
+        "way_points": [
+         199,
+         336
+        ]
+       },
+       {
+        "distance": 350830.9,
+        "duration": 12729.3,
+        "instruction": "Tournez à droite sur A 52",
+        "name": "A 52",
+        "type": 13,
+        "way_points": [
+         336,
+         4163
+        ]
+       },
+       {
+        "distance": 869.9,
+        "duration": 70.4,
+        "instruction": "Tournez à gauche sur A10 dir. Genova - Genova Aeroporto/Genova Ovest, A7",
+        "name": "A10 dir. Genova - Genova Aeroporto/Genova Ovest, A7",
+        "type": 12,
+        "way_points": [
+         4163,
+         4184
+        ]
+       },
+       {
+        "distance": 989.7,
+        "duration": 85.7,
+        "instruction": "Tournez à gauche sur A7",
+        "name": "A7",
+        "type": 12,
+        "way_points": [
+         4184,
+         4214
+        ]
+       },
+       {
+        "distance": 410.3,
+        "duration": 58.0,
+        "instruction": "Tournez à gauche sur Elicoidale",
+        "name": "Elicoidale",
+        "type": 12,
+        "way_points": [
+         4214,
+         4230
+        ]
+       },
+       {
+        "distance": 286.9,
+        "duration": 48.5,
+        "instruction": "Tournez légèrement à droite sur Elicoidale",
+        "name": "Elicoidale",
+        "type": 5,
+        "way_points": [
+         4230,
+         4245
+        ]
+       },
+       {
+        "distance": 257.3,
+        "duration": 48.4,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         4245,
+         4254
+        ]
+       },
+       {
+        "distance": 195.4,
+        "duration": 28.1,
+        "instruction": "Tournez à gauche sur Via Chiappella",
+        "name": "Via Chiappella",
+        "type": 12,
+        "way_points": [
+         4254,
+         4265
+        ]
+       },
+       {
+        "distance": 330.2,
+        "duration": 36.7,
+        "instruction": "Tournez à droite",
+        "name": "-",
+        "type": 13,
+        "way_points": [
+         4265,
+         4275
+        ]
+       },
+       {
+        "distance": 97.7,
+        "duration": 23.4,
+        "instruction": "Tournez à gauche",
+        "name": "-",
+        "type": 12,
+        "way_points": [
+         4275,
+         4279
+        ]
+       },
+       {
+        "distance": 58.1,
+        "duration": 10.5,
+        "instruction": "Tournez à droite",
+        "name": "-",
+        "type": 13,
+        "way_points": [
+         4279,
+         4282
+        ]
+       },
+       {
+        "distance": 138.4,
+        "duration": 30.1,
+        "instruction": "Tournez à droite",
+        "name": "-",
+        "type": 13,
+        "way_points": [
+         4282,
+         4286
+        ]
+       },
+       {
+        "distance": 33.0,
+        "duration": 7.9,
+        "instruction": "Tournez franchement à gauche",
+        "name": "-",
+        "type": 2,
+        "way_points": [
+         4286,
+         4287
+        ]
+       },
+       {
+        "distance": 204328.2,
+        "duration": 24519.4,
+        "instruction": "Tournez à gauche sur Genova - Bastia",
+        "name": "Genova - Bastia",
+        "type": 12,
+        "way_points": [
+         4287,
+         4336
+        ]
+       },
+       {
+        "distance": 24.6,
+        "duration": 8.8,
+        "instruction": "Tournez légerement à gauche",
+        "name": "-",
+        "type": 4,
+        "way_points": [
+         4336,
+         4338
+        ]
+       },
+       {
+        "distance": 803.7,
+        "duration": 139.7,
+        "instruction": "Tournez à droite",
+        "name": "-",
+        "type": 1,
+        "way_points": [
+         4338,
+         4354
+        ]
+       },
+       {
+        "distance": 82.7,
+        "duration": 22.1,
+        "exit_number": 5,
+        "instruction": "Entrez sur le rond-point et prenez la 5ème sortie sur Rue Luce de Casabianca",
+        "name": "Rue Luce de Casabianca",
+        "type": 7,
+        "way_points": [
+         4354,
+         4364
+        ]
+       },
+       {
+        "distance": 426.8,
+        "duration": 68.3,
+        "instruction": "Continuez tout droit sur Rue Luce de Casabianca",
+        "name": "Rue Luce de Casabianca",
+        "type": 6,
+        "way_points": [
+         4364,
+         4380
+        ]
+       },
+       {
+        "distance": 123.4,
+        "duration": 17.7,
+        "instruction": "Tournez à droite sur Avenue Pascal Lota",
+        "name": "Avenue Pascal Lota",
+        "type": 13,
+        "way_points": [
+         4380,
+         4383
+        ]
+       },
+       {
+        "distance": 38.2,
+        "duration": 13.7,
+        "exit_number": 2,
+        "instruction": "Entrez sur le rond-point et prenez la 2ème sortie",
+        "name": "-",
+        "type": 7,
+        "way_points": [
+         4383,
+         4387
+        ]
+       },
+       {
+        "distance": 2029.7,
+        "duration": 202.2,
+        "instruction": "Continuez tout droit",
+        "name": "-",
+        "type": 6,
+        "way_points": [
+         4387,
+         4442
+        ]
+       },
+       {
+        "distance": 23.5,
+        "duration": 5.6,
+        "instruction": "Tournez à droite sur Avenue de la Libération, D 31",
+        "name": "Avenue de la Libération, D 31",
+        "type": 13,
+        "way_points": [
+         4442,
+         4443
+        ]
+       },
+       {
+        "distance": 48.5,
+        "duration": 8.7,
+        "instruction": "Tournez légèrement à droite sur Avenue de la Libération, D 31",
+        "name": "Avenue de la Libération, D 31",
+        "type": 5,
+        "way_points": [
+         4443,
+         4445
+        ]
+       },
+       {
+        "distance": 842.8,
+        "duration": 70.6,
+        "instruction": "Tournez à gauche sur Avenue de la Libération, D 31",
+        "name": "Avenue de la Libération, D 31",
+        "type": 0,
+        "way_points": [
+         4445,
+         4473
+        ]
+       },
+       {
+        "distance": 18.8,
+        "duration": 4.5,
+        "exit_number": 2,
+        "instruction": "Entrez sur le rond-point et prenez la 2ème sortie sur Avenue de la Libération",
+        "name": "Avenue de la Libération",
+        "type": 7,
+        "way_points": [
+         4473,
+         4476
+        ]
+       },
+       {
+        "distance": 162.2,
+        "duration": 28.0,
+        "instruction": "Continuez tout droit sur Avenue de la Libération",
+        "name": "Avenue de la Libération",
+        "type": 6,
+        "way_points": [
+         4476,
+         4483
+        ]
+       },
+       {
+        "distance": 38.4,
+        "duration": 9.2,
+        "exit_number": 2,
+        "instruction": "Entrez sur le rond-point et prenez la 2ème sortie sur Avenue Sampiero Corso, T 11",
+        "name": "Avenue Sampiero Corso, T 11",
+        "type": 7,
+        "way_points": [
+         4483,
+         4487
+        ]
+       },
+       {
+        "distance": 571.0,
+        "duration": 50.4,
+        "instruction": "Continuez tout droit sur Avenue Sampiero Corso, T 11",
+        "name": "Avenue Sampiero Corso, T 11",
+        "type": 6,
+        "way_points": [
+         4487,
+         4502
+        ]
+       },
+       {
+        "distance": 128.3,
+        "duration": 24.8,
+        "exit_number": 4,
+        "instruction": "Entrez sur le rond-point et prenez la 4ème sortie sur Avenue Sampiero Corso, T 11",
+        "name": "Avenue Sampiero Corso, T 11",
+        "type": 7,
+        "way_points": [
+         4502,
+         4510
+        ]
+       },
+       {
+        "distance": 825.7,
+        "duration": 54.0,
+        "instruction": "Continuez tout droit sur Avenue Sampiero Corso, T 11",
+        "name": "Avenue Sampiero Corso, T 11",
+        "type": 6,
+        "way_points": [
+         4510,
+         4521
+        ]
+       },
+       {
+        "distance": 44.0,
+        "duration": 7.9,
+        "exit_number": 2,
+        "instruction": "Entrez sur le rond-point et prenez la 2ème sortie sur Avenue Sampiero Corso, T 11",
+        "name": "Avenue Sampiero Corso, T 11",
+        "type": 7,
+        "way_points": [
+         4521,
+         4526
+        ]
+       },
+       "… [tronqué : 100 éléments, 40 gardés]"
+      ]
+     }
+    ],
+    "summary": {
+     "distance": 745293.7,
+     "duration": 49828.0
+    },
+    "warnings": [
+     {
+      "code": 1,
+      "message": "There may be restrictions on some roads"
+     }
+    ],
+    "way_points": [
+     0,
+     7622
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "adresse": "https://api.heigit.org/openrouteservice/v2/directions/driving-car",
+ "corps_envoye": {
+  "coordinates": [
+   [
+    -4.484974,
+    48.404244
+   ],
+   [
+    7.264625,
+    43.713667
+   ]
+  ]
+ },
+ "issue": "réponse",
+ "reponse": {
+  "bbox": [
+   -4.485758,
+   43.150665,
+   7.264742,
+   "… [tronqué : 4 éléments, 3 gardés]"
+  ],
+  "metadata": {
+   "query": {
+    "coordinates": [
+     [
+      -4.484974,
+      48.404244
+     ],
+     [
+      7.264625,
+      43.713667
+     ]
+    ],
+    "format": "json",
+    "profile": "driving-car",
+    "profileName": "driving-car"
+   },
+   "attribution": "openrouteservice.org | OpenStreetMap contributors",
+   "engine": {
+    "build_date": "2026-12-09T13:37:50Z",
+    "graph_date": "2026-12-08T22:44:56Z",
+    "osm_date": "2026-12-06T00:00:00Z",
+    "version": "10.2.0"
+   },
+   "service": "routing",
+   "system_message": "Please note that the URL api.openrouteservice.org has been deprecated. All information available at ask.openrouteservice.org",
+   "timestamp": 1796827649688
+  },
+  "routes": [
+   {
+    "bbox": [
+     -4.485758,
+     43.150665,
+     7.264742,
+     "… [tronqué : 4 éléments, 3 gardés]"
+    ],
+    "geometry": "m}lfH`~jZD|CpAICoACgAEeBeABkAJgFh@mIr@gHt@AKWm@Qi@Oy@Cu@?{CDg@N[Be@Ga@SWOEO@OJWEq@]}@[UOwCgBiGqDg@]@q@a@X{AcAwBwAq@aAIm@Qg@Wa@WMWEY@WJWTOXK^a@P_@ByHgAwKmCaKqCih@_O_Cq@sAk@cCqAsB_BeAcA}@cAeAyAmBaDq@uAq@{AaAuC_@wA]wA]}Aa@wBc@eDYgDMmCG}BCkFDiDd@_f@DaSGkIMwKMqGU_IM_L@gAFy@Jw@jAmGRu@Xs@p@aAzAaBpBgBPCNBXZRFR@TEVUPWJi@Bc@Cc@^{@hA{AvEwFdB{A`CiAhCc@tC@fIdA~@LhPrBdBZbBf@fA\\bBx@jB|ADd@L`@RVVNZ@TIRSN[Ha@@]C_@G[IUMQCyB@o@pDoj@TeDPkCXiCXwBZkBt@yD|@iDp@_Cp@kB`AyBrKuPxGmJn@o@TJT@VGRONYH]D_@Aa@G]Rq@d@kAr@uA`AcBl… [tronqué : 38869 caractères]",
+    "segments": [
+     {
+      "distance": 1444370.3,
+      "duration": 49679.3,
+      "steps": [
+       {
+        "distance": 103.7,
+        "duration": 24.9,
+        "instruction": "Head west",
+        "name": "-",
+        "type": 11,
+        "way_points": [
+         0,
+         2
+        ]
+       },
+       {
+        "distance": 93.8,
+        "duration": 22.5,
+        "instruction": "Turn left onto Rue Commandant Somme-Py",
+        "name": "Rue Commandant Somme-Py",
+        "type": 0,
+        "way_points": [
+         2,
+         5
+        ]
+       },
+       {
+        "distance": 563.6,
+        "duration": 56.5,
+        "instruction": "Turn left onto Boulevard Léon Blum",
+        "name": "Boulevard Léon Blum",
+        "type": 0,
+        "way_points": [
+         5,
+         10
+        ]
+       },
+       "… [tronqué : 44 éléments, 3 gardés]"
+      ]
+     }
+    ],
+    "summary": {
+     "distance": 1444370.3,
+     "duration": 49679.3
+    },
+    "way_points": [
+     0,
+     10306
+    ]
+   }
+  ]
+ },
+ "duree_s": 0.45
+}

@@ -1,0 +1,124 @@
+{
+ "adresse": "https://api.heigit.org/openrouteservice/v2/directions/cycling-regular",
+ "corps_envoye": {
+  "coordinates": [
+   [
+    2.342865,
+    48.858705
+   ],
+   [
+    4.840823,
+    45.752181
+   ]
+  ]
+ },
+ "code_http": 200,
+ "duree_s": 0.55,
+ "entetes_quota": {
+  "X-Ratelimit-Limit": "2000",
+  "X-Ratelimit-Remaining": "1950",
+  "X-Ratelimit-Reset": "1796834808"
+ },
+ "reponse": {
+  "bbox": [
+   2.342464,
+   45.751711,
+   4.954376,
+   "… [tronqué : 4 éléments, 3 gardés]"
+  ],
+  "metadata": {
+   "query": {
+    "coordinates": [
+     [
+      2.342865,
+      48.858705
+     ],
+     [
+      4.840823,
+      45.752181
+     ]
+    ],
+    "format": "json",
+    "profile": "cycling-regular",
+    "profileName": "cycling-regular"
+   },
+   "attribution": "openrouteservice.org | OpenStreetMap contributors",
+   "engine": {
+    "build_date": "2026-12-09T13:37:50Z",
+    "graph_date": "2026-12-08T00:43:51Z",
+    "osm_date": "2026-12-06T00:00:00Z",
+    "version": "10.2.0"
+   },
+   "service": "routing",
+   "system_message": "Please note that the URL api.openrouteservice.org has been deprecated. All information available at ask.openrouteservice.org",
+   "timestamp": 1796827844267
+  },
+  "routes": [
+   {
+    "bbox": [
+     2.342464,
+     45.751711,
+     4.954376,
+     "… [tronqué : 4 éléments, 3 gardés]"
+    ],
+    "geometry": "{ueiH}qhMFFTd@Lb@RkAZiBv@iEn@yDDULm@Hc@VyATwAJg@Hg@Ha@PeAVqAHe@\\iBDSBQ^sAFUpAwEFYNq@Lc@V{@x@wCZe@NOBCPg@AKCECCCEAKCIAEDADEh@kBBIBIvA}EFUBI@BHHFSLJNQRc@jA{DRk@Ri@FU`@oBT_A\\gAl@_B|A_GXkA\\sA^{@T[VOZOd@I|@Id@Az@AD?\\?x@Cb@Eb@O~@k@X[tHiMzAgCBEl@cAl@o@f@c@`Ay@Z]vBiC`AuArCwEh@aAZu@Nu@Pi@NUv@iALCHDd@o@LSn@gA… [tronqué : 28418 caractères]",
+    "segments": [
+     {
+      "distance": 553368.6,
+      "duration": 116895.2,
+      "steps": [
+       {
+        "distance": 39.1,
+        "duration": 7.8,
+        "instruction": "Head southwest on Rue du Pont Neuf",
+        "name": "Rue du Pont Neuf",
+        "type": 11,
+        "way_points": [
+         0,
+         3
+        ]
+       },
+       {
+        "distance": 806.6,
+        "duration": 161.3,
+        "instruction": "Turn sharp left onto Quai de la Mégisserie",
+        "name": "Quai de la Mégisserie",
+        "type": 2,
+        "way_points": [
+         3,
+         30
+        ]
+       },
+       {
+        "distance": 56.3,
+        "duration": 11.3,
+        "instruction": "Keep right onto Quai de l'Hôtel de Ville",
+        "name": "Quai de l'Hôtel de Ville",
+        "type": 13,
+        "way_points": [
+         30,
+         40
+        ]
+       },
+       "… [tronqué : 529 éléments, 3 gardés]"
+      ]
+     }
+    ],
+    "summary": {
+     "distance": 553368.6,
+     "duration": 116895.2
+    },
+    "warnings": [
+     {
+      "code": 4,
+      "message": "Extra info requested but not available: roadaccessrestrictions"
+     }
+    ],
+    "way_points": [
+     0,
+     8874
+    ]
+   }
+  ]
+ }
+}

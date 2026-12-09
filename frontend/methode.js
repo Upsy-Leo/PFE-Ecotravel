@@ -43,12 +43,22 @@ function listeDe(textes) {
   return textes.map((texte) => creer("li", texte));
 }
 
+// « 2026-11-24 » -> « 24 novembre 2026 »
+function ecrireJour(date) {
+  return new Date(`${date}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+}
+
+// 0,24 kg -> « 0,2 kg » ; 185,3 kg -> « 185 kg »
+function ecrireKg(kg) {
+  return `${kg.toLocaleString("fr-FR", { maximumFractionDigits: kg < 10 ? 1 : 0 })} kg`;
+}
+
 function afficher(reference) {
   // Date de récupération des facteurs sur l'API Impact CO2
-  const jour = new Date(`${reference.facteurs_emission.releve.date}T12:00:00`)
-    .toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  const jour = ecrireJour(reference.facteurs_emission.releve.date);
   document.getElementById("date-facteurs").textContent = `Ils ont été récupérés le ${jour}.`;
   document.getElementById("date-facteurs-sources").textContent = `récupérés le ${jour}`;
+  document.getElementById("date-facteurs-dates").textContent = `récupérés le ${jour}`;
 
   // Facteurs d'émission
   const facteurs = reference.facteurs_emission.modes;
@@ -93,6 +103,23 @@ function afficher(reference) {
     `${nombre(Math.round(trajet.co2_tim_kg))} kg`,
   ])));
 
+  document.getElementById("date-vols").textContent = `relevé du ${ecrireJour(reference.trajets_reference.releve_le)}`;
+
+  // Trajets de contrôle, tous modes : CO2 et niveau de chaque mode, ou « pas d'option ».
+  const controle = reference.trajets_reference.tous_modes;
+  const categories = { court: "Court", moyen: "Moyen", long: "Long" };
+  remplir("tableau-controle", controle.trajets.map((trajet) => ligne([
+    trajet.nom.replace("-", " – "),
+    categories[trajet.categorie] || trajet.categorie,
+    ...["train", "bus", "voiture", "avion"].map((mode) => {
+      const attendu = trajet.attendu[mode];
+      return attendu ? `${ecrireKg(attendu.co2_kg)} (niveau ${attendu.niveau})` : "Pas d'option";
+    }),
+  ])));
+  const relevesLe = `relevé du ${ecrireJour(controle.releve_le)}, pour un voyage le ${ecrireJour(controle.date_du_voyage)}`;
+  document.getElementById("date-controle").textContent = relevesLe;
+  document.getElementById("date-controle-dates").textContent = relevesLe;
+
   // Niveaux A à E
   const niveaux = reference.niveaux_co2.niveaux;
   remplir("tableau-niveaux", niveaux.map((niveau, rang) => {
@@ -105,6 +132,7 @@ function afficher(reference) {
   }));
 
   // Attente comptée entre deux segments d'un voyage (bareme.json).
+  const bareme = reference.bareme;
   document.getElementById("attente-segments").textContent =
     `${nombre(bareme.voyage.attente_entre_segments_min)} minutes par changement de segment`;
 
@@ -116,7 +144,6 @@ function afficher(reference) {
       : "ce repère n'est pas encore affiché, parce que l'équipe n'a pas encore arrêté la valeur de référence et sa source.";
 
   // Barème de distance et de durée
-  const bareme = reference.bareme;
   remplir("tableau-bareme", ["voiture", "train", "bus"].map((mode) => ligne([
     NOMS_MODES[mode],
     `× ${nombre(bareme.modes[mode].coefficient_detour)}`,
@@ -157,8 +184,11 @@ async function charger() {
     afficher(await reponse.json());
   } catch (erreur) {
     // Le texte de la page reste lisible ; seuls les tableaux manquent, et on le dit.
+    // Le détail part dans la console du navigateur (F12) : ce peut être le serveur arrêté,
+    // ou une erreur de cette page (constaté le 2026-12-09 : deux tableaux restaient vides).
+    console.error("Tableaux de la page Méthode non remplis :", erreur);
     document.querySelectorAll("tbody td[colspan]").forEach((cellule) => {
-      cellule.textContent = "Valeurs indisponibles : le serveur ne répond pas (python -m backend.serveur).";
+      cellule.textContent = "Valeurs indisponibles pour le moment. Rechargez la page dans une minute.";
     });
   }
 }
