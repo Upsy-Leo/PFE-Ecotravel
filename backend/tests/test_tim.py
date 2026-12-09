@@ -1,8 +1,10 @@
 """Tests de l'option « avion » et de l'adaptateur Travel Impact Model, avec des réponses simulées."""
 
+import json
 import unittest
+from datetime import datetime, timedelta, timezone
 
-from backend.adaptateurs import tim
+from backend.adaptateurs import commun, tim
 from backend.moteur_co2 import calculer_co2, charger_methode
 from backend.tests.outils import TestAdaptateur
 
@@ -158,6 +160,25 @@ class TestRemarquesEtLien(TestAdaptateur):
         self.simuler_reponse({"typicalFlightEmissions": [{"emissionsGramsPerPax": {"economy": 72900}}]})
         option = tim.option_vol("ORY", "LYS", 392, "fausse-cle")
         self.assertFalse(any("escale" in remarque.split(":")[0] for remarque in option.remarques))
+
+    def test_sans_estimation_remarque_et_pas_de_valeur_indicative(self):
+        self.simuler_reponse(REPONSE_TRAJET_INCONNU)
+        option = tim.option_vol("CDG", "XXX", 1000, "fausse-cle")
+        self.assertEqual(len(option.remarques), 1)
+        self.assertTrue(option.remarques[0].startswith("Aucune estimation du Travel Impact Model : vol à vérifier"))
+        self.assertIsNone(option.co2_indicatif)
+
+    def test_valeur_reutilisee_sept_jours_seulement(self):
+        # Les valeurs de cette source bougent : son cache dure moins que celui des autres (30 jours).
+        self.simuler_reponse(REPONSE)
+        tim.emissions_typiques("CDG", "BKK", "fausse-cle")
+        cache = json.loads(commun.FICHIER_CACHE.read_text(encoding="utf-8"))
+        cache["tim:CDG:BKK"]["date"] = (datetime.now(timezone.utc) - timedelta(days=8)).isoformat()
+        commun.FICHIER_CACHE.write_text(json.dumps(cache), encoding="utf-8")
+        faux_appel = self.simuler_reponse(REPONSE)
+        _, source = tim.emissions_typiques("CDG", "BKK", "fausse-cle")
+        faux_appel.assert_called_once()  # 8 jours : la source est réinterrogée
+        self.assertNotIn("cache", source)
 
     def test_lien_google_flights(self):
         # Adresse vérifiée à la main le 2026-12-10 : elle ouvre « Paris ORY – Lyon LYS, 16 déc., aller simple ».

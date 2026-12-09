@@ -4,13 +4,18 @@ Lancement, depuis la racine du projet :
 
     python scripts/valider_sources.py
 
-Trois contrôles :
+Quatre contrôles :
 
-    1. Travel Impact Model (Google) : émissions typiques des vols de référence,
-       à 15 % près (valeur indicative sur le site).
+    1. Travel Impact Model (Google) : la source répond pour les vols de référence
+       et ses valeurs sont plausibles (entre deux bornes en g par passager·km).
+       On ne compare plus à une valeur attendue : elle change d'un jour à l'autre
+       et n'est qu'indicative sur le site.
     2. OpenRouteService : distance et durée de Paris-Lyon en voiture.
     3. Impact CO2 (ADEME) : facteurs d'émission des quatre modes, comparés au
        fichier local à 2 % près. S'ils ont changé : scripts/actualiser_facteurs.py.
+    4. Transitous : jusqu'à combien de jours à l'avance les horaires sont publiés
+       (mesuré sur Paris-Lyon en train), comparé au réglage « horizon_jours » de
+       backend/donnees/disponibilites.json. Environ une minute.
 
 Si un test échoue, le script affiche la réponse brute de la source pour aider
 à comprendre (clé refusée, quota dépassé, mauvais format...).
@@ -19,12 +24,15 @@ Les clés ne sont jamais affichées.
 
 import json
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import date as Date, timedelta
 from pathlib import Path
 
 RACINE = Path(__file__).parent.parent
+sys.path.insert(0, str(RACINE))  # pour importer le code du backend
 FICHIER_ENV = RACINE / ".env"
 FICHIER_REFERENCE = RACINE / "backend" / "donnees" / "trajets_reference.json"
 # Écart toléré entre l'API Impact CO2 et le fichier local des facteurs (2 %).
@@ -84,15 +92,15 @@ def afficher_echec(raison, code, texte):
 
 
 def tester_tim(cle):
-    """Travel Impact Model : émissions typiques des trajets de référence, à une tolérance près."""
-    print("Travel Impact Model : trajets de référence en avion")
+    """Travel Impact Model : la source répond-elle, et ses valeurs sont-elles plausibles ?"""
+    print("Travel Impact Model : vols de référence (réponse et plausibilité)")
     if not cle:
         print("  ECHEC : la clé TIM_API_Key est absente du fichier .env")
         return False
 
-    # Les trajets de référence et la tolérance sont dans un fichier, pas dans ce script.
+    # Les vols de référence et les bornes de plausibilité sont dans un fichier, pas dans ce script.
     reference = json.loads(FICHIER_REFERENCE.read_text(encoding="utf-8"))
-    tolerance = reference["tolerances"]["tim"]
+    mini, maxi = reference["tolerances"]["tim_plausible_g_pkm"]
     trajets = reference["trajets"]
 
     url = URL_TIM + "?key=" + urllib.parse.quote(cle)
@@ -106,28 +114,99 @@ def tester_tim(cle):
         vols = json.loads(texte)["typicalFlightEmissions"]
         grammes = [vol["emissionsGramsPerPax"]["economy"] for vol in vols]
     except (ValueError, KeyError, IndexError):
-        # La doc prévient : si le trajet est inconnu, la réponse arrive sans émissions.
-        afficher_echec("réponse reçue, mais sans émissions pour un des trajets", code, texte)
+        # Sans estimation, la réponse arrive sans émissions. Pour ces trois grands trajets, ce serait anormal.
+        afficher_echec("réponse reçue, mais sans émissions pour un des vols de référence", code, texte)
         return False
 
-    # Cette valeur n'est plus qu'indicative sur le site (le CO2 de l'avion est calculé
-    # avec les facteurs ADEME). On la contrôle quand même, avec une tolérance : elle
-    # change un peu d'un jour à l'autre, une valeur exacte casserait le contrôle.
+    # Plausible = la valeur, ramenée au kilomètre, reste entre deux bornes larges. Une valeur
+    # hors bornes signale une erreur d'unité, un changement du modèle ou un vol avec escale.
     tout_va_bien = True
     for trajet, valeur in zip(trajets, grammes):
-        obtenu, attendu = valeur / 1000, trajet["co2_tim_kg"]
-        ecart = (obtenu - attendu) / attendu
-        dans_la_plage = abs(ecart) <= tolerance
-        tout_va_bien = tout_va_bien and dans_la_plage
-        verdict = "OK" if dans_la_plage else "HORS TOLÉRANCE"
-        print(f"  {verdict} : {trajet['nom']} ({trajet['origine']}-{trajet['destination']}) : {obtenu:.0f} kg, "
-              f"attendu {attendu:.0f} kg à {tolerance:.0%} près (écart {ecart:+.1%})")
+        par_km = valeur / trajet["distance_km"]
+        plausible = mini <= par_km <= maxi
+        tout_va_bien = tout_va_bien and plausible
+        verdict = "OK" if plausible else "PEU PLAUSIBLE"
+        print(f"  {verdict} : {trajet['nom']} ({trajet['origine']}-{trajet['destination']}) : {valeur / 1000:.0f} kg, "
+              f"soit {par_km:.0f} g par passager·km (plausible entre {mini} et {maxi}) ; "
+              f"relevé du {reference['releve_le']} : {trajet['co2_tim_kg']:.0f} kg, pour mémoire")
     if not tout_va_bien:
-        print("  Un écart hors tolérance signale un changement du modèle ou une erreur : à examiner.")
+        print("  Une valeur peu plausible signale un changement du modèle ou une erreur : à examiner.")
         print("  Réponse brute :")
         print(texte)
     print(f"  Version du modèle : {json.loads(texte).get('modelVersion', {})}")
     return tout_va_bien
+
+
+def tester_transitous(contact):
+    """Transitous : jusqu'à combien de jours à l'avance les horaires sont-ils publiés ?
+
+    Le site suppose un horizon (« horizon_jours » dans disponibilites.json). Au-delà, il
+    relève la durée à une date plus proche. Si l'horizon réel recule, des recherches dans
+    l'horizon supposé tombent sur des horaires vides ou incomplets : il faut le savoir.
+
+    Mesure : Paris-Lyon en train, jour par jour autour de l'horizon supposé. Les horaires
+    d'un jour sont dits « complets » si le trajet le plus rapide n'est pas nettement plus
+    lent que dans une semaine (même écart que le site : « ecart_des_horaires_partiels »).
+    """
+    print("Transitous : horizon des horaires, mesuré sur Paris-Lyon en train (environ une minute)")
+    if not contact:
+        print("  ECHEC : TRANSITOUS_CONTACT est absent du fichier .env (Transitous demande de s'identifier)")
+        return False
+
+    from backend.adaptateurs import commun, transitous
+
+    reglages = transitous.charger_reglages()
+    horizon = reglages["horizon_jours"]
+    # Cache vide, dans un dossier temporaire : on veut ce que la source répond aujourd'hui.
+    vrai_cache = commun.FICHIER_CACHE
+    commun.FICHIER_CACHE = Path(tempfile.mkdtemp()) / "reponses.json"
+
+    def duree_min(jours):
+        """Durée du train le plus rapide dans « jours » jours. None : aucun train. Lève ErreurSource en cas de panne."""
+        jour = (Date.today() + timedelta(days=jours)).isoformat()
+        donnees, _, pannes = transitous._interroger("train", PARIS, LYON, contact, jour, reglages)
+        if donnees is None:
+            raise pannes[0] if pannes else commun.ErreurSource("Pas de réponse de Transitous.")
+        return donnees["duree_min"]
+
+    try:
+        repere = duree_min(7)
+        if repere is None:
+            print("  ECHEC : aucun train Paris-Lyon dans une semaine, la mesure est impossible.")
+            return False
+        limite = repere * (1 + reglages["ecart_des_horaires_partiels"])
+        mesure, dernier_regarde = None, horizon + 10
+        for jours in range(horizon - 7, dernier_regarde + 1):
+            duree = duree_min(jours)
+            if duree is None or duree > limite:
+                etat = "aucun train" if duree is None else f"{duree:.0f} min, horaires incomplets"
+                print(f"  Premier jour sans horaires complets : J+{jours} ({etat} ; repère à J+7 : {repere:.0f} min)")
+                break
+            mesure = jours
+    except commun.ErreurSource as erreur:
+        print("  ECHEC : Transitous n'a pas répondu")
+        print("  Réponse brute :")
+        print(f"  {str(erreur)[:500]}")
+        return False
+    finally:
+        commun.FICHIER_CACHE = vrai_cache
+
+    if mesure is None:
+        print(f"  ALERTE : horaires déjà incomplets à J+{horizon - 7}. L'horizon réel est bien plus court que "
+              f"le réglage ({horizon} jours) : baisser « horizon_jours » dans backend/donnees/disponibilites.json.")
+        return False
+    plus = " ou plus" if mesure == dernier_regarde else ""
+    print(f"  Horizon mesuré : {mesure} jours{plus}. Réglage du site : {horizon} jours.")
+    if mesure < horizon:
+        print(f"  ALERTE : l'horizon a reculé. Mettre « horizon_jours » à {mesure} dans backend/donnees/disponibilites.json, "
+              "puis relancer les tests.")
+        return False
+    if mesure >= horizon + 7:
+        print("  ALERTE : l'horizon s'est allongé d'au moins une semaine. Le site fonctionne, mais « horizon_jours » "
+              "pourrait être augmenté pour utiliser les vrais horaires plus loin.")
+    else:
+        print("  OK : l'horizon réel couvre le réglage.")
+    return True
 
 
 def tester_ors(cle):
@@ -209,6 +288,7 @@ def main():
         tester_tim(cles.get("TIM_API_Key")),
         tester_ors(cles.get("ORS_API_Key")),
         tester_impact(cles.get("IMPACT_API_Key")),
+        tester_transitous(cles.get("TRANSITOUS_CONTACT")),
     ]
 
     print()

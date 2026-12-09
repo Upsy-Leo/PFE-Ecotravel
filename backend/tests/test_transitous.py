@@ -160,6 +160,11 @@ class TestHorizon(TestAdaptateur):
         remplacement = mock.patch.object(transitous, "aujourdhui", return_value=self.AUJOURDHUI)
         remplacement.start()
         self.addCleanup(remplacement.stop)
+        # Horizon et marge figés pour ces tests : le réglage réel change quand l'horizon mesuré change.
+        reglages = dict(transitous.charger_reglages(), horizon_jours=28, marge_jours=3)
+        fige = mock.patch.object(transitous, "charger_reglages", return_value=reglages)
+        fige.start()
+        self.addCleanup(fige.stop)
 
     def test_la_date_de_reference_evite_les_jours_feries(self):
         # Vendredi 8 janvier 2027 : le 1er janvier puis le 25 décembre sont fériés, on recule au 18 décembre.

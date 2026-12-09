@@ -2,8 +2,8 @@
   "statut": "à valider",
   "explication": "Réglages qui servent à décider si une option existe (chantier « fiabilité des disponibilités »). Les changer ici suffit : aucun code à modifier. Toutes ces valeurs sont des choix de départ, à valider par l'équipe.",
   "transitous": {
-    "horizon_jours": 28,
-    "horizon_note": "Nombre de jours pendant lesquels Transitous connaît les horaires. MESURÉ le 2026-12-09 sur Paris-Lyon seulement : tous les trains jusqu'à J+28 ; à partir de J+29, plus rien ou une partie seulement (les TGV manquent). Peut différer d'un réseau à l'autre et changer dans le temps : à surveiller (scripts/valider_sources.py).",
+    "horizon_jours": 23,
+    "horizon_note": "Nombre de jours pendant lesquels Transitous connaît des horaires complets. MESURÉ le 2026-12-09 par scripts/valider_sources.py, sur Paris-Lyon en train seulement : 139 à 140 min jusqu'à J+22, 146 min à J+23, 149 à 151 min de J+24 à J+28 (une partie des TGV manque), 161 min au-delà. Une première mesure, le même jour, avait retenu 28 jours en ne regardant que la présence d'un train : c'était trop. Peut différer d'un réseau à l'autre et changer dans le temps : le script alerte si l'horizon mesuré passe sous ce réglage. Valeur à valider.",
     "marge_jours": 3,
     "marge_note": "Au-delà de l'horizon, la durée est relevée sur le même jour de la semaine, à la date la plus lointaine qui reste à au moins « marge_jours » de la fin de l'horizon. NON VÉRIFIÉ : 3 jours est un choix de prudence, sans mesure.",
     "ecart_des_horaires_partiels": 0.05,
@@ -39,8 +39,8 @@
     "distance_min_note": "En dessous de 300 km à vol d'oiseau entre les deux villes, le site ne propose pas l'avion. NON VÉRIFIÉ : seuil demandé par l'équipe le 2026-12-09, à valider. Effet constaté : plus d'avion pour Paris-Bruxelles (264 km) ni Lyon-Turin.",
     "rayon_km": 100,
     "rayon_note": "Un aéroport dessert une ville s'il est à moins de 100 km à vol d'oiseau. NON VÉRIFIÉ : convention de départ.",
-    "nombre_max": 3,
-    "nombre_note": "On regarde les 3 aéroports les plus proches de chaque ville, grands ou moyens (classement d'OurAirports). Sont dits « possibles » ceux pour lesquels le Travel Impact Model a au moins une estimation avec un aéroport de l'autre ville.",
+    "nombre_max": 5,
+    "nombre_note": "On regarde les 5 aéroports les plus proches de chaque ville, grands ou moyens (classement d'OurAirports) : avec 3, Stansted et Luton manquaient à Londres, et JFK pouvait manquer à New York. Quand le Travel Impact Model a des estimations, seuls les aéroports qui en ont au moins une avec un aéroport de l'autre ville sont listés comme « possibles » ; quand il n'en a aucune, tous le sont. Valeur à valider.",
     "grands_seulement_au_dela_km": 3000,
     "grands_note": "Si les deux villes sont à plus de 3 000 km l'une de l'autre, seuls les grands aéroports sont regardés. NON VÉRIFIÉ : seuil choisi sans mesure.",
     "rapport_escale": 2.0,
@@ -50,6 +50,9 @@
     "rayon_route_note": "Distance maximale à laquelle OpenRouteService cherche une route autour d'un point (paramètre « radiuses »). 350 m est sa valeur par défaut. Pour un aéroport, 2 000 m : sa position dans le fichier est souvent au milieu des pistes. ESSAI du 2026-12-10 : avec 350 m, refus pour Lyon, Marseille, Nice, Barcelone et LaGuardia ; avec 2 000 m, tous répondent.",
     "acces_note": "Le trajet entre la ville et l'aéroport est celui d'OpenRouteService EN VOITURE, sans embouteillage, sans stationnement ni attente. Si OpenRouteService ne répond pas, le forfait de bareme.json (temps_acces_aeroport_min) le remplace.",
     "paire_de_calcul_ecart_km": 30,
-    "paire_de_calcul_note": "Le site ne sait pas de quel aéroport partent les vols. Pour calculer la distance et le CO2, il prend une « paire de calcul ». De chaque côté : parmi les aéroports possibles qui ne sont pas à plus de 30 km de plus que le plus proche, celui qui a la plus longue piste (colonne piste_max_m de aeroports.csv, OurAirports). La longueur de piste est un INDICE de l'aéroport principal, pas une mesure du trafic : OurAirports ne donne pas le nombre de passagers. ESSAI du 2026-12-09 : la règle désigne Roissy à Paris, JFK à New York, Suvarnabhumi à Bangkok, Heathrow à Londres, et garde Ajaccio (6 km) plutôt que Figari (56 km). Sans l'écart de 30 km, elle choisissait Figari. Règle et écart à valider."
+    "paire_de_calcul_note": "Le site ne sait pas de quel aéroport partent les vols. Pour calculer la distance et le CO2, il prend une « paire de calcul ». De chaque côté : parmi les aéroports possibles qui ne sont pas à plus de 30 km de plus que le plus proche, celui qui a la plus longue piste (colonne piste_max_m de aeroports.csv, OurAirports). La longueur de piste est un INDICE de l'aéroport principal, pas une mesure du trafic : OurAirports ne donne pas le nombre de passagers. ESSAI du 2026-12-09 : la règle désigne Roissy à Paris, JFK à New York, Suvarnabhumi à Bangkok, Heathrow à Londres, et garde Ajaccio (6 km) plutôt que Figari (56 km). Sans l'écart de 30 km, elle choisissait Figari. Règle et écart à valider.",
+    "cache_tim_jours": 7,
+    "cache_tim_note": "Une valeur du Travel Impact Model est réutilisée 7 jours (30 pour les autres sources) : le modèle est republié souvent (version datée du jour même lors du relevé du 2026-12-09) et ses valeurs bougent. Passé ce délai la source est réinterrogée ; l'ancienne valeur ne sert plus que de secours. Durée à valider.",
+    "sans_estimation_note": "Le Travel Impact Model ne sert PAS à décider si un vol existe : CONSTAT du 2026-12-09, il n'a aucune estimation pour Roissy-Brest alors que Google Flights affiche un vol direct. Sans aucune estimation, l'avion reste proposé avec la remarque « Aucune estimation du Travel Impact Model : vol à vérifier ». Exception : si en plus tous les aéroports des deux villes sont de type moyen, l'avion n'est pas proposé. Règle décidée par l'équipe le 2026-12-09, à valider à l'usage."
   }
 }

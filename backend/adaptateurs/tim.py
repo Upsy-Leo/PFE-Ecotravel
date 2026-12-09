@@ -20,9 +20,10 @@ Ce que le Travel Impact Model ne dit pas (documentation lue le 2026-11-24) : sa 
 à moins de 150 km. Il répond donc pour Lyon-Bangkok, qui n'a pas de vol direct, et
 donne la même valeur pour Orly et Roissy. Une réponse ne prouve pas qu'un vol direct existe.
 
-En revanche, quand il répond « No emission estimates were found » pour deux aéroports,
-c'est un bon indice qu'aucun vol ne les relie : le comparateur s'en sert pour écarter
-des paires d'aéroports (emissions_des_paires).
+Quand il répond « No emission estimates were found » pour deux aéroports, cela ne prouve
+pas non plus qu'aucun vol ne les relie : le 2026-12-09, il n'avait rien pour Roissy-Brest,
+où un vol direct existe. Le comparateur ne s'en sert donc pas pour retirer l'avion, seulement
+pour choisir quels aéroports lister (emissions_des_paires) et pour avertir l'utilisateur.
 
 La distance est fournie par l'appelant : le comparateur la calcule à vol d'oiseau
 entre les deux aéroports (aeroports.py).
@@ -50,6 +51,13 @@ REMARQUE_ESCALE = (
     "Probablement avec escale : entre les deux aéroports qui servent au calcul, la valeur du Travel Impact Model "
     "est très élevée pour la distance. La durée et le prix affichés, eux, sont ceux d'un vol direct."
 )
+# Quand le Travel Impact Model n'a aucune estimation. Ce n'est PAS la preuve qu'aucun vol n'existe
+# (constat du 2026-12-09 : rien pour Roissy-Brest, alors qu'un vol direct existe).
+REMARQUE_SANS_ESTIMATION = (
+    "Aucune estimation du Travel Impact Model : vol à vérifier. Le site ne sait pas si un vol relie ces deux villes. "
+    "La durée et le prix sont ceux d'un vol direct ; avec une escale, comptez davantage."
+)
+SANS_ESTIMATION = "Travel Impact Model : aucune estimation pour ces aéroports"
 INDISPONIBLE = "Travel Impact Model indisponible"
 SOURCE_TIM = "Travel Impact Model (Google), vol typique, classe économique, sans les traînées de condensation"
 URL_GOOGLE_FLIGHTS = "https://www.google.com/travel/flights/search"
@@ -129,12 +137,12 @@ def emissions_des_paires(paires, cle):
         pannes = []
         donnees, date_cache = commun.avec_repli(
             f"tim:{origine}:{destination}", appel_direct, est_absence=lambda donnees: donnees["grammes"] is None,
-            pannes=pannes,
+            pannes=pannes, fraicheur_jours=aeroports.charger_reglages()["cache_tim_jours"],
         )
         if donnees is None:
             resultats[(origine, destination)] = ("panne", None, f"{INDISPONIBLE} : la source {commun.decrire_panne(pannes[0])}")
         elif donnees["grammes"] is None:
-            resultats[(origine, destination)] = ("inconnu", None, "Travel Impact Model ne connaît pas ce trajet")
+            resultats[(origine, destination)] = ("inconnu", None, SANS_ESTIMATION)
         else:
             resultats[(origine, destination)] = ("connu", donnees["grammes"], commun.nommer_source(SOURCE_TIM, date_cache))
     return resultats
@@ -205,7 +213,10 @@ def option_vol(origine, destination, distance_km, cle, methode=None, emissions=N
         cote and all(aeroport["type"] == "moyen" for aeroport in cote)
         for cote in (possibles["depart"], possibles["arrivee"])
     )
-    remarques = [REMARQUE_PEU_DE_LIGNES if que_des_moyens else REMARQUE_VOL_DIRECT]
+    if grammes is None and not source_tim.startswith(INDISPONIBLE):
+        remarques = [REMARQUE_SANS_ESTIMATION]  # la source a répondu : elle n'a rien pour ce trajet
+    else:
+        remarques = [REMARQUE_PEU_DE_LIGNES if que_des_moyens else REMARQUE_VOL_DIRECT]
     # Valeur du Travel Impact Model très élevée pour la distance : sans doute un trajet avec escale.
     if selon_tim:
         sans_trainees = calculer_co2("avion", distance_km, avec_trainees=False).intensite_g_pkm

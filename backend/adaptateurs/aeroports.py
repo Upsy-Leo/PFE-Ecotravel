@@ -5,13 +5,13 @@
     aeroports.aeroports_proches([2.3522, 48.8566])   # Paris -> ORY puis CDG
 
 Ce n'est pas une API : le fichier est embarqué dans backend/donnees/aeroports.csv.
-Source : OurAirports, airports.csv (domaine public), téléchargé le 2026-11-12 et
+Source : OurAirports, airports.csv (domaine public), téléchargé le 2026-12-09 (avec runways.csv, pour la longueur des pistes) et
 réduit par scripts/preparer_aeroports.py aux grands et moyens aéroports ayant des
 vols réguliers et un code IATA.
 
 Règle (réglages dans donnees/disponibilites.json, « avion », à valider en équipe) :
 - un aéroport dessert une ville s'il est à moins de 100 km à vol d'oiseau ;
-- on garde les 3 plus proches, grands ou moyens : l'aéroport d'Ajaccio (moyen, à 5 km)
+- on garde les 5 plus proches, grands ou moyens : l'aéroport d'Ajaccio (moyen, à 5 km)
   passe avant celui de Figari (grand, à 56 km) ;
 - pour un long vol (plus de 3 000 km), on ne garde que les grands : c'est le
   comparateur qui le demande, avec « grands_seulement ».

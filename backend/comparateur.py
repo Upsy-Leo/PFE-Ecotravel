@@ -73,7 +73,7 @@ def comparer_voyage(etapes, date, cles):
         jour = Date.fromisoformat(date)
     except ValueError:
         raise ErreurDemande(400, "La date doit être au format AAAA-MM-JJ, par exemple 2026-12-01.") from None
-    if jour < Date.today():
+    if jour < transitous.aujourdhui():  # une seule définition d'« aujourd'hui » pour tout le site
         raise ErreurDemande(400, "La date du voyage est déjà passée.")
 
     cle_ors = cles.get("ORS_API_Key")
@@ -264,11 +264,13 @@ def _option_avion(a, b, cles, date):
 
     Le site raisonne de ville à ville : il ne sait pas de quel aéroport partent les vols.
     1. Pas d'avion si les deux villes sont trop proches (« distance_min_km »).
-    2. Les aéroports proches de chaque ville (jusqu'à 3 ; les grands seulement pour un long vol).
-    3. Le Travel Impact Model est interrogé sur toutes les paires. Un aéroport est « possible »
-       s'il a au moins une estimation avec un aéroport de l'autre ville.
+    2. Les aéroports proches de chaque ville (jusqu'à 5 ; les grands seulement pour un long vol).
+    3. Le Travel Impact Model est interrogé sur toutes les paires. Il ne sert PAS à décider si
+       un vol existe (il lui manque des vols réels), seulement à choisir les aéroports listés :
+       ceux qui ont au moins une estimation avec un aéroport de l'autre ville ; tous s'il n'a
+       aucune estimation. Seule exception : aucune estimation et rien que des aéroports moyens.
     4. Pour calculer la distance, le CO2 et la durée, il faut bien deux aéroports : la « paire
-       de calcul » est, parmi les paires estimées, celle des aéroports principaux probables
+       de calcul » est, parmi les paires gardées, celle des aéroports principaux probables
        (aeroports.classer_par_importance). C'est une hypothèse de calcul, pas le vol réel.
     5. Pour cette paire seulement, on demande à OpenRouteService le temps de trajet
        entre chaque ville et son aéroport.
@@ -291,22 +293,31 @@ def _option_avion(a, b, cles, date):
         return None, "Les deux villes ont le même aéroport."
 
     emissions = tim.emissions_des_paires([(origine["iata"], destination["iata"]) for origine, destination in paires], cles.get("TIM_API_Key", ""))
-    # Paires gardées : celles que la source estime (ou sur lesquelles elle n'a pas pu répondre, en cas de panne).
+    # Paires que la source estime (ou sur lesquelles elle n'a pas pu répondre, en cas de panne).
     estimees = [paire for paire in paires if emissions[(paire[0]["iata"], paire[1]["iata"])][0] != "inconnu"]
-    if not estimees:
-        codes = lambda liste: ", ".join(aeroport["iata"] for aeroport in liste)  # noqa: E731
-        return None, (
-            f"Le Travel Impact Model n'a d'estimation pour aucun vol entre les aéroports proches de ces deux villes "
-            f"({codes(departs)} au départ ; {codes(arrivees)} à l'arrivée). Cela ne prouve pas qu'aucun vol n'existe."
-        )
-    possibles_depart = [aeroport for aeroport in departs if any(origine is aeroport for origine, _ in estimees)]
-    possibles_arrivee = [aeroport for aeroport in arrivees if any(destination is aeroport for _, destination in estimees)]
+    if estimees:
+        # Aéroports possibles : ceux qui ont au moins une estimation avec un aéroport de l'autre ville.
+        possibles_depart = [aeroport for aeroport in departs if any(origine is aeroport for origine, _ in estimees)]
+        possibles_arrivee = [aeroport for aeroport in arrivees if any(destination is aeroport for _, destination in estimees)]
+        candidates = estimees
+    else:
+        # Aucune estimation. Cela ne prouve pas qu'aucun vol n'existe (Roissy-Brest, 2026-12-09) :
+        # l'avion reste proposé, avec une remarque... sauf s'il n'y a en plus que des aéroports
+        # moyens des deux côtés, où un vol est trop peu probable pour l'afficher.
+        if not any(aeroport["grand"] for aeroport in departs + arrivees):
+            codes = lambda liste: ", ".join(aeroport["iata"] for aeroport in liste)  # noqa: E731
+            return None, (
+                f"Les aéroports proches de ces deux villes sont tous de taille moyenne ({codes(departs)} au départ ; "
+                f"{codes(arrivees)} à l'arrivée) et le Travel Impact Model n'a aucune estimation de vol entre eux : "
+                "un vol est peu probable, le site ne propose pas l'avion."
+            )
+        possibles_depart, possibles_arrivee, candidates = departs, arrivees, paires
 
     # Paire de calcul : l'aéroport principal probable de chaque côté (rang 0), voir aeroports.py.
     importance_depart = aeroports.classer_par_importance(possibles_depart)
     importance_arrivee = aeroports.classer_par_importance(possibles_arrivee)
     origine, destination = min(
-        estimees,
+        candidates,
         key=lambda paire: (
             importance_depart.index(paire[0]) + importance_arrivee.index(paire[1]),
             paire[0]["eloignement_km"] + paire[1]["eloignement_km"],
@@ -350,6 +361,8 @@ def _option_avion(a, b, cles, date):
                 "depart": [decrire(aeroport, aeroport is origine) for aeroport in possibles_depart],
                 "arrivee": [decrire(aeroport, aeroport is destination) for aeroport in possibles_arrivee],
                 "paire_de_calcul": [origine["iata"], destination["iata"]],
+                # False : le Travel Impact Model n'a aucune estimation, tous les aéroports proches sont listés.
+                "avec_estimation": bool(estimees),
             },
             "date": date,
         },

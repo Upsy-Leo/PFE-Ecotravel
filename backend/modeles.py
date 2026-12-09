@@ -49,7 +49,8 @@ class Option:
     trajet: dict | None = None
     # Avion : le site raisonne de ville à ville, il ne sait pas de quel aéroport partent les vols.
     # {"depart": [aéroports possibles de la ville de départ], "arrivee": [ceux de la ville d'arrivée],
-    #  "paire_de_calcul": [code du départ, code de l'arrivée]}
+    #  "paire_de_calcul": [code du départ, code de l'arrivée],
+    #  "avec_estimation": False si le Travel Impact Model n'a d'estimation pour aucune paire}
     # Un aéroport : {"iata", "nom", "type": « grand » ou « moyen », "distance_ville_km",
     #  "de_calcul": True s'il fait partie de la paire qui sert à calculer distance, CO2 et durée}.
     # Les deux aéroports de la paire de calcul ont en plus "acces_min" (temps de trajet

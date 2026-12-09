@@ -130,7 +130,7 @@ def _ecrire_cache(cle_cache, donnees):
         FICHIER_CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def avec_repli(cle_cache, appel_direct, est_absence=None, pannes=None):
+def avec_repli(cle_cache, appel_direct, est_absence=None, pannes=None, fraicheur_jours=None):
     """Renvoie (donnees, date_du_cache).
 
     cle_cache     texte qui identifie la requête, par exemple « tim:CDG:BKK »
@@ -141,6 +141,9 @@ def avec_repli(cle_cache, appel_direct, est_absence=None, pannes=None):
                   gardée que FRAICHEUR_ABSENCE_HEURES, et ne sert jamais de secours.
     pannes        liste facultative : si la source échoue, son erreur y est ajoutée,
                   pour que l'adaptateur puisse dire pourquoi (voir decrire_panne).
+    fraicheur_jours  nombre de jours pendant lesquels une vraie réponse est réutilisée
+                  sans réinterroger la source. Par défaut FRAICHEUR_CACHE_JOURS ; plus
+                  court pour une source dont les valeurs bougent (Travel Impact Model).
 
     Trois résultats possibles :
     - (donnees, None)        la source vient de répondre ;
@@ -154,7 +157,7 @@ def avec_repli(cle_cache, appel_direct, est_absence=None, pannes=None):
         if absence_en_cache:
             fraicheur = timedelta(hours=FRAICHEUR_ABSENCE_HEURES)
         else:
-            fraicheur = timedelta(days=FRAICHEUR_CACHE_JOURS)
+            fraicheur = timedelta(days=fraicheur_jours or FRAICHEUR_CACHE_JOURS)
         if age < fraicheur:
             return entree["donnees"], entree["date"][:10]
     try:

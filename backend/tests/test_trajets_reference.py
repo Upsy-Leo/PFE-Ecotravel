@@ -4,7 +4,7 @@ Sans Internet. Deux jeux :
 - trois vols : on vérifie le calcul ADEME, qui est la méthode retenue pour la
   comparaison. La valeur du Travel Impact Model, elle, se contrôle en réel avec
   « python scripts/valider_sources.py » ;
-- douze trajets, tous modes : on rejoue les réponses des sources relevées par
+- dix-huit trajets, tous modes : on rejoue les réponses des sources relevées par
   « python scripts/relever_trajets_reference.py » et on vérifie que le site en
   déduit les mêmes options qu'au jour du relevé.
 
@@ -12,9 +12,12 @@ Les comparaisons se font avec une tolérance, jamais sur une valeur exacte.
 """
 
 import json
+import re
 import unittest
+from datetime import date as Date
+from unittest import mock
 
-from backend.adaptateurs import aeroports, commun
+from backend.adaptateurs import aeroports, commun, transitous
 from backend.comparateur import comparer
 from backend.moteur_co2 import DOSSIER_DONNEES, calculer_co2, charger_methode
 from backend.tests.outils import TestAdaptateur
@@ -66,8 +69,9 @@ TOUS_MODES = REFERENCE["tous_modes"]
 CLES = {"ORS_API_Key": "fausse-cle", "TIM_API_Key": "fausse-cle", "TRANSITOUS_CONTACT": "contact@exemple.fr"}
 
 
-def sources_du_releve(releve):
+def sources_du_releve(trajet):
     """Sources simulées qui redonnent ce qu'elles ont répondu le jour du relevé."""
+    releve = trajet["releve"]
 
     def sources(url, corps=None, entetes=None):
         if "directions" in url and "radiuses" in corps:
@@ -86,31 +90,64 @@ def sources_du_releve(releve):
             mode, etape = ("bus", "COACH") if "COACH" in url else ("train", "HIGHSPEED_RAIL")
             if releve[mode] is None:
                 return {"itineraries": []}
-            return {"itineraries": [{"duration": releve[mode]["duree_min"] * 60, "legs": [{"mode": etape}]}]}
+            if "au_jour_demande" in releve[mode]:
+                # Date au-delà de l'horizon : une réponse pour le jour demandé, une autre pour la date de référence.
+                demande = f"time={trajet['date']}" in url
+                duree_min = releve[mode]["au_jour_demande" if demande else "a_la_date_de_reference"]
+            else:
+                duree_min = releve[mode]["duree_min"]
+            if duree_min is None:
+                return {"itineraries": []}
+            return {"itineraries": [{"duration": duree_min * 60, "legs": [{"mode": etape}]}]}
         if "travelimpactmodel" in url:
             # Une réponse par paire demandée : avec une valeur si le relevé connaît ce vol.
             connus = releve["avion"]["vols_connus_g"]
             return {"typicalFlightEmissions": [
                 {"emissionsGramsPerPax": {"economy": connus[paire]}} if paire in connus else {}
-                for paire in (f"{trajet['origin']}-{trajet['destination']}" for trajet in corps["markets"])
+                for paire in (f"{vol['origin']}-{vol['destination']}" for vol in corps["markets"])
             ]}
         raise commun.ErreurSource("Appel inattendu : les villes ont déjà leur position.")
 
     return sources
 
 
+def debut_de_remarque(remarque):
+    """Le début d'une remarque, jusqu'au premier « : » ou « . » (comme dans le script de relevé)."""
+    return re.split(r"[:.]", remarque)[0].strip()
+
+
 class TestTrajetsTousModes(TestAdaptateur):
+    def setUp(self):
+        super().setUp()
+        # On se replace au jour du relevé : la date de chaque trajet garde ainsi le même
+        # écart avec « aujourd'hui » (dans l'horizon de Transitous, ou au-delà pour J+45).
+        jour = mock.patch.object(transitous, "aujourdhui", return_value=Date.fromisoformat(TOUS_MODES["releve_le"]))
+        jour.start()
+        self.addCleanup(jour.stop)
+
     def comparer_trajet(self, trajet):
-        self.simuler_sources(sources_du_releve(trajet["releve"]))
+        self.simuler_sources(sources_du_releve(trajet))
         depart, arrivee = trajet["depart"], trajet["arrivee"]
         return comparer(
-            depart["nom"], arrivee["nom"], "2099-01-15", CLES,
+            depart["nom"], arrivee["nom"], trajet["date"], CLES,
             point_depart=f"{depart['lon']},{depart['lat']}", point_arrivee=f"{arrivee['lon']},{arrivee['lat']}",
         )
 
+    def test_madrid_memes_modes_depuis_deux_positions(self):
+        # Défaut constaté le 2026-12-09 : à 3 km d'écart, l'un des deux points ne donnait ni train ni car.
+        menu, par_nom = (trajet for trajet in TOUS_MODES["trajets"] if trajet["nom"].startswith("Barcelone-Madrid"))
+        self.assertEqual(set(menu["attendu"]), set(par_nom["attendu"]))
+
+    def test_date_lointaine_duree_d_une_date_plus_proche(self):
+        trajet = next(trajet for trajet in TOUS_MODES["trajets"] if trajet.get("jours_avant_le_depart", 0) > 28)
+        train = next(option for option in self.comparer_trajet(trajet)["options"] if option["mode"] == "train")
+        self.assertTrue(train["remarques"][0].startswith("Horaires pas encore publiés"))
+        self.assertNotEqual(train["trajet"]["date_des_horaires"], trajet["date"])
+
     def test_le_jeu_couvre_les_cas_prevus(self):
         trajets = TOUS_MODES["trajets"]
-        self.assertGreaterEqual(len(trajets), 10)
+        self.assertGreaterEqual(len(trajets), 18)
+        self.assertTrue(any("avion" not in trajet["attendu"] for trajet in trajets))
         self.assertEqual({trajet["categorie"] for trajet in trajets}, {"court", "moyen", "long"})
         # Avec et sans train, avec et sans route.
         for mode in ("train", "voiture"):
@@ -124,6 +161,8 @@ class TestTrajetsTousModes(TestAdaptateur):
                 resultat = self.comparer_trajet(trajet)
                 proposes = {option["mode"] for option in resultat["options"]}
                 self.assertEqual(proposes, set(trajet["attendu"]))
+                # La raison donnée pour chaque mode absent est celle du jour du relevé.
+                self.assertEqual(resultat["sans_option"], trajet["sans_option"])
                 # Tout mode non proposé est annoncé, avec sa raison.
                 self.assertEqual(proposes | set(resultat["sans_option"]), {"avion", "train", "bus", "voiture"})
 
@@ -134,6 +173,7 @@ class TestTrajetsTousModes(TestAdaptateur):
                 attendu = trajet["attendu"][option["mode"]]
                 with self.subTest(trajet=trajet["nom"], mode=option["mode"]):
                     self.assertEqual(option["niveau"], attendu["niveau"])
+                    self.assertEqual([debut_de_remarque(remarque) for remarque in option["remarques"]], attendu["remarques"])
                     if option["mode"] == "avion":
                         self.assertEqual("-".join(option["aeroports"]["paire_de_calcul"]), attendu["aeroports"])
                     for champ in ("distance_km", "duree_min", "co2_kg", "prix_min", "prix_max"):

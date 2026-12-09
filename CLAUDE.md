@@ -40,7 +40,10 @@ Chaque option de transport, quelle que soit sa source, contient :
 | incertitude | fourchette autour du CO₂ |
 | source | origine de chaque valeur (API, fichier, barème) : un texte par valeur, sous les clés `distance`, `duree`, `prix`, `co2` |
 | co2_indicatif | seconde estimation du CO₂ par une autre méthode, avec sa source ; affichée pour information, **ne sert ni au niveau, ni au classement, ni aux totaux** (vide s'il n'y en a pas) |
-| remarques | mises en garde à afficher sur l'option (par exemple : vol direct non vérifié ; « Précision dégradée : … » quand une source est en panne et que le barème la remplace) |
+| remarques | mises en garde à afficher sur l'option (par exemple : vol direct non vérifié ; « Horaires pas encore publiés » ; « Précision dégradée : … » quand une source est en panne et que le barème la remplace) |
+| trajet | train et car : gares de départ et d'arrivée, correspondances, heure du trajet retenu, jour dont les horaires ont servi (vide sinon) |
+| aeroports | avion : aéroports possibles de chaque ville (`depart`, `arrivee`), `paire_de_calcul`, `avec_estimation` (vide sinon) |
+| verification | avion : lien Google Flights de ville à ville (`nom`, `url`) |
 | reperes | repères de lecture du CO₂, ajoutés par `backend/reperes.py` quand les options d'un trajet sont réunies : `niveau_libelle` (le niveau en mots), `rang_co2` et `classement`, `comparaison` (phrase calculée), `part_budget_pct` (vide tant que le budget n'est pas fourni) |
 
 Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre.
@@ -81,7 +84,7 @@ Voyage en plusieurs segments (étape 12, `backend/voyage.py`) :
 | Géocodage, distance et durée voiture | OpenRouteService | Branché (`adaptateurs/ors.py`). Clé : `ORS_API_Key` |
 | Durée train et bus | Transitous (API MOTIS) | Branché (`adaptateurs/transitous.py`). Contact : `TRANSITOUS_CONTACT`, envoyé dans le User-Agent ; sans lui, la source n'est pas interrogée. **Ne fournit pas la distance** : elle est estimée par barème |
 | Prix train France | Jeu SNCF « Tarifs TGV INOUI et OUIGO » (CSV, licence ODbL) | Embarqué (`donnees/tarifs_sncf.csv`, version du 17 mars 2026), lu par `adaptateurs/sncf.py` |
-| Aéroports (position, IATA) | OurAirports `airports.csv` (domaine public) | Embarqué, réduit à 3 245 aéroports (`donnees/aeroports.csv`), lu par `adaptateurs/aeroports.py` |
+| Aéroports (position, IATA, longueur de piste) | OurAirports `airports.csv` et `runways.csv` (domaine public) | Embarqué, réduit à 3 244 aéroports (`donnees/aeroports.csv`, fichiers du 9 décembre 2026), lu par `adaptateurs/aeroports.py` |
 | Prix vols | Travelpayouts Data API, sinon barème | Barème (Travelpayouts non branché) |
 | Prix bus, voiture | Barème maison (€/km ; carburant + péages) | Construit (`donnees/bareme_prix.json`), « à valider » |
 | Durée avion | Estimation : distance ÷ vitesse moyenne + temps d'aéroport | Construite (`donnees/bareme.json`), « à valider » |
@@ -97,9 +100,10 @@ Ce qui reste une estimation même quand toutes les sources répondent : tous les
 - La méthode « typical flight emissions » prend seulement des paires d'aéroports (jusqu'à 1 000 par requête) : **c'est celle utilisée**. Nom vérifié dans la documentation officielle : `POST /v1/flights:computeTypicalFlightEmissions`, corps `{"markets": [{"origin": "CDG", "destination": "BKK"}]}`, réponse dans `typicalFlightEmissions[0].emissionsGramsPerPax.economy`.
 - Résultat en grammes par passager, par classe de voyage. Vol avec escale : additionner les tronçons.
 - Un trajet inconnu revient sans émissions (ce n'est pas une erreur) : repli sur le facteur ADEME.
-- D'après sa documentation, la valeur « typique » couvre les vols **directs et avec escale** d'un trajet, et les aéroports voisins à moins de 150 km. Elle répond donc pour Lyon–Bangkok, et donne la même valeur pour Orly et Roissy : **une réponse ne prouve pas qu'un vol direct existe**. Aucune de nos sources ne le dit ; l'option avion porte donc toujours la remarque « Vol direct non vérifié ».
+- D'après sa documentation, la valeur « typique » couvre les vols **directs et avec escale** d'un trajet, et les aéroports voisins à moins de 150 km. Elle répond donc pour Lyon–Bangkok, et donne la même valeur pour Orly et Roissy : **une réponse ne prouve pas qu'un vol direct existe**. Aucune de nos sources ne le dit ; l'option avion porte donc toujours une remarque de doute (« Vol direct non vérifié » par défaut).
 - Elle ne compte pas les traînées de condensation (« not yet included »), contrairement au facteur ADEME.
-- Les valeurs changent dans le temps : CDG–BKK valait 667 kg le 12 novembre 2026 et 665 kg le 23. Les contrôles se font donc avec une tolérance (15 %), jamais sur une valeur exacte.
+- Les valeurs changent dans le temps : CDG–BKK valait 667 kg le 12 novembre 2026 et 665 kg le 23 ; ORY–DMK est passé de 665 à 768 kg avec la version 4 du modèle (9 décembre 2026). `valider_sources.py` ne compare donc plus à une valeur attendue : il vérifie que la source répond et que la valeur est plausible (entre 40 et 300 g par passager·km, bornes « à valider » dans `trajets_reference.json`). Une valeur est gardée 7 jours en cache, pas 30.
+- **Une absence d'estimation ne prouve pas l'absence de vol** (constat du 9 décembre 2026 : « No emission estimates » pour CDG–BES, ORY–BES et BVA–BES, alors que Google Flights affichait un vol direct Roissy–Brest). Le Travel Impact Model ne sert donc pas à décider si l'avion est proposé.
 
 ### OpenRouteService
 
@@ -116,13 +120,17 @@ Ce qui reste une estimation même quand toutes les sources répondent : tous les
 ### Transitous
 
 - `GET https://api.transitous.org/api/v6/plan`, coordonnées en « latitude,longitude » (l'inverse d'OpenRouteService).
-- Durée retenue : le trajet le plus rapide parmi les départs du jour demandé entre 5 h et 17 h UTC, de centre à centre. C'est le seul endroit où la date du voyage sert.
+- Durée retenue : le trajet le plus rapide parmi tous les départs du jour demandé (24 h), de centre à centre, avec jusqu'à 45 min pour rejoindre la gare. Un trajet n'est un « train » que si plus de la moitié du temps en véhicule est en train (idem pour le car). C'est le seul endroit où la date du voyage sert.
+- **Horizon** : les horaires complets ne sont publiés qu'environ 23 jours à l'avance (mesuré le 9 décembre 2026 sur Paris–Lyon : 139 min jusqu'à J+22, 146 à 151 min de J+23 à J+28, 161 min au-delà). Pour une date plus lointaine, le site compare avec le même jour de la semaine à une date plus proche, hors jours fériés, et l'option dit « Horaires pas encore publiés ». `valider_sources.py` mesure cet horizon et alerte s'il passe sous le réglage.
+- Transitous refuse la quatrième demande simultanée (HTTP 429) : deux demandes à la fois au plus, un nouvel essai après 2 s.
+- Second avis pour le train en France : si Transitous ne trouve rien mais que la grille des tarifs SNCF contient la liaison, le train est proposé avec une durée par barème et la remarque « Liaison existante selon la grille SNCF, horaires non trouvés ».
+- Tous ces réglages sont dans `backend/donnees/disponibilites.json` (`transitous`), « à valider ».
 - Aucun itinéraire trouvé = pas d'option pour ce mode (ce n'est pas une panne).
 
 ### Cache
 
 - Un fichier JSON, `backend/cache/reponses.json`, ignoré par Git, sans clé d'API.
-- Une vraie réponse est réutilisée pendant 30 jours ; au-delà, la source est réinterrogée et l'ancienne réponse ne sert que de secours.
+- Une vraie réponse est réutilisée pendant 30 jours (7 jours pour le Travel Impact Model, dont les valeurs bougent) ; au-delà, la source est réinterrogée et l'ancienne réponse ne sert que de secours.
 - Une réponse « rien trouvé » (pas de trajet, pas de route, vol inconnu, ville inconnue) n'est gardée que 24 heures et ne sert jamais de secours.
 
 ## Règles de fiabilité
@@ -145,8 +153,8 @@ Règle 3, en détail (testée en coupant chaque source à son tour) :
 
 Règle 5, en détail (`backend/donnees/trajets_reference.json`) :
 
-- « trajets » : trois vols, contrôlés avec une tolérance (2 % pour le calcul ADEME dans les tests, 15 % pour le Travel Impact Model dans `valider_sources.py`) ;
-- « tous_modes » : douze trajets courts, moyens et longs, quatre modes, avec et sans train, car ou route (relevé du 9 décembre 2026 pour un voyage le 15). Le fichier garde ce que les sources ont répondu ; le test le rejoue sans Internet et vérifie les modes proposés, la distance, la durée, le prix, le CO₂, le niveau et le classement, à 2 % près ;
+- « trajets » : trois vols, contrôlés avec une tolérance (2 % pour le calcul ADEME dans les tests). Pour le Travel Impact Model, `valider_sources.py` vérifie seulement la réponse et la plausibilité ;
+- « tous_modes » : dix-huit trajets courts, moyens et longs, quatre modes, avec et sans train, car, route ou avion (relevé du 9 décembre 2026 pour un voyage le 16). Parmi eux : Paris–Lyon à J+45 (au-delà de l'horizon), Barcelone–Madrid depuis deux points de Madrid distants de 3 km, Paris–Brest (aucune estimation du Travel Impact Model), La Rochelle–Dunkerque, Paris–Gap, Lyon–Turin. Le fichier garde ce que les sources ont répondu ; le test le rejoue sans Internet, en se plaçant au jour du relevé, et vérifie les modes proposés, la raison des modes absents, la distance, la durée, le prix, le CO₂, le niveau, la paire de calcul de l'avion, le début des remarques et le classement, à 2 % près ;
 - ces valeurs sont produites par `scripts/relever_trajets_reference.py`, à relancer quand l'équipe change un facteur, un barème ou un réglage (le test échoue alors, c'est voulu). Elles disent ce que le site calcule, **pas que ce calcul est juste** : elles héritent des facteurs et barèmes « à valider ».
 
 ## Méthode retenue pour l'avion (décision du 24 novembre 2026)
@@ -154,6 +162,8 @@ Règle 5, en détail (`backend/donnees/trajets_reference.json`) :
 **Le CO₂ de l'avion est calculé avec les facteurs ADEME (Impact CO2), comme les autres modes.** La valeur du Travel Impact Model reste affichée à titre indicatif, avec sa source, mais ne sert ni au niveau A–E ni au classement.
 
 Raison : une comparaison homogène. Avec le Travel Impact Model pour le seul avion, l'avion ressortait deux à trois fois plus bas que par le calcul ADEME, et parfois sous la voiture (Paris–Barcelone : 85 kg en avion contre 115 kg en voiture).
+
+Tableau du 24 novembre 2026, calculé depuis Orly. Depuis le chantier 1, la paire de calcul part de Roissy (Paris–Lyon : 412 km, 92 kg) et le Travel Impact Model a changé de version (Paris–Lyon : 73 kg le 9 décembre).
 
 | Vol | Calcul ADEME (retenu) | Travel Impact Model (indicatif) |
 |---|---|---|
@@ -169,9 +179,23 @@ Pourquoi Google Flights affiche moins, en termes simples :
 
 La page « Méthode et limites » l'explique aux utilisateurs.
 
+## Avion de ville à ville (chantier 1, décisions du 9 décembre 2026)
+
+Le site ne sait pas de quel aéroport partent les vols, ni s'il en existe. La carte s'intitule « Avion · Paris → New York ». Réglages dans `backend/donnees/disponibilites.json` (`avion`), **tous « à valider »**.
+
+- **Pas d'avion en dessous de 300 km** à vol d'oiseau entre les deux villes (Paris–Bruxelles, Lyon–Turin, Lyon–Marseille).
+- **Aéroports proches** : jusqu'à 5, grands ou moyens, à moins de 100 km ; seulement les grands au-delà de 3 000 km.
+- **Aéroports possibles** (listés sur la carte, avec leur distance au centre) : ceux pour lesquels le Travel Impact Model a au moins une estimation avec un aéroport de l'autre ville. S'il n'a aucune estimation : tous les aéroports proches, la remarque « Aucune estimation du Travel Impact Model : vol à vérifier », et pas de valeur indicative. Seule exception : aucune estimation **et** rien que des aéroports moyens des deux côtés, alors pas d'avion.
+- **Paire de calcul** (distance, CO₂, durée) : de chaque côté, parmi les aéroports possibles qui ne sont pas à plus de 30 km de plus que le plus proche, celui qui a la plus longue piste. C'est un indice de l'aéroport principal, pas une mesure du trafic. Donne Roissy, JFK, Suvarnabhumi, Heathrow, et Ajaccio plutôt que Figari. Les sources de l'option nomment la « paire de calcul ».
+- **Temps ville–aéroport** : OpenRouteService en voiture, pour la paire de calcul seulement (2 appels par segment, en cache par couple ville–aéroport ; rayon d'accroche de 2 000 m côté aéroport).
+- **Remarques** : « Vol direct non vérifié » par défaut ; « Peu de lignes depuis cet aéroport : vol à vérifier » si tous les aéroports possibles d'un côté sont moyens ; « Probablement avec escale » si la valeur du Travel Impact Model par km dépasse 2 fois le facteur ADEME sans traînées.
+- **Lien Google Flights** de ville à ville, tous aéroports possibles : `https://www.google.com/travel/flights/search?tfs=…&hl=fr`. Format **non documenté par Google**, vérifié dans Edge le 9 décembre 2026 sur quatre cas (jusqu'à 3 aéroports au départ et 4 à l'arrivée). Aucun changement de la politique de sécurité de contenu.
+
 ## Où en est le projet (9 décembre 2026)
 
 Les étapes 1 à 8 de `PLAN_SUITE.md` sont faites, ainsi qu'une étape 8 bis de corrections (menu de villes et choix entre homonymes, durée de vie du cache pour les réponses « rien trouvé », serveur qui ne se bloque plus) , **l'étape 10** (méthode de l'avion) , **l'étape 11** (repères de lecture du CO₂, sauf le budget carbone annuel, en attente de la valeur de l'équipe), **l'étape 12** (voyage en plusieurs segments, vérifié sur Paris → Barcelone → Madrid) **l'étape 13** (robustesse, douze trajets de référence, tri des options par CO₂, durée ou prix ; faite le 9 décembre 2026) et **l'étape 14** (accessibilité et page « Méthode et limites » ; faite le 9 décembre 2026, sauf les essais avec un lecteur d'écran). **L'étape 15 (mise en ligne) est préparée mais pas terminée** : le site n'est pas en ligne, l'hébergeur reste à choisir par l'équipe (détail ci-dessous). **L'étape 9 est faite en version allégée** : un script récupère les facteurs sur l'API Impact CO2 et réécrit le fichier JSON ; le site continue de lire ce fichier (pas d'adaptateur `impact_co2.py`, pas d'appel à l'API pendant une recherche).
+
+**Chantier 1 (fiabilité des disponibilités), fait le 9 décembre 2026** : train et car (journée entière, horizon des horaires, second avis de la grille SNCF), avion de ville à ville, quatre modes interrogés en même temps (Paris–Lyon, cache vide : environ 5 s au lieu de 7 à 8 s), contrôles de `valider_sources.py`, dix-huit trajets de référence.
 
 Ce qui fonctionne : recherche d'un trajet, quatre modes, prix, durée, kg de CO₂e, niveau A–E, source de chaque valeur, page « Méthode et limites ».
 
@@ -189,7 +213,7 @@ Accessibilité, état au 9 décembre 2026 (étape 14) :
 - **non vérifié** : lecteur d'écran (NVDA, VoiceOver, TalkBack), autres navigateurs qu'Edge, vrai téléphone, agrandissement du texte seul et espacements ;
 - limites connues : le menu de villes est un `<datalist>` du navigateur, inégalement restitué par les lecteurs d'écran (jamais obligatoire) ; les boutons lime se détachent peu du fond (1,3:1), c'est leur texte qui les signale ;
 - axe n'est pas dans le dépôt (aucune dépendance). Pour refaire un audit sans rien installer : outils de développement d'Edge ou de Chrome (F12), onglet « Lighthouse », catégorie « Accessibilité », sur l'accueil, une page de résultats et la page Méthode ;
-- la page « Méthode et limites » porte ce bilan (section « Accessibilité »), ainsi que les douze trajets de contrôle et la date de chaque donnée.
+- la page « Méthode et limites » porte ce bilan (section « Accessibilité »), ainsi que les trajets de contrôle et la date de chaque donnée.
 
 Mise en ligne, état au 9 décembre 2026 (étape 15) :
 
@@ -201,13 +225,16 @@ Mise en ligne, état au 9 décembre 2026 (étape 15) :
 Défauts connus, non corrigés :
 
 - un train et un bus peuvent être proposés là où il n'en existe pas quand Transitous est en panne (le barème ne sait pas si un trajet existe) ; depuis l'étape 13, l'option le dit ;
-- **la position d'une ville change le résultat de Transitous** (constaté le 9 décembre 2026). Pour Madrid, la recherche par nom et le menu de villes ne donnent pas le même point (3 km d'écart) : avec le premier (-3.669245, 40.429913), Transitous ne trouve aucun train ni car, même vers Paris ou Barcelone ; avec le second (-3.70379, 40.416775), il trouve Barcelone–Madrid en 3 h 29. Cause non cherchée. Un mode peut donc manquer à tort quand l'utilisateur tape le nom au lieu de choisir dans le menu ;
+- la position d'une ville peut changer le résultat de Transitous. Le cas de Madrid (deux points à 3 km, l'un sans train ni car) est réglé depuis que le site laisse 45 min pour rejoindre la gare, et il est dans les trajets de référence ; les durées diffèrent encore (train 3 h 29 contre 3 h 59). D'autres villes n'ont pas été vérifiées ;
 - OpenRouteService fait prendre le ferry à la voiture (Marseille–Ajaccio : 745 km, 13 h 50) : le CO₂ est alors calculé comme si toute la distance était roulée ;
-- le site ne sait pas si un vol direct existe : la durée et le prix de l'avion sont ceux d'un vol direct, et l'option le signale ;
-- le trajet vers et depuis l'aéroport est un forfait unique (45 min par trajet, « à valider »), quel que soit l'aéroport ;
+- **le site ne sait ni si un vol existe, ni de quel aéroport il part** : l'avion est proposé de ville à ville (voir « Avion de ville à ville » plus haut). Il peut être proposé entre deux villes qu'aucun vol ne relie (La Rochelle–Dunkerque) ; l'option le signale et donne un lien Google Flights ;
+- le trajet vers et depuis l'aéroport est une estimation : temps en voiture d'OpenRouteService jusqu'à l'aéroport de la paire de calcul, sans embouteillage ; forfait de 45 min (« à valider ») si la source ne trouve pas de route (cas de l'aéroport d'Istanbul) ;
 - le facteur du train est celui du TGV français, appliqué partout ;
-- les sources sont interrogées l'une après l'autre, sans protection des quotas ;
-- aucun test du JavaScript de l'interface.
+- les quatre modes d'un segment sont interrogés en même temps, mais rien ne protège les quotas (OpenRouteService : 429 constaté après environ 45 appels en une minute) ;
+- aucun test du JavaScript de l'interface ;
+- la liste des jours fériés (`disponibilites.json`) a été écrite de mémoire : à relire par l'équipe ;
+- le classement « grand » ou « moyen » d'OurAirports est discutable (Figari est « grand », Ajaccio « moyen ») ;
+- Paris–Brest en car : Transitous retient un car qui arrive à Quimper (constaté le 9 décembre 2026, cause non cherchée).
 
 ## Secrets
 
@@ -235,7 +262,8 @@ backend/
     aeroports.py       # fichier OurAirports : aéroports proches d'une ville
   donnees/             # methode.json (choix de méthode de l'équipe), facteurs_emission.json,
                        # niveaux_co2.json, budget_carbone.json, bareme.json, bareme_prix.json,
-                       # trajets_reference.json, tarifs_sncf.csv, aeroports.csv
+                       # trajets_reference.json, tarifs_sncf.csv, aeroports.csv,
+                       # disponibilites.json (réglages de Transitous et de l'avion, tous « à valider »)
   cache/               # réponses des sources (ignoré par Git)
   tests/               # un fichier de tests par module, sources toujours simulées
 frontend/
@@ -243,10 +271,10 @@ frontend/
   methode.html, methode.js  # page « Méthode et limites », tableaux lus dans /reference
   style.css, polices/  # styles de la DA, police Manrope (licence OFL)
 scripts/
-  valider_sources.py   # contrôle en réel Travel Impact Model, OpenRouteService et Impact CO2
+  valider_sources.py   # contrôle en réel Travel Impact Model, OpenRouteService, Impact CO2 et l'horizon de Transitous
   actualiser_facteurs.py  # récupère les facteurs sur l'API Impact CO2 et réécrit le fichier JSON
-  relever_trajets_reference.py  # relève en réel les douze trajets de référence et réécrit le fichier JSON
-  preparer_aeroports.py  # réduit airports.csv d'OurAirports
+  relever_trajets_reference.py  # relève en réel les dix-huit trajets de référence et réécrit le fichier JSON
+  preparer_aeroports.py  # réduit airports.csv d'OurAirports et y ajoute la longueur de piste (runways.csv)
 DA/                    # direction artistique (PDF)
 ```
 

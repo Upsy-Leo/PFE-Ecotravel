@@ -579,7 +579,9 @@ function construireAeroports(option, villes) {
   const bloc = creer("div", "aeroports");
   bloc.append(
     creer("p", "aeroports-titre", "Aéroports possibles"),
-    creer("p", "", "Le site ne sait pas de quel aéroport partent les vols. Voici ceux qui sont proches de chaque ville et pour lesquels une estimation existe."),
+    creer("p", "", possibles.avec_estimation === false
+      ? "Le site ne sait pas de quel aéroport partent les vols, ni même s'il en existe : voici les aéroports proches de chaque ville."
+      : "Le site ne sait pas de quel aéroport partent les vols. Voici ceux qui sont proches de chaque ville et pour lesquels une estimation existe."),
   );
   const cotes = [
     [villes ? `Au départ de ${villes.depart}` : "Au départ", possibles.depart, "du centre"],

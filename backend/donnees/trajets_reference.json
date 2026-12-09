@@ -1,12 +1,17 @@
 {
-  "explication": "Trajets de référence : ils servent à vérifier que le calcul ne dérive pas. Un contrôle compare la valeur obtenue à la valeur attendue, avec une tolérance (jamais une valeur exacte). « trajets » : trois vols, pour comparer le calcul ADEME et le Travel Impact Model. « tous_modes » : douze trajets, les quatre modes.",
+  "explication": "Trajets de référence : ils servent à vérifier que le calcul ne dérive pas. Un contrôle compare la valeur obtenue à la valeur attendue, avec une tolérance (jamais une valeur exacte). « trajets » : trois vols, pour comparer le calcul ADEME et le Travel Impact Model. « tous_modes » : dix-huit trajets, les quatre modes.",
   "methode_controlee": "CO2 de l'avion par le calcul ADEME (distance × facteur Impact CO2), traînées de condensation incluses, sans construction. Si l'équipe change la méthode ou ce réglage dans methode.json, les valeurs « co2_ademe_kg » ci-dessous doivent être recalculées : le test échouera pour le rappeler.",
   "releve_le": "2026-11-24",
   "tolerances": {
     "ademe": 0.02,
     "explication_ademe": "2 % : le calcul est une multiplication, seule la distance entre aéroports peut bouger un peu.",
     "tim": 0.15,
-    "explication_tim": "15 % : la valeur du Travel Impact Model change d'un jour à l'autre (CDG-BKK : 667 kg le 12 novembre 2026, 665 kg le 23, 665 kg le 24). Avec cette tolérance, le repère du portfolio (616 kg relevés sur Google Flights pour Paris-Bangkok) reste dans la plage."
+    "explication_tim": "15 % : la valeur du Travel Impact Model change d'un jour à l'autre (CDG-BKK : 667 kg le 12 novembre 2026, 665 kg le 23, 665 kg le 24). Avec cette tolérance, le repère du portfolio (616 kg relevés sur Google Flights pour Paris-Bangkok) reste dans la plage.",
+    "tim_plausible_g_pkm": [
+      40,
+      300
+    ],
+    "explication_tim_plausible": "Contrôle de scripts/valider_sources.py : la valeur du Travel Impact Model, divisée par la distance du vol, doit tomber entre 40 et 300 g par passager·km. RELEVÉ du 2026-12-09 : Paris-Bangkok 70, Paris-Barcelone 103, Paris-Lyon 186. Bornes choisies larges autour de ces trois valeurs, À VALIDER. Le script ne compare plus à une valeur attendue : celle-ci change d'un jour à l'autre et ne sert qu'à titre indicatif sur le site. « co2_tim_kg » reste dans le fichier comme trace du relevé du 2026-11-24."
   },
   "trajets": [
     {
@@ -39,7 +44,7 @@
     }
   ],
   "tous_modes": {
-    "explication": "Douze trajets courts, moyens et longs, avec et sans train, car ou route. « releve » : ce que les sources ont répondu le jour du relevé (null = la source dit qu'il n'y a pas de trajet). « attendu » : ce que le site en déduit ; un mode absent de « attendu » ne doit pas être proposé. Le test rejoue « releve » sans Internet et compare à « attendu ». Ces valeurs sont produites par scripts/relever_trajets_reference.py : ne pas les modifier à la main.",
+    "explication": "Dix-huit trajets courts, moyens et longs, avec et sans train, car, route ou avion. « releve » : ce que les sources ont répondu le jour du relevé (null = la source dit qu'il n'y a pas de trajet). « attendu » : ce que le site en déduit (valeurs, aéroports de la paire de calcul, début de chaque remarque) ; un mode absent de « attendu » ne doit pas être proposé, et « sans_option » en donne la raison. « date » : jour du voyage (une semaine après le relevé, sauf « jours_avant_le_depart »). Le test rejoue « releve » sans Internet, en se plaçant au jour du relevé, et compare à « attendu ». Ces valeurs sont produites par scripts/relever_trajets_reference.py : ne pas les modifier à la main.",
     "releve_le": "2026-12-09",
     "date_du_voyage": "2026-12-16",
     "tolerance": 0.02,
@@ -81,7 +86,8 @@
             "prix_min": 10.0,
             "prix_max": 31.0,
             "co2_kg": 0.24,
-            "niveau": "A"
+            "niveau": "A",
+            "remarques": []
           },
           "bus": {
             "distance_km": 112.3,
@@ -89,7 +95,8 @@
             "prix_min": 2,
             "prix_max": 9,
             "co2_kg": 3.72,
-            "niveau": "B"
+            "niveau": "B",
+            "remarques": []
           },
           "voiture": {
             "distance_km": 105.0,
@@ -97,14 +104,19 @@
             "prix_min": 10,
             "prix_max": 29,
             "co2_kg": 11.61,
-            "niveau": "C"
+            "niveau": "C",
+            "remarques": []
           }
         },
         "ordre_co2": [
           "train",
           "bus",
           "voiture"
-        ]
+        ],
+        "date": "2026-12-16",
+        "sans_option": {
+          "avion": "Les deux villes sont à 94 km à vol d'oiseau : le site ne propose pas l'avion en dessous de 300 km (seuil à valider)."
+        }
       },
       {
         "nom": "Paris-Lyon",
@@ -132,7 +144,7 @@
           },
           "avion": {
             "vols_connus_g": {
-              "ORY-LYS": 62456,
+              "ORY-LYS": 72949,
               "ORY-GNB": 73277,
               "ORY-CMF": 73277,
               "CDG-LYS": 72949,
@@ -156,6 +168,9 @@
             "prix_max": 124,
             "co2_kg": 92.36,
             "niveau": "E",
+            "remarques": [
+              "Vol direct non vérifié"
+            ],
             "aeroports": "CDG-LYS"
           },
           "train": {
@@ -164,7 +179,8 @@
             "prix_min": 16.0,
             "prix_max": 115.0,
             "co2_kg": 1.0,
-            "niveau": "A"
+            "niveau": "A",
+            "remarques": []
           },
           "bus": {
             "distance_km": 472.1,
@@ -172,7 +188,8 @@
             "prix_min": 9,
             "prix_max": 38,
             "co2_kg": 15.64,
-            "niveau": "B"
+            "niveau": "B",
+            "remarques": []
           },
           "voiture": {
             "distance_km": 465.0,
@@ -180,7 +197,8 @@
             "prix_min": 46,
             "prix_max": 130,
             "co2_kg": 51.41,
-            "niveau": "C"
+            "niveau": "C",
+            "remarques": []
           }
         },
         "ordre_co2": [
@@ -188,7 +206,9 @@
           "bus",
           "voiture",
           "avion"
-        ]
+        ],
+        "date": "2026-12-16",
+        "sans_option": {}
       },
       {
         "nom": "Paris-Bruxelles",
@@ -217,10 +237,16 @@
           "avion": {
             "vols_connus_g": {
               "ORY-ANR": 59840,
+              "ORY-LGG": 85450,
+              "ORY-LIL": 52601,
               "CDG-ANR": 59840,
               "CDG-CRL": 52601,
+              "CDG-LGG": 85450,
+              "CDG-LIL": 52601,
               "BVA-ANR": 59840,
-              "BVA-CRL": 52601
+              "BVA-CRL": 52601,
+              "BVA-LGG": 85450,
+              "BVA-LIL": 52601
             },
             "acces_min": null
           }
@@ -232,7 +258,8 @@
             "prix_min": 12,
             "prix_max": 78,
             "co2_kg": 0.67,
-            "niveau": "A"
+            "niveau": "A",
+            "remarques": []
           },
           "bus": {
             "distance_km": 317.1,
@@ -240,7 +267,8 @@
             "prix_min": 6,
             "prix_max": 25,
             "co2_kg": 10.51,
-            "niveau": "B"
+            "niveau": "B",
+            "remarques": []
           },
           "voiture": {
             "distance_km": 307.8,
@@ -248,14 +276,19 @@
             "prix_min": 31,
             "prix_max": 86,
             "co2_kg": 34.03,
-            "niveau": "C"
+            "niveau": "C",
+            "remarques": []
           }
         },
         "ordre_co2": [
           "train",
           "bus",
           "voiture"
-        ]
+        ],
+        "date": "2026-12-16",
+        "sans_option": {
+          "avion": "Les deux villes sont à 264 km à vol d'oiseau : le site ne propose pas l'avion en dessous de 300 km (seuil à valider)."
+        }
       },
       {
         "nom": "Paris-Londres",
@@ -286,12 +319,18 @@
               "ORY-LCY": 63692,
               "ORY-LHR": 63692,
               "ORY-LGW": 63692,
+              "ORY-LTN": 63692,
+              "ORY-STN": 63692,
               "CDG-LCY": 63692,
               "CDG-LHR": 63692,
               "CDG-LGW": 63692,
+              "CDG-LTN": 63692,
+              "CDG-STN": 63692,
               "BVA-LCY": 63692,
               "BVA-LHR": 63692,
-              "BVA-LGW": 63692
+              "BVA-LGW": 63692,
+              "BVA-LTN": 63692,
+              "BVA-STN": 63692
             },
             "acces_min": {
               "depart": 37.4,
@@ -307,6 +346,9 @@
             "prix_max": 104,
             "co2_kg": 77.93,
             "niveau": "E",
+            "remarques": [
+              "Vol direct non vérifié"
+            ],
             "aeroports": "CDG-LHR"
           },
           "train": {
@@ -315,7 +357,8 @@
             "prix_min": 15,
             "prix_max": 102,
             "co2_kg": 0.87,
-            "niveau": "A"
+            "niveau": "A",
+            "remarques": []
           },
           "bus": {
             "distance_km": 410.6,
@@ -323,7 +366,8 @@
             "prix_min": 8,
             "prix_max": 33,
             "co2_kg": 13.61,
-            "niveau": "B"
+            "niveau": "B",
+            "remarques": []
           },
           "voiture": {
             "distance_km": 458.4,
@@ -331,7 +375,8 @@
             "prix_min": 46,
             "prix_max": 128,
             "co2_kg": 50.68,
-            "niveau": "C"
+            "niveau": "C",
+            "remarques": []
           }
         },
         "ordre_co2": [
@@ -339,7 +384,9 @@
           "bus",
           "voiture",
           "avion"
-        ]
+        ],
+        "date": "2026-12-16",
+        "sans_option": {}
       },
       {
         "nom": "Paris-Brest",
@@ -367,17 +414,33 @@
           },
           "avion": {
             "vols_connus_g": {},
-            "acces_min": null
+            "acces_min": {
+              "depart": 37.4,
+              "arrivee": 10.3
+            }
           }
         },
         "attendu": {
+          "avion": {
+            "distance_km": 515.0,
+            "duree_min": 273,
+            "prix_min": 31,
+            "prix_max": 155,
+            "co2_kg": 115.47,
+            "niveau": "E",
+            "remarques": [
+              "Aucune estimation du Travel Impact Model"
+            ],
+            "aeroports": "CDG-BES"
+          },
           "train": {
             "distance_km": 554.5,
             "duree_min": 252,
             "prix_min": 19.0,
             "prix_max": 120.0,
             "co2_kg": 1.28,
-            "niveau": "A"
+            "niveau": "A",
+            "remarques": []
           },
           "bus": {
             "distance_km": 605.0,
@@ -385,7 +448,8 @@
             "prix_min": 12,
             "prix_max": 48,
             "co2_kg": 20.05,
-            "niveau": "B"
+            "niveau": "B",
+            "remarques": []
           },
           "voiture": {
             "distance_km": 589.4,
@@ -393,14 +457,18 @@
             "prix_min": 59,
             "prix_max": 165,
             "co2_kg": 65.16,
-            "niveau": "C"
+            "niveau": "C",
+            "remarques": []
           }
         },
         "ordre_co2": [
           "train",
           "bus",
-          "voiture"
-        ]
+          "voiture",
+          "avion"
+        ],
+        "date": "2026-12-16",
+        "sans_option": {}
       },
       {
         "nom": "Marseille-Ajaccio",
@@ -427,9 +495,15 @@
               "MRS-AJA": 53390,
               "MRS-FSC": 53390,
               "MRS-CLY": 53390,
+              "MRS-BIA": 53390,
               "TLN-AJA": 47721,
               "TLN-FSC": 47721,
-              "TLN-CLY": 47721
+              "TLN-CLY": 47721,
+              "TLN-BIA": 47721,
+              "FNI-AJA": 53390,
+              "FNI-FSC": 53390,
+              "FNI-CLY": 53390,
+              "FNI-BIA": 53390
             },
             "acces_min": {
               "depart": 32.7,
@@ -445,6 +519,9 @@
             "prix_max": 101,
             "co2_kg": 75.85,
             "niveau": "E",
+            "remarques": [
+              "Vol direct non vérifié"
+            ],
             "aeroports": "MRS-AJA"
           },
           "voiture": {
@@ -453,13 +530,19 @@
             "prix_min": 75,
             "prix_max": 209,
             "co2_kg": 82.4,
-            "niveau": "C"
+            "niveau": "C",
+            "remarques": []
           }
         },
         "ordre_co2": [
           "avion",
           "voiture"
-        ]
+        ],
+        "date": "2026-12-16",
+        "sans_option": {
+          "train": "Aucun trajet en train trouvé par Transitous ce jour-là.",
+          "bus": "Aucun trajet en car trouvé par Transitous ce jour-là."
+        }
       },
       {
         "nom": "Madrid-Lisbonne",
@@ -504,6 +587,9 @@
             "prix_max": 154,
             "co2_kg": 115.0,
             "niveau": "E",
+            "remarques": [
+              "Vol direct non vérifié"
+            ],
             "aeroports": "MAD-LIS"
           },
           "train": {
@@ -512,7 +598,8 @@
             "prix_min": 22,
             "prix_max": 149,
             "co2_kg": 1.27,
-            "niveau": "A"
+            "niveau": "A",
+            "remarques": []
           },
           "bus": {
             "distance_km": 601.6,
@@ -520,7 +607,8 @@
             "prix_min": 12,
             "prix_max": 48,
             "co2_kg": 19.94,
-            "niveau": "B"
+            "niveau": "B",
+            "remarques": []
           },
           "voiture": {
             "distance_km": 629.3,
@@ -528,7 +616,8 @@
             "prix_min": 63,
             "prix_max": 176,
             "co2_kg": 69.57,
-            "niveau": "C"
+            "niveau": "C",
+            "remarques": []
           }
         },
         "ordre_co2": [
@@ -536,7 +625,9 @@
           "bus",
           "voiture",
           "avion"
-        ]
+        ],
+        "date": "2026-12-16",
+        "sans_option": {}
       },
       {
         "nom": "Paris-Barcelone",
@@ -564,7 +655,7 @@
           },
           "avion": {
             "vols_connus_g": {
-              "ORY-BCN": 84851,
+              "ORY-BCN": 90128,
               "ORY-GRO": 90128,
               "ORY-REU": 90128,
               "CDG-BCN": 90128,
@@ -588,6 +679,9 @@
             "prix_max": 257,
             "co2_kg": 192.44,
             "niveau": "E",
+            "remarques": [
+              "Vol direct non vérifié"
+            ],
             "aeroports": "CDG-BCN"
           },
           "train": {
@@ -596,7 +690,8 @@
             "prix_min": 36,
             "prix_max": 246,
             "co2_kg": 2.1,
-            "niveau": "A"
+            "niveau": "A",
+            "remarques": []
           },
           "bus": {
             "distance_km": 995.3,
@@ -604,7 +699,8 @@
             "prix_min": 20,
             "prix_max": 80,
             "co2_kg": 32.99,
-            "niveau": "B"
+            "niveau": "B",
+            "remarques": []
           },
           "voiture": {
             "distance_km": 1035.4,
@@ -612,7 +708,8 @@
             "prix_min": 104,
             "prix_max": 290,
             "co2_kg": 114.47,
-            "niveau": "C"
+            "niveau": "C",
+            "remarques": []
           }
         },
         "ordre_co2": [
@@ -620,7 +717,9 @@
           "bus",
           "voiture",
           "avion"
-        ]
+        ],
+        "date": "2026-12-16",
+        "sans_option": {}
       },
       {
         "nom": "Paris-Berlin",
@@ -666,6 +765,9 @@
             "prix_max": 257,
             "co2_kg": 191.81,
             "niveau": "E",
+            "remarques": [
+              "Vol direct non vérifié"
+            ],
             "aeroports": "CDG-BER"
           },
           "train": {
@@ -674,7 +776,8 @@
             "prix_min": 39,
             "prix_max": 261,
             "co2_kg": 2.22,
-            "niveau": "A"
+            "niveau": "A",
+            "remarques": []
           },
           "bus": {
             "distance_km": 1053.9,
@@ -682,7 +785,8 @@
             "prix_min": 21,
             "prix_max": 84,
             "co2_kg": 34.93,
-            "niveau": "B"
+            "niveau": "B",
+            "remarques": []
           },
           "voiture": {
             "distance_km": 1054.8,
@@ -690,7 +794,8 @@
             "prix_min": 105,
             "prix_max": 295,
             "co2_kg": 116.62,
-            "niveau": "C"
+            "niveau": "C",
+            "remarques": []
           }
         },
         "ordre_co2": [
@@ -698,7 +803,9 @@
           "bus",
           "voiture",
           "avion"
-        ]
+        ],
+        "date": "2026-12-16",
+        "sans_option": {}
       },
       {
         "nom": "Paris-Istanbul",
@@ -725,12 +832,15 @@
               "ORY-SAW": 240186,
               "ORY-IST": 240186,
               "ORY-TEQ": 240186,
+              "ORY-YEI": 240186,
               "CDG-SAW": 240186,
               "CDG-IST": 240186,
               "CDG-TEQ": 240186,
+              "CDG-YEI": 240186,
               "BVA-SAW": 240186,
               "BVA-IST": 240186,
-              "BVA-TEQ": 240186
+              "BVA-TEQ": 240186,
+              "BVA-YEI": 240186
             },
             "acces_min": {
               "depart": 37.4,
@@ -746,6 +856,9 @@
             "prix_max": 332,
             "co2_kg": 368.27,
             "niveau": "D",
+            "remarques": [
+              "Vol direct non vérifié"
+            ],
             "aeroports": "CDG-IST"
           },
           "voiture": {
@@ -754,13 +867,19 @@
             "prix_min": 273,
             "prix_max": 763,
             "co2_kg": 301.47,
-            "niveau": "C"
+            "niveau": "C",
+            "remarques": []
           }
         },
         "ordre_co2": [
           "voiture",
           "avion"
-        ]
+        ],
+        "date": "2026-12-16",
+        "sans_option": {
+          "train": "Aucun trajet en train trouvé par Transitous ce jour-là.",
+          "bus": "Aucun trajet en car trouvé par Transitous ce jour-là."
+        }
       },
       {
         "nom": "Paris-New York",
@@ -784,12 +903,18 @@
               "ORY-LGA": 485688,
               "ORY-EWR": 485688,
               "ORY-JFK": 485688,
+              "ORY-TEB": 485688,
+              "ORY-HPN": 485688,
               "CDG-LGA": 485688,
               "CDG-EWR": 485688,
               "CDG-JFK": 485688,
+              "CDG-TEB": 485688,
+              "CDG-HPN": 485688,
               "BVA-LGA": 485688,
               "BVA-EWR": 485688,
-              "BVA-JFK": 485688
+              "BVA-JFK": 485688,
+              "BVA-TEB": 485688,
+              "BVA-HPN": 485688
             },
             "acces_min": {
               "depart": 37.4,
@@ -805,12 +930,21 @@
             "prix_max": 583,
             "co2_kg": 1036.14,
             "niveau": "D",
+            "remarques": [
+              "Vol direct non vérifié"
+            ],
             "aeroports": "CDG-JFK"
           }
         },
         "ordre_co2": [
           "avion"
-        ]
+        ],
+        "date": "2026-12-16",
+        "sans_option": {
+          "train": "Aucun trajet en train trouvé par Transitous ce jour-là.",
+          "bus": "Aucun trajet en car trouvé par Transitous ce jour-là.",
+          "voiture": "Pas d'itinéraire routier proposé par OpenRouteService (mer à traverser ou trajet de plus de 6 000 km)."
+        }
       },
       {
         "nom": "Paris-Bangkok",
@@ -831,10 +965,10 @@
           "bus": null,
           "avion": {
             "vols_connus_g": {
-              "ORY-DMK": 667196,
+              "ORY-DMK": 768389,
               "ORY-BKK": 768389,
               "CDG-DMK": 768389,
-              "CDG-BKK": 667196,
+              "CDG-BKK": 768389,
               "BVA-DMK": 768389,
               "BVA-BKK": 768389
             },
@@ -852,12 +986,526 @@
             "prix_max": 945,
             "co2_kg": 1677.98,
             "niveau": "D",
+            "remarques": [
+              "Vol direct non vérifié"
+            ],
             "aeroports": "CDG-BKK"
           }
         },
         "ordre_co2": [
           "avion"
-        ]
+        ],
+        "date": "2026-12-16",
+        "sans_option": {
+          "train": "Aucun trajet en train trouvé par Transitous ce jour-là.",
+          "bus": "Aucun trajet en car trouvé par Transitous ce jour-là.",
+          "voiture": "Pas d'itinéraire routier proposé par OpenRouteService (mer à traverser ou trajet de plus de 6 000 km)."
+        }
+      },
+      {
+        "nom": "La Rochelle-Dunkerque",
+        "categorie": "moyen",
+        "depart": {
+          "nom": "La Rochelle, Charente-Maritime, France",
+          "lon": -1.145036,
+          "lat": 46.162651
+        },
+        "arrivee": {
+          "nom": "Dunkerque, Nord, France",
+          "lon": 2.371848,
+          "lat": 51.037301
+        },
+        "pourquoi": "Deux villes sans vol entre elles : que propose le site pour l'avion ?",
+        "date": "2026-12-16",
+        "releve": {
+          "voiture": {
+            "duree_min": 448.2,
+            "distance_km": 764.1
+          },
+          "train": {
+            "duree_min": 369.0
+          },
+          "bus": {
+            "duree_min": 827.0
+          },
+          "avion": {
+            "vols_connus_g": {
+              "LRH-OST": 71835,
+              "LRH-LIL": 71835
+            },
+            "acces_min": {
+              "depart": 17.3,
+              "arrivee": 43.5
+            }
+          }
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 632.9,
+            "duree_min": 294,
+            "prix_min": 38,
+            "prix_max": 190,
+            "co2_kg": 141.91,
+            "niveau": "E",
+            "remarques": [
+              "Peu de lignes depuis cet aéroport"
+            ],
+            "aeroports": "LRH-OST"
+          },
+          "train": {
+            "distance_km": 660.4,
+            "duree_min": 369,
+            "prix_min": 26,
+            "prix_max": 178,
+            "co2_kg": 1.52,
+            "niveau": "A",
+            "remarques": []
+          },
+          "bus": {
+            "distance_km": 720.5,
+            "duree_min": 827,
+            "prix_min": 14,
+            "prix_max": 58,
+            "co2_kg": 23.88,
+            "niveau": "B",
+            "remarques": []
+          },
+          "voiture": {
+            "distance_km": 764.1,
+            "duree_min": 448,
+            "prix_min": 76,
+            "prix_max": 214,
+            "co2_kg": 84.48,
+            "niveau": "C",
+            "remarques": []
+          }
+        },
+        "ordre_co2": [
+          "train",
+          "bus",
+          "voiture",
+          "avion"
+        ],
+        "sans_option": {}
+      },
+      {
+        "nom": "Paris-Lyon à J+45",
+        "categorie": "court",
+        "depart": {
+          "nom": "Paris, France",
+          "lon": 2.342865,
+          "lat": 48.858705
+        },
+        "arrivee": {
+          "nom": "Lyon, Rhône, France",
+          "lon": 4.840823,
+          "lat": 45.752181
+        },
+        "jours_avant_le_depart": 45,
+        "pourquoi": "Date au-delà de l'horizon de Transitous : la durée doit venir du même jour de la semaine, à une date plus proche.",
+        "date": "2027-01-23",
+        "releve": {
+          "voiture": {
+            "duree_min": 271.5,
+            "distance_km": 465.0
+          },
+          "train": {
+            "au_jour_demande": 172.0,
+            "a_la_date_de_reference": 140.0
+          },
+          "bus": {
+            "au_jour_demande": null,
+            "a_la_date_de_reference": 376.0
+          },
+          "avion": {
+            "vols_connus_g": {
+              "ORY-LYS": 72949,
+              "ORY-GNB": 73277,
+              "ORY-CMF": 73277,
+              "CDG-LYS": 72949,
+              "CDG-GNB": 73277,
+              "CDG-CMF": 73277,
+              "BVA-LYS": 73277,
+              "BVA-GNB": 73277,
+              "BVA-CMF": 73277
+            },
+            "acces_min": {
+              "depart": 37.4,
+              "arrivee": 27.4
+            }
+          }
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 411.9,
+            "duree_min": 283,
+            "prix_min": 25,
+            "prix_max": 124,
+            "co2_kg": 92.36,
+            "niveau": "E",
+            "remarques": [
+              "Vol direct non vérifié"
+            ],
+            "aeroports": "CDG-LYS"
+          },
+          "train": {
+            "distance_km": 432.7,
+            "duree_min": 140,
+            "prix_min": 16.0,
+            "prix_max": 115.0,
+            "co2_kg": 1.0,
+            "niveau": "A",
+            "remarques": [
+              "Horaires pas encore publiés pour le 23 janvier 2027"
+            ]
+          },
+          "bus": {
+            "distance_km": 472.1,
+            "duree_min": 376,
+            "prix_min": 9,
+            "prix_max": 38,
+            "co2_kg": 15.64,
+            "niveau": "B",
+            "remarques": [
+              "Horaires pas encore publiés pour le 23 janvier 2027"
+            ]
+          },
+          "voiture": {
+            "distance_km": 465.0,
+            "duree_min": 272,
+            "prix_min": 46,
+            "prix_max": 130,
+            "co2_kg": 51.41,
+            "niveau": "C",
+            "remarques": []
+          }
+        },
+        "ordre_co2": [
+          "train",
+          "bus",
+          "voiture",
+          "avion"
+        ],
+        "sans_option": {}
+      },
+      {
+        "nom": "Paris-Gap",
+        "categorie": "moyen",
+        "depart": {
+          "nom": "Paris, France",
+          "lon": 2.342865,
+          "lat": 48.858705
+        },
+        "arrivee": {
+          "nom": "Gap, Hautes-Alpes, France",
+          "lon": 6.044383,
+          "lat": 44.518465
+        },
+        "pourquoi": "Pas d'aéroport près de Gap ; train avec correspondances.",
+        "date": "2026-12-16",
+        "releve": {
+          "voiture": {
+            "duree_min": 448.5,
+            "distance_km": 703.1
+          },
+          "train": {
+            "duree_min": 372.0
+          },
+          "bus": {
+            "duree_min": 756.0
+          },
+          "avion": {
+            "vols_connus_g": {},
+            "acces_min": null
+          }
+        },
+        "attendu": {
+          "train": {
+            "distance_km": 614.9,
+            "duree_min": 372,
+            "prix_min": 25,
+            "prix_max": 166,
+            "co2_kg": 1.41,
+            "niveau": "A",
+            "remarques": []
+          },
+          "bus": {
+            "distance_km": 670.8,
+            "duree_min": 756,
+            "prix_min": 13,
+            "prix_max": 54,
+            "co2_kg": 22.23,
+            "niveau": "B",
+            "remarques": []
+          },
+          "voiture": {
+            "distance_km": 703.1,
+            "duree_min": 448,
+            "prix_min": 70,
+            "prix_max": 197,
+            "co2_kg": 77.74,
+            "niveau": "C",
+            "remarques": []
+          }
+        },
+        "ordre_co2": [
+          "train",
+          "bus",
+          "voiture"
+        ],
+        "sans_option": {
+          "avion": "Pas d'aéroport à moins de 100 km d'une des deux villes."
+        }
+      },
+      {
+        "nom": "Lyon-Turin",
+        "categorie": "court",
+        "depart": {
+          "nom": "Lyon, Rhône, France",
+          "lon": 4.840823,
+          "lat": 45.752181
+        },
+        "arrivee": {
+          "nom": "Turin, Italie",
+          "lon": 7.652514,
+          "lat": 45.059405
+        },
+        "pourquoi": "Moins de 300 km : pas d'avion (le Travel Impact Model y donnait une valeur de vol avec escale).",
+        "date": "2026-12-16",
+        "releve": {
+          "voiture": {
+            "duree_min": 210.8,
+            "distance_km": 302.0
+          },
+          "train": {
+            "duree_min": 269.0
+          },
+          "bus": {
+            "duree_min": 287.0
+          },
+          "avion": {
+            "vols_connus_g": {
+              "LYS-TRN": 90656,
+              "LYS-CUF": 61257,
+              "GNB-TRN": 90656,
+              "GNB-CUF": 58157,
+              "CMF-TRN": 90656,
+              "CMF-CUF": 58157
+            },
+            "acces_min": null
+          }
+        },
+        "attendu": {
+          "train": {
+            "distance_km": 255.9,
+            "duree_min": 269,
+            "prix_min": 10,
+            "prix_max": 69,
+            "co2_kg": 0.59,
+            "niveau": "A",
+            "remarques": []
+          },
+          "bus": {
+            "distance_km": 279.1,
+            "duree_min": 287,
+            "prix_min": 6,
+            "prix_max": 22,
+            "co2_kg": 9.25,
+            "niveau": "B",
+            "remarques": []
+          },
+          "voiture": {
+            "distance_km": 302.0,
+            "duree_min": 211,
+            "prix_min": 30,
+            "prix_max": 85,
+            "co2_kg": 33.39,
+            "niveau": "C",
+            "remarques": []
+          }
+        },
+        "ordre_co2": [
+          "train",
+          "bus",
+          "voiture"
+        ],
+        "sans_option": {
+          "avion": "Les deux villes sont à 233 km à vol d'oiseau : le site ne propose pas l'avion en dessous de 300 km (seuil à valider)."
+        }
+      },
+      {
+        "nom": "Barcelone-Madrid (Madrid : point du menu de villes)",
+        "categorie": "moyen",
+        "depart": {
+          "nom": "Barcelone, Barcelona, Espagne",
+          "lon": 2.159592,
+          "lat": 41.400347
+        },
+        "arrivee": {
+          "nom": "Madrid, Espagne",
+          "lon": -3.70379,
+          "lat": 40.416775
+        },
+        "pourquoi": "Avec le trajet suivant : deux positions de Madrid distantes de 3 km doivent donner les mêmes modes.",
+        "date": "2026-12-16",
+        "releve": {
+          "voiture": {
+            "duree_min": 368.6,
+            "distance_km": 616.8
+          },
+          "train": {
+            "duree_min": 209.0
+          },
+          "bus": {
+            "duree_min": 529.0
+          },
+          "avion": {
+            "vols_connus_g": {
+              "BCN-MAD": 101845,
+              "GRO-MAD": 117969,
+              "REU-MAD": 73689
+            },
+            "acces_min": {
+              "depart": 26.1,
+              "arrivee": 28.7
+            }
+          }
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 483.2,
+            "duree_min": 278,
+            "prix_min": 29,
+            "prix_max": 145,
+            "co2_kg": 108.33,
+            "niveau": "E",
+            "remarques": [
+              "Vol direct non vérifié"
+            ],
+            "aeroports": "BCN-MAD"
+          },
+          "train": {
+            "distance_km": 555.1,
+            "duree_min": 209,
+            "prix_min": 22,
+            "prix_max": 150,
+            "co2_kg": 1.28,
+            "niveau": "A",
+            "remarques": []
+          },
+          "bus": {
+            "distance_km": 605.5,
+            "duree_min": 529,
+            "prix_min": 12,
+            "prix_max": 48,
+            "co2_kg": 20.07,
+            "niveau": "B",
+            "remarques": []
+          },
+          "voiture": {
+            "distance_km": 616.8,
+            "duree_min": 369,
+            "prix_min": 62,
+            "prix_max": 173,
+            "co2_kg": 68.19,
+            "niveau": "C",
+            "remarques": []
+          }
+        },
+        "ordre_co2": [
+          "train",
+          "bus",
+          "voiture",
+          "avion"
+        ],
+        "sans_option": {}
+      },
+      {
+        "nom": "Barcelone-Madrid (Madrid : point de la recherche par nom)",
+        "categorie": "moyen",
+        "depart": {
+          "nom": "Barcelone, Barcelona, Espagne",
+          "lon": 2.159592,
+          "lat": 41.400347
+        },
+        "arrivee": {
+          "nom": "Madrid, Espagne",
+          "lon": -3.669245,
+          "lat": 40.429913
+        },
+        "pourquoi": "Voir le trajet précédent. Le 2026-12-09, ce point ne donnait ni train ni car.",
+        "date": "2026-12-16",
+        "releve": {
+          "voiture": {
+            "duree_min": 357.7,
+            "distance_km": 611.6
+          },
+          "train": {
+            "duree_min": 239.0
+          },
+          "bus": {
+            "duree_min": 587.0
+          },
+          "avion": {
+            "vols_connus_g": {
+              "BCN-MAD": 101845,
+              "GRO-MAD": 117969,
+              "REU-MAD": 73689
+            },
+            "acces_min": {
+              "depart": 26.1,
+              "arrivee": 17.9
+            }
+          }
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 483.2,
+            "duree_min": 267,
+            "prix_min": 29,
+            "prix_max": 145,
+            "co2_kg": 108.33,
+            "niveau": "E",
+            "remarques": [
+              "Vol direct non vérifié"
+            ],
+            "aeroports": "BCN-MAD"
+          },
+          "train": {
+            "distance_km": 551.6,
+            "duree_min": 239,
+            "prix_min": 22,
+            "prix_max": 149,
+            "co2_kg": 1.27,
+            "niveau": "A",
+            "remarques": []
+          },
+          "bus": {
+            "distance_km": 601.7,
+            "duree_min": 587,
+            "prix_min": 12,
+            "prix_max": 48,
+            "co2_kg": 19.94,
+            "niveau": "B",
+            "remarques": []
+          },
+          "voiture": {
+            "distance_km": 611.6,
+            "duree_min": 358,
+            "prix_min": 61,
+            "prix_max": 171,
+            "co2_kg": 67.62,
+            "niveau": "C",
+            "remarques": []
+          }
+        },
+        "ordre_co2": [
+          "train",
+          "bus",
+          "voiture",
+          "avion"
+        ],
+        "sans_option": {}
       }
     ]
   }

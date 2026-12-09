@@ -185,7 +185,7 @@
       <p>Une seule recherche n'a pas de repli : situer une ville. Si le service qui situe les villes ne répond pas et que la ville n'a pas été cherchée récemment, le site ne peut pas deviner où elle se trouve. Il l'annonce et ne compare rien.</p>
 
       <h2 id="controle">Trajets de contrôle</h2>
-      <p>Douze trajets servent à vérifier que les calculs ne changent pas sans que l'équipe le sache : courts, moyens et longs, avec et sans train, car ou route. Les réponses des sources ont été relevées une fois ; à chaque modification du site, un test automatique les rejoue et compare le résultat à ce tableau, à 2 % près.</p>
+      <p>Dix-huit trajets servent à vérifier que les calculs ne changent pas sans que l'équipe le sache : courts, moyens et longs, avec et sans train, car, route ou avion, dont un à plus de 23 jours et un même trajet depuis deux points d'une ville. Les réponses des sources ont été relevées une fois ; à chaque modification du site, un test automatique les rejoue et compare le résultat à ce tableau, à 2 % près.</p>
       <p>Ce contrôle dit que le site calcule toujours la même chose. Il ne dit pas que le calcul est juste : il repose sur les mêmes facteurs et barèmes provisoires que le reste.</p>
       <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-controle">
         <table>
@@ -194,7 +194,7 @@
           <tbody id="tableau-controle"><tr><td colspan="6">Chargement…</td></tr></tbody>
         </table>
       </div>
-      <p>« Pas d'option » signifie que le site ne propose pas ce mode sur ce trajet : la source n'a trouvé aucun trajet ce jour-là, il n'y a pas de route, les deux villes sont à moins de 300 km (pour l'avion), il n'y a pas d'aéroport distinct à proximité, ou le Travel Impact Model n'a aucune estimation entre leurs aéroports.</p>
+      <p>« Pas d'option » signifie que le site ne propose pas ce mode sur ce trajet : la source n'a trouvé aucun trajet ce jour-là, il n'y a pas de route, les deux villes sont à moins de 300 km (pour l'avion), ou il n'y a pas d'aéroport distinct à proximité.</p>
 
       <h2 id="exclusions">Ce qui n'est pas compté</h2>
       <p>Les traînées de condensation de l'avion, elles, <strong>sont comptées</strong> : voir <a href="#ecart">la méthode retenue pour l'avion</a>.</p>
@@ -211,10 +211,10 @@
       <ul class="liste">
         <li><strong>Une seule personne</strong>, en aller simple, et six segments au plus par voyage.</li>
         <li><strong>Une seule date pour tout le voyage</strong>, et une attente forfaitaire entre deux segments.</li>
-        <li><strong>La date</strong> ne sert qu'à la durée en train et en car. Les horaires ne sont publiés qu'environ 28 jours à l'avance (mesuré le 9 décembre 2026 sur Paris–Lyon). Pour une date plus lointaine, le site relève la durée sur le même jour de la semaine, à une date plus proche, et le dit sur l'option : « Horaires pas encore publiés ».</li>
+        <li><strong>La date</strong> ne sert qu'à la durée en train et en car. Les horaires complets ne sont publiés qu'environ 23 jours à l'avance (mesuré le 9 décembre 2026 sur Paris–Lyon ; au-delà, une partie des trains manque, puis presque tous). Pour une date plus lointaine, le site relève la durée sur le même jour de la semaine, à une date plus proche, et le dit sur l'option : « Horaires pas encore publiés ».</li>
         <li><strong>Train proposé d'après la grille SNCF.</strong> Quand la source des horaires ne trouve aucun train entre deux villes de France alors que la grille des tarifs SNCF contient cette liaison, le train est proposé avec une durée estimée par barème et la mention « Liaison existante selon la grille SNCF, horaires non trouvés ». La grille ne dit pas si un train circule ce jour-là.</li>
         <li><strong>L'avion est proposé de ville à ville.</strong> Le site ne sait pas de quel aéroport partent les vols, ni s'il existe un vol direct. La carte « Avion » liste les aéroports possibles de chaque ville et donne un lien vers Google Flights pour chercher soi-même, tous aéroports confondus (le lien ouvre un autre site, dans un nouvel onglet). La durée et le prix sont ceux d'un vol direct ; avec une escale, il faut compter davantage.</li>
-        <li><strong>Les aéroports possibles</strong> : jusqu'à trois aéroports, grands ou moyens, à moins de 100 km de chaque ville ; seulement les grands pour un vol de plus de 3 000 km. Un aéroport est gardé si le Travel Impact Model a au moins une estimation entre lui et un aéroport de l'autre ville. Si aucun n'en a, l'avion n'est pas proposé. <strong>Limites :</strong> cette source répond aussi pour des aéroports voisins, et il lui manque des vols qui existent (constaté le 9 décembre 2026 : aucune estimation pour Paris–Brest, alors que Google Flights affichait un vol direct Roissy–Brest). Une grande ville a parfois plus de trois aéroports : les autres ne sont pas listés.</li>
+        <li><strong>Les aéroports possibles</strong> : jusqu'à cinq aéroports, grands ou moyens, à moins de 100 km de chaque ville ; seulement les grands pour un vol de plus de 3 000 km. Quand le Travel Impact Model a des estimations, le site liste les aéroports qui en ont au moins une avec un aéroport de l'autre ville. <strong>Cette source ne sert pas à décider si un vol existe</strong> : il lui manque des vols réels (constaté le 9 décembre 2026 : aucune estimation pour Paris–Brest, alors que Google Flights affichait un vol direct Roissy–Brest), et elle répond aussi pour des aéroports voisins. Quand elle n'a aucune estimation, l'avion reste proposé, avec la mention « Aucune estimation du Travel Impact Model : vol à vérifier » et sans valeur indicative. Seule exception : si, en plus, tous les aéroports des deux villes sont de taille moyenne, l'avion n'est pas proposé. Le site peut donc proposer l'avion entre deux villes qu'aucun vol ne relie : le lien vers Google Flights sert à le vérifier.</li>
         <li><strong>La paire de calcul.</strong> Pour mesurer une distance, il faut deux aéroports. De chaque côté, le site prend, parmi les aéroports possibles presque aussi proches que le plus proche (30 km de plus au maximum), celui qui a la plus longue piste : c'est un indice de l'aéroport principal, pas une mesure du trafic. Paris–New York est ainsi calculé entre Roissy et JFK. La distance et le CO₂ changent peu d'un aéroport voisin à l'autre ; le temps pour rejoindre l'aéroport, lui, peut changer beaucoup. Règle à valider.</li>
         <li><strong>Pas d'avion en dessous de 300 km</strong> à vol d'oiseau entre les deux villes (seuil à valider) : Paris–Bruxelles, par exemple.</li>
         <li><strong>« Peu de lignes depuis cet aéroport »</strong> s'affiche quand, d'un côté, tous les aéroports possibles sont de taille moyenne. <strong>« Probablement avec escale »</strong> s'affiche quand la valeur du Travel Impact Model est très élevée pour la distance (plus du double du facteur ADEME sans traînées, seuil à valider).</li>
@@ -233,10 +233,10 @@
       <p>Chaque chiffre a un âge. Voici celui des données que le site utilise.</p>
       <ul class="liste">
         <li><strong>Facteurs d'émission</strong> (Impact CO2, ADEME) : <span id="date-facteurs-dates">date de récupération indiquée plus haut</span>. Cette date s'affiche aussi sur chaque option.</li>
-        <li><strong>Durées en train et en car, distance et durée en voiture, valeur indicative des vols</strong> : demandées aux sources au moment de la recherche. Une réponse est gardée 30 jours au plus ; quand elle vient de cette mémoire, l'option l'indique (« cache du … »). Une réponse « aucun trajet » n'est gardée que 24 heures.</li>
+        <li><strong>Durées en train et en car, distance et durée en voiture, valeur indicative des vols</strong> : demandées aux sources au moment de la recherche. Une réponse est gardée 30 jours au plus (7 jours pour la valeur indicative des vols, qui change souvent) ; quand elle vient de cette mémoire, l'option l'indique (« cache du … »). Une réponse « aucun trajet » n'est gardée que 24 heures.</li>
         <li><strong>Prix des trains</strong> : grille SNCF dans sa version du 17 mars 2026.</li>
         <li><strong>Prix des carburants</strong>, pour le coût de la voiture : relevé du 12 novembre 2026.</li>
-        <li><strong>Aéroports</strong> : fichier OurAirports téléchargé le 12 novembre 2026.</li>
+        <li><strong>Aéroports</strong> : fichiers OurAirports (aéroports et pistes) téléchargés le 9 décembre 2026.</li>
         <li><strong>Trajets de contrôle</strong> : <span id="date-controle-dates">date indiquée dans le tableau</span>.</li>
         <li><strong>Barèmes de durée et de prix, seuils des niveaux</strong> : fixés par l'équipe en novembre 2026, provisoires.</li>
       </ul>

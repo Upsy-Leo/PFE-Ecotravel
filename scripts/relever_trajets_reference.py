@@ -14,8 +14,11 @@ Pour chaque trajet de la partie « tous_modes » du fichier, il enregistre :
                 Pour l'avion : les paires d'aéroports que le Travel Impact Model connaît,
                 avec sa valeur en grammes, et le temps de trajet entre chaque ville et
                 l'aéroport de la paire de calcul ;
+                Pour une date au-delà de l'horizon de Transitous (« jours_avant_le_depart »
+                du trajet) : la durée au jour demandé et celle de la date de référence ;
 - « attendu » : ce que le site en déduit pour chaque mode proposé (distance, durée,
-                prix, CO2, niveau) ;
+                prix, CO2, niveau, aéroports de la paire de calcul, début des remarques) ;
+- « sans_option » : pour chaque mode non proposé, la raison affichée ;
 - « ordre_co2 » : les modes, du moins au plus émetteur.
 
 À relancer quand l'équipe change un facteur, un barème ou un réglage de methode.json :
@@ -26,6 +29,7 @@ repli ne doit jamais devenir une valeur de référence.
 """
 
 import json
+import re
 import sys
 from datetime import date as Date, timedelta
 from pathlib import Path
@@ -33,9 +37,18 @@ from pathlib import Path
 RACINE = Path(__file__).parent.parent
 sys.path.insert(0, str(RACINE))
 
-from backend.adaptateurs import aeroports, tim  # noqa: E402
+from backend.adaptateurs import aeroports, tim, transitous  # noqa: E402
 from backend.comparateur import comparer  # noqa: E402
 from backend.serveur import lire_env  # noqa: E402
+
+# Voyage une semaine après le relevé, sauf si le trajet dit autre chose (« jours_avant_le_depart »).
+JOURS_PAR_DEFAUT = 7
+
+
+def debut_de_remarque(remarque):
+    """Le début d'une remarque, jusqu'au premier « : » ou « . » : « Vol direct non vérifié »."""
+    return re.split(r"[:.]", remarque)[0].strip()
+
 
 FICHIER = RACINE / "backend" / "donnees" / "trajets_reference.json"
 # Pour chaque mode, la valeur qui vient d'une source en direct.
@@ -89,11 +102,26 @@ def relever(trajet, date, cles):
     )
     options = {option["mode"]: option for option in resultat["options"]}
 
+    a, b = [depart["lon"], depart["lat"]], [arrivee["lon"], arrivee["lat"]]
+    reglages = transitous.charger_reglages()
+    date_de_reference = transitous.date_de_reference(date, reglages)
+
     releve = {}
     for mode, valeur in VALEUR_RELEVEE.items():
         option = options.get(mode)
-        if option is None:
-            releve[mode] = None  # la source a répondu : pas de trajet
+        if mode != "voiture" and date_de_reference:
+            # Date au-delà de l'horizon : on garde ce que Transitous a répondu pour le jour
+            # demandé et pour la date de référence (le site vient de le demander : c'est en cache).
+            durees = {}
+            for nom, jour in (("au_jour_demande", date), ("a_la_date_de_reference", date_de_reference)):
+                donnees, _, _ = transitous._interroger(mode, a, b, cles.get("TRANSITOUS_CONTACT"), jour, reglages)
+                if donnees is None:
+                    raise SystemExit(f"{trajet['nom']} : Transitous est en panne ({mode}, {jour}). Rien n'est écrit.")
+                durees[nom] = None if donnees["duree_min"] is None else round(donnees["duree_min"], 1)
+            releve[mode] = durees
+            continue
+        if option is None or any("grille SNCF" in remarque for remarque in option["remarques"]):
+            releve[mode] = None  # la source a répondu : pas de trajet (la grille SNCF peut le proposer quand même)
             continue
         if "Barème" in option["source"][valeur]:
             raise SystemExit(f"{trajet['nom']} : la source du mode « {mode} » est en panne. Rien n'est écrit.")
@@ -111,39 +139,45 @@ def relever(trajet, date, cles):
             "prix_max": option["prix_max"],
             "co2_kg": round(option["co2_kg"], 2),
             "niveau": option["niveau"],
+            "remarques": [debut_de_remarque(remarque) for remarque in option["remarques"]],
         }
         for mode, option in options.items()
     }
     if "avion" in options:
         attendu["avion"]["aeroports"] = "-".join(options["avion"]["aeroports"]["paire_de_calcul"])
     ordre = sorted(options, key=lambda mode: options[mode]["co2_kg"])
-    return releve, attendu, ordre
+    return releve, attendu, ordre, resultat["sans_option"]
 
 
 def main():
     arguments = sys.argv[1:]
     essai = "--essai" in arguments
     # Par défaut : dans une semaine (Transitous ne connaît que les horaires des semaines à venir).
-    date = (Date.today() + timedelta(days=7)).isoformat()
-    if "--date" in arguments:
-        date = arguments[arguments.index("--date") + 1]
+    depart_du_releve = Date.today()
+    if "--date" in arguments:  # jour du voyage pour les trajets « dans une semaine »
+        depart_du_releve = Date.fromisoformat(arguments[arguments.index("--date") + 1]) - timedelta(days=JOURS_PAR_DEFAUT)
 
     cles = lire_env()
     contenu = json.loads(FICHIER.read_text(encoding="utf-8"))
     reference = contenu["tous_modes"]
     for trajet in reference["trajets"]:
-        trajet["releve"], trajet["attendu"], trajet["ordre_co2"] = relever(trajet, date, cles)
-        print(f"{trajet['nom']} ({trajet['categorie']})")
+        date = (depart_du_releve + timedelta(days=trajet.get("jours_avant_le_depart", JOURS_PAR_DEFAUT))).isoformat()
+        trajet["date"] = date
+        trajet["releve"], trajet["attendu"], trajet["ordre_co2"], trajet["sans_option"] = relever(trajet, date, cles)
+        print(f"{trajet['nom']} ({trajet['categorie']}, voyage le {date})")
         for mode, valeurs in trajet["attendu"].items():
             print(f"  {mode:8} {valeurs['distance_km']:8.0f} km {valeurs['duree_min']:6d} min "
                   f"{valeurs['co2_kg']:9.1f} kg  niveau {valeurs['niveau']}"
                   + (f"  {valeurs['aeroports']}" if "aeroports" in valeurs else ""))
         absents = [mode for mode in ("avion", "train", "bus", "voiture") if mode not in trajet["attendu"]]
-        if absents:
-            print(f"  sans option : {', '.join(absents)}")
+        for mode in absents:
+            print(f"  sans {mode} : {trajet['sans_option'].get(mode)}")
+        for mode, valeurs in trajet["attendu"].items():
+            if valeurs["remarques"]:
+                print(f"  remarques {mode} : {valeurs['remarques']}")
 
     reference["releve_le"] = Date.today().isoformat()
-    reference["date_du_voyage"] = date
+    reference["date_du_voyage"] = (depart_du_releve + timedelta(days=JOURS_PAR_DEFAUT)).isoformat()
     if essai:
         print("Essai : le fichier n'a pas été modifié.")
         return
