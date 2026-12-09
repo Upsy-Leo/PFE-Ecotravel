@@ -430,6 +430,24 @@ function sourceCourte(source) {
   return source.replace(/ \(cache du [^)]*\)/, "").split(/, | : /)[0];
 }
 
+// Décrit le trajet retenu par la source (train et car) : « De Paris Gare de Lyon à Lyon Part-Dieu,
+// direct, départ à 06:46 (heure de Paris), horaires du 16 décembre 2026 ». Renvoie null s'il n'est pas connu.
+function decrireTrajet(trajet) {
+  if (!trajet || !trajet.depart || !trajet.arrivee) return null;
+  const morceaux = [`De ${trajet.depart} à ${trajet.arrivee}`];
+  if (trajet.correspondances === 0) morceaux.push("direct");
+  else if (trajet.correspondances > 0) morceaux.push(`${trajet.correspondances} correspondance${trajet.correspondances > 1 ? "s" : ""}`);
+  if (trajet.heure_depart) {
+    // L'heure arrive en temps universel : on l'écrit à l'heure de Paris, et on le dit.
+    const heure = new Date(trajet.heure_depart).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+    morceaux.push(`départ de la ${trajet.arret === "arrêt" ? "gare routière" : "gare"} à ${heure} (heure de Paris)`);
+  }
+  // Le reste du trajet peut se faire en métro, en bus ou en RER : on le dit quand c'est long.
+  if (trajet.autres_transports_min >= 30) morceaux.push(`plus ${ecrireDuree(trajet.autres_transports_min)} dans d'autres transports (bus, métro, RER) avant ou après`);
+  if (trajet.date_des_horaires) morceaux.push(`horaires du ${ecrireJour(trajet.date_des_horaires)}`);
+  return `${morceaux.join(", ")}. C'est le trajet le plus rapide de la journée, pas une réservation.`;
+}
+
 // Fabrique la carte d'une option.
 // « choix » n'est fourni que dans un voyage à plusieurs segments : il ajoute le bouton
 // radio qui sert à retenir ce mode pour le segment ({ groupe, libelle, surChoix }).
@@ -519,6 +537,9 @@ function construireOption(option, badges, reponse, choix) {
   const liste = creer("dl");
   const lignes = [["Prix", option.source.prix], ["Durée", option.source.duree], ["CO₂", option.source.co2], ["Distance", option.source.distance]];
   if (option.co2_indicatif) lignes.splice(3, 0, ["CO₂, valeur indicative", option.co2_indicatif.source]);
+  // Train et car : gares, correspondances et heure du trajet dont la durée est tirée.
+  const trajet = decrireTrajet(option.trajet);
+  if (trajet) lignes.splice(2, 0, ["Trajet retenu pour la durée", trajet]);
   for (const [nomValeur, source] of lignes) {
     liste.append(creer("dt", "", nomValeur), creer("dd", "", source || "Source non précisée"));
   }

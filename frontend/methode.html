@@ -130,7 +130,7 @@
       <h2 id="durees">Les durées</h2>
       <ul class="liste">
         <li><strong>Voiture</strong> : durée de l'itinéraire calculé par OpenRouteService, sans pause ni embouteillage.</li>
-        <li><strong>Train et car</strong> : trajet le plus rapide trouvé par Transitous parmi les départs du jour demandé entre 5 h et 17 h (heure universelle), de centre-ville à centre-ville, correspondances et accès à la gare compris. C'est une durée typique, pas un horaire.</li>
+        <li><strong>Train et car</strong> : trajet le plus rapide trouvé par Transitous parmi tous les départs du jour demandé, de centre-ville à centre-ville, correspondances et accès à la gare compris (jusqu'à 45 minutes pour rejoindre la gare, valeur à valider). C'est une durée typique, pas un horaire. Un trajet n'est appelé « train » que si plus de la moitié du temps passé dans des véhicules l'est en train ; de même pour le car. La gare de départ, la gare d'arrivée, le nombre de correspondances et l'heure du trajet retenu sont dans « Sources des valeurs ».</li>
         <li><strong>Avion</strong> : estimation par formule, de centre à centre, détaillée ci-dessous.</li>
       </ul>
       <h3>Durée d'un vol</h3>
@@ -211,7 +211,8 @@
       <ul class="liste">
         <li><strong>Une seule personne</strong>, en aller simple, et six segments au plus par voyage.</li>
         <li><strong>Une seule date pour tout le voyage</strong>, et une attente forfaitaire entre deux segments.</li>
-        <li><strong>La date</strong> ne sert qu'à la durée en train et en car. Une date lointaine, pour laquelle les horaires ne sont pas publiés, peut donner « aucun trajet ».</li>
+        <li><strong>La date</strong> ne sert qu'à la durée en train et en car. Les horaires ne sont publiés qu'environ 28 jours à l'avance (mesuré le 9 décembre 2026 sur Paris–Lyon). Pour une date plus lointaine, le site relève la durée sur le même jour de la semaine, à une date plus proche, et le dit sur l'option : « Horaires pas encore publiés ».</li>
+        <li><strong>Train proposé d'après la grille SNCF.</strong> Quand la source des horaires ne trouve aucun train entre deux villes de France alors que la grille des tarifs SNCF contient cette liaison, le train est proposé avec une durée estimée par barème et la mention « Liaison existante selon la grille SNCF, horaires non trouvés ». La grille ne dit pas si un train circule ce jour-là.</li>
         <li><strong>Vol direct non vérifié</strong> : aucune de nos sources ne dit si un vol direct relie deux aéroports. La durée et le prix de l'avion sont ceux d'un vol direct ; avec une escale, il faut compter davantage. La carte « Avion » le rappelle.</li>
         <li><strong>Le choix des aéroports</strong> : le grand aéroport le plus proche de chaque ville, à moins de 100 km. Il ne sert qu'à mesurer la distance du vol.</li>
         <li><strong>Le trajet vers l'aéroport</strong> est le même forfait pour tous les aéroports, qu'ils soient à 15 ou à 70 km de la ville.</li>
@@ -220,7 +221,7 @@
         <li><strong>En cas de panne d'une source</strong>, le barème peut proposer un train ou un car là où il n'en existe pas : il ne sait pas si le trajet est réellement desservi.</li>
         <li><strong>Voiture</strong> : aucun itinéraire n'est proposé au-delà de 6 000 km.</li>
         <li><strong>Voiture et ferry</strong> : vers une île, l'itinéraire peut emprunter un ferry (Marseille–Ajaccio : 745 km). Le CO₂ et le prix sont alors calculés comme si toute la distance était roulée.</li>
-        <li><strong>Un train ou un car peut manquer à tort.</strong> La recherche part d'un point précis de chaque ville. Selon ce point, la source des horaires ne trouve pas toujours de trajet : constaté pour Madrid, où deux points distants de 3 km donnent l'un un train, l'autre aucun. Choisir la ville dans le menu proposé pendant la frappe donne le meilleur résultat connu.</li>
+        <li><strong>Un train ou un car peut manquer à tort.</strong> La recherche part d'un point précis de chaque ville. Selon ce point, la source des horaires ne trouve pas toujours de trajet : constaté pour Madrid le 9 décembre 2026, où deux points distants de 3 km donnaient l'un un train, l'autre aucun. Depuis, le site laisse 45 minutes au lieu de 15 pour rejoindre la gare, ce qui règle ce cas ; d'autres villes n'ont pas été vérifiées.</li>
         <li><strong>Le tri par prix</strong> compare le milieu des fourchettes : deux fourchettes qui se chevauchent ne disent pas vraiment laquelle est la moins chère.</li>
         <li><strong>Le prix du train</strong> hors des lignes TGV INOUI et OUIGO vient du barème au kilomètre.</li>
       </ul>

@@ -6,6 +6,7 @@ et ne sert jamais de secours en cas de panne.
 """
 
 import http.client
+from datetime import date, timedelta
 import io
 import unittest
 import urllib.error
@@ -17,33 +18,36 @@ from backend.tests.outils import LYON, PARIS, TestAdaptateur
 AUCUN_TRAJET = {"itineraries": []}
 UN_TRAIN = {"itineraries": [{"duration": 8400, "legs": [{"mode": "HIGHSPEED_RAIL"}]}]}
 CONTACT = "contact@exemple.fr"
+# Une date proche : dans l'horizon de Transitous, « rien trouvé » veut dire « aucun trajet »
+# (au-delà, l'adaptateur relance la recherche sur une autre date : voir test_transitous.py).
+DANS_UNE_SEMAINE = (date.today() + timedelta(days=7)).isoformat()
 
 
 class TestDureeDeVieDuCache(TestAdaptateur):
     def test_pas_de_trajet_garde_moins_d_un_jour(self):
         faux_appel = self.simuler_reponse(AUCUN_TRAJET)
-        self.assertIsNone(transitous.option_train(PARIS, LYON, CONTACT, "2099-01-15"))
+        self.assertIsNone(transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE))
         # Dans la foulée : la question n'est pas reposée.
-        self.assertIsNone(transitous.option_train(PARIS, LYON, CONTACT, "2099-01-15"))
+        self.assertIsNone(transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE))
         self.assertEqual(faux_appel.call_count, 1)
 
     def test_pas_de_trajet_redemande_apres_deux_jours(self):
         # Cas réel visé : des horaires pas encore publiés le premier jour, publiés ensuite.
         self.simuler_reponse(AUCUN_TRAJET)
-        self.assertIsNone(transitous.option_train(PARIS, LYON, CONTACT, "2099-01-15"))
+        self.assertIsNone(transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE))
         self.vieillir_cache(jours=2)
 
         faux_appel = self.simuler_reponse(UN_TRAIN)
-        option = transitous.option_train(PARIS, LYON, CONTACT, "2099-01-15")
+        option = transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE)
         self.assertEqual(faux_appel.call_count, 1)  # la source est réinterrogée
         self.assertAlmostEqual(option.duree_min, 140.0)
         self.assertEqual(option.source["duree"], "Transitous")  # réponse fraîche, pas le cache
 
     def test_vraie_reponse_toujours_gardee_trente_jours(self):
         faux_appel = self.simuler_reponse(UN_TRAIN)
-        transitous.option_train(PARIS, LYON, CONTACT, "2099-01-15")
+        transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE)
         self.vieillir_cache(jours=2)
-        option = transitous.option_train(PARIS, LYON, CONTACT, "2099-01-15")
+        option = transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE)
         self.assertEqual(faux_appel.call_count, 1)  # servie par le cache
         self.assertIn("cache du", option.source["duree"])
 
@@ -51,22 +55,22 @@ class TestDureeDeVieDuCache(TestAdaptateur):
         # « Pas de train » d'il y a deux jours, puis panne : on ne ressort pas la vieille
         # absence, on estime avec le barème et on le dit.
         self.simuler_reponse(AUCUN_TRAJET)
-        transitous.option_train(PARIS, LYON, CONTACT, "2099-01-15")
+        transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE)
         self.vieillir_cache(jours=2)
 
         self.simuler_panne()
-        option = transitous.option_train(PARIS, LYON, CONTACT, "2099-01-15")
+        option = transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE)
         self.assertIsNotNone(option)
         self.assertIn("Barème", option.source["duree"])
 
     def test_vieille_vraie_reponse_utilisee_en_secours(self):
         # À l'inverse, une vraie durée de plus de 30 jours reste meilleure qu'une estimation.
         self.simuler_reponse(UN_TRAIN)
-        transitous.option_train(PARIS, LYON, CONTACT, "2099-01-15")
+        transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE)
         self.vieillir_cache(jours=45)
 
         self.simuler_panne()
-        option = transitous.option_train(PARIS, LYON, CONTACT, "2099-01-15")
+        option = transitous.option_train(PARIS, LYON, CONTACT, DANS_UNE_SEMAINE)
         self.assertAlmostEqual(option.duree_min, 140.0)
         self.assertIn("cache du", option.source["duree"])
 

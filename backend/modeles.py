@@ -40,3 +40,10 @@ class Option:
     co2_indicatif: dict | None = None
     # Mises en garde à afficher sur l'option (par exemple : vol direct non vérifié).
     remarques: list = field(default_factory=list)
+    # Trajet retenu, quand la source le décrit (train et car, d'après Transitous) :
+    # {"depart": gare de départ, "arrivee": gare d'arrivée, "correspondances": nombre de
+    #  changements, "heure_depart": heure du trajet retenu (temps universel),
+    #  "autres_transports_min": minutes passées dans d'autres véhicules (métro, bus, RER),
+    #  "date_des_horaires": jour dont les horaires ont servi, "arret": « gare » ou « arrêt »}.
+    # None s'il n'y en a pas.
+    trajet: dict | None = None

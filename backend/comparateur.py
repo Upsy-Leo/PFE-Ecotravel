@@ -24,10 +24,17 @@ from backend.adaptateurs import aeroports, commun, ors, sncf, tim, transitous
 from backend.moteur_co2 import charger_niveaux, releve_des_facteurs
 
 AVERTISSEMENTS = [
-    "La date ne sert qu'à la durée en train et en bus. Prix, CO2 et durées en voiture et en avion n'en dépendent pas.",
+    "La date ne sert qu'à la durée en train et en car. Prix, CO2 et durées en voiture et en avion n'en dépendent pas.",
     "Les prix sont indicatifs : ce sont des fourchettes, pas des tarifs à la date demandée.",
     "Facteurs d'émission et barèmes sont provisoires (« à valider »).",
 ]
+
+
+# Le train est proposé sur la foi de la grille des tarifs SNCF, sans horaire trouvé.
+REMARQUE_GRILLE_SNCF = (
+    "Liaison existante selon la grille SNCF, horaires non trouvés : la durée est une estimation "
+    "par barème, et rien ne dit qu'un train circule ce jour-là."
+)
 
 
 class ErreurDemande(Exception):
@@ -146,27 +153,41 @@ def _comparer_segment(lieu_depart, lieu_arrivee, date, cles):
     contact = cles.get("TRANSITOUS_CONTACT")
 
     def chercher_train():
-        train = transitous.option_train(a, b, contact, date)
-        return sncf.appliquer_tarif(train, lieu_depart["ville"], lieu_arrivee["ville"])
+        recherche = transitous.chercher("train", a, b, contact, date)
+        train = recherche.option
+        # La grille SNCF ne se lit que par le nom des villes, et ne contient que des gares
+        # françaises : on ne la croit que pour deux villes de France (« Brest » existe aussi
+        # en Biélorussie).
+        en_france = _est_en_france(lieu_depart) and _est_en_france(lieu_arrivee)
+        if train is None and en_france and sncf.liaison_connue(lieu_depart["ville"], lieu_arrivee["ville"]):
+            # Second avis : Transitous ne trouve rien, mais la grille des tarifs SNCF
+            # contient cette liaison. On propose le train, avec une durée estimée.
+            train = transitous.option_par_bareme("train", a, b, "Barème (à valider) : horaires non trouvés par Transitous")
+            train.remarques.append(REMARQUE_GRILLE_SNCF)
+        return sncf.appliquer_tarif(train, lieu_depart["ville"], lieu_arrivee["ville"]), recherche.message
 
-    # Pour chaque mode : la fonction qui cherche l'option (elle renvoie None s'il n'y en
-    # a pas), et la raison à afficher dans ce cas.
+    def chercher_car():
+        recherche = transitous.chercher("bus", a, b, contact, date)
+        return recherche.option, recherche.message
+
+    # Pour chaque mode : la fonction qui cherche l'option. Elle renvoie l'option (ou None
+    # s'il n'y en a pas) et la raison à afficher dans ce cas.
     recherches = {
-        "avion": (
-            lambda: _option_avion(a, b, cles.get("TIM_API_Key", "")),
+        "avion": lambda: (
+            _option_avion(a, b, cles.get("TIM_API_Key", "")),
             "Pas d'aéroport à moins de 100 km d'une des deux villes, ou même aéroport pour les deux.",
         ),
-        "train": (chercher_train, "Aucun trajet en train trouvé par Transitous ce jour-là."),
-        "bus": (lambda: transitous.option_bus(a, b, contact, date), "Aucun trajet en car trouvé par Transitous ce jour-là."),
-        "voiture": (
-            lambda: ors.option_voiture(a, b, cles["ORS_API_Key"]),
+        "train": chercher_train,
+        "bus": chercher_car,
+        "voiture": lambda: (
+            ors.option_voiture(a, b, cles["ORS_API_Key"]),
             "Pas d'itinéraire routier proposé par OpenRouteService (mer à traverser ou trajet de plus de 6 000 km).",
         ),
     }
     trouvees = {}
-    for mode, (chercher, raison) in recherches.items():
+    for mode, chercher in recherches.items():
         try:
-            trouvees[mode] = (chercher(), raison)
+            trouvees[mode] = chercher()
         except Exception:
             # Une erreur imprévue sur un mode ne doit pas faire perdre les trois autres :
             # le détail va dans la console du serveur, et le site dit que ce mode manque.
@@ -182,6 +203,18 @@ def _comparer_segment(lieu_depart, lieu_arrivee, date, cles):
         # Modes sans option, avec la raison : le site doit le dire plutôt que de les cacher.
         "sans_option": {mode: raison for mode, (option, raison) in trouvees.items() if option is None},
     }
+
+
+def _est_en_france(lieu):
+    """Dit si un lieu est en France, pour savoir si la grille des tarifs SNCF le concerne.
+
+    Le pays vient du géocodage. Une ville choisie dans le menu n'a que son nom complet
+    (« Lyon, Rhône, France ») : on lit alors la fin du nom. Sans pays connu, la réponse est non.
+    """
+    pays = lieu.get("pays")
+    if pays is None and "," in lieu["nom"]:
+        pays = lieu["nom"].split(",")[-1].strip()
+    return pays == sncf.PAYS_DE_LA_GRILLE
 
 
 def _lire_point(texte):

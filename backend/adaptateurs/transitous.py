@@ -2,34 +2,56 @@
 
     from backend.adaptateurs import transitous
 
-    option = transitous.option_train([2.3522, 48.8566], [4.8357, 45.7640], contact)
-    option = transitous.option_bus([2.3522, 48.8566], [4.8357, 45.7640], contact)
+    recherche = transitous.chercher("train", [2.3522, 48.8566], [4.8357, 45.7640], contact, "2026-12-16")
+    recherche.option       # l'Option, ou None s'il n'y en a pas
+    recherche.situation    # ce qui s'est passé (voir ci-dessous)
+    recherche.message      # la raison à afficher quand il n'y a pas d'option
 
 Transitous est gratuit pour un usage non commercial, à condition de s'identifier :
 « contact » (une adresse de l'équipe) est envoyé dans l'en-tête User-Agent.
 Sans contact, l'adaptateur n'interroge pas Transitous.
 
-Durée retenue : le trajet le plus rapide, de porte à porte, parmi les départs
-du jour demandé entre 5 h et 17 h UTC (par défaut : demain). C'est une durée
-typique, pas un horaire.
+Quatre situations, que le site ne doit pas confondre :
+
+- TROUVE                un trajet existe le jour demandé ;
+- HORAIRES_NON_PUBLIES  le jour demandé est trop lointain : Transitous ne connaît pas
+                        encore ses horaires, ou seulement une partie (constaté le
+                        2026-12-09 : à J+30, Paris-Lyon ressort en 2 h 51 au lieu de 2 h 21,
+                        les TGV manquent). On regarde alors aussi le même jour de la
+                        semaine, à une date plus proche, et on garde sa durée si le jour
+                        demandé ne donne rien ou donne nettement plus lent ;
+- AUCUN_TRAJET          les horaires du jour sont connus et aucun trajet n'existe ;
+- PANNE                 Transitous ne répond pas : durée estimée par barème, et on le dit.
+
+Durée retenue : le trajet le plus rapide, de porte à porte, parmi les départs de la
+journée. C'est une durée typique, pas un horaire.
+
+Les réglages (horizon, fenêtre de recherche, trajet d'approche, part du mode) sont dans
+donnees/disponibilites.json, tous « à valider ». Paramètres de l'API vérifiés le
+2026-12-09 dans sa description officielle (openapi.yaml du projet MOTIS, version v6).
 
 Transitous ne donne pas la distance des trajets : elle est estimée avec le
 barème (vol d'oiseau × coefficient de détour).
 """
 
+import json
 import urllib.parse
-from datetime import datetime, timedelta, timezone
+from dataclasses import dataclass
+from datetime import date as Date
+from datetime import datetime, timedelta
 
 from backend.adaptateurs import commun
+from backend.modeles import Option
 
 URL = "https://api.transitous.org/api/v6/plan"
+FICHIER_REGLAGES = commun.DOSSIER_BACKEND / "donnees" / "disponibilites.json"
 
-# « demandes » : modes envoyés à Transitous (on autorise métro, tram et bus de ville
-# pour rejoindre la gare). « principaux » : un itinéraire n'est retenu que s'il
-# contient au moins une étape dans un de ces modes.
+# « demandes » : modes envoyés à Transitous. Pour rejoindre la gare, on autorise le
+# métro (SUBWAY), le RER (SUBURBAN), le tram et le bus de ville.
+# « principaux » : les modes qui font qu'un itinéraire est « un train » ou « un car ».
 MODES = {
     "train": {
-        "demandes": "RAIL,TRAM,BUS",
+        "demandes": "RAIL,SUBWAY,SUBURBAN,TRAM,BUS",
         "principaux": {"HIGHSPEED_RAIL", "LONG_DISTANCE", "NIGHT_RAIL", "REGIONAL_RAIL", "REGIONAL_FAST_RAIL"},
     },
     "bus": {
@@ -38,6 +60,60 @@ MODES = {
     },
 }
 NOMS = {"train": "train", "bus": "car"}  # nom du mode dans les messages
+ARRETS = {"train": "gare", "bus": "arrêt"}
+
+# Les situations possibles d'une recherche.
+TROUVE = "trouve"
+HORAIRES_NON_PUBLIES = "horaires_non_publies"
+AUCUN_TRAJET = "aucun_trajet"
+PANNE = "panne"
+
+SOURCE_DISTANCE = "Barème (à valider) : vol d'oiseau × coefficient de détour"
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+
+
+@dataclass
+class Recherche:
+    """Résultat d'une recherche : l'option (ou None), la situation, et la raison s'il n'y a pas d'option."""
+
+    option: Option | None
+    situation: str
+    message: str | None = None
+
+
+def charger_reglages(chemin=FICHIER_REGLAGES):
+    """Lit les réglages de Transitous (donnees/disponibilites.json, « à valider »)."""
+    with open(chemin, encoding="utf-8") as fichier:
+        return json.load(fichier)["transitous"]
+
+
+def aujourdhui():
+    """Date du jour. Dans une fonction à part pour que les tests puissent la fixer."""
+    return Date.today()
+
+
+def ecrire_jour(date):
+    """« 2027-01-01 » -> « 1er janvier 2027 »."""
+    jour = Date.fromisoformat(date)
+    return f"{'1er' if jour.day == 1 else jour.day} {MOIS[jour.month - 1]} {jour.year}"
+
+
+def date_de_reference(date, reglages=None, jour_actuel=None):
+    """Si « date » est au-delà de l'horizon de Transitous, renvoie la date à regarder à sa place.
+
+    C'est le même jour de la semaine (un vendredi pour un vendredi), le plus lointain
+    possible tout en restant à « marge_jours » de la fin de l'horizon.
+    Renvoie None si « date » est dans l'horizon : il n'y a rien à remplacer.
+    """
+    reglages = reglages or charger_reglages()
+    jour_actuel = jour_actuel or aujourdhui()
+    jour = Date.fromisoformat(date)
+    if (jour - jour_actuel).days <= reglages["horizon_jours"]:
+        return None
+    limite = jour_actuel + timedelta(days=reglages["horizon_jours"] - reglages["marge_jours"])
+    # On recule de semaine en semaine : (écart en jours) arrondi à la semaine supérieure.
+    semaines = -(-(jour - limite).days // 7)
+    return (jour - timedelta(weeks=semaines)).isoformat()
 
 
 def option_train(depart, arrivee, contact, date=None):
@@ -45,67 +121,205 @@ def option_train(depart, arrivee, contact, date=None):
 
     « date » est le jour du voyage, au format « 2026-12-01 ». Sans date : demain.
     """
-    return _option("train", depart, arrivee, contact, date)
+    return chercher("train", depart, arrivee, contact, date).option
 
 
 def option_bus(depart, arrivee, contact, date=None):
     """Option « bus » (car longue distance) entre deux points. None s'il n'y a pas de car."""
-    return _option("bus", depart, arrivee, contact, date)
+    return chercher("bus", depart, arrivee, contact, date).option
 
 
-def _option(mode, depart, arrivee, contact, date):
-    if date is None:
-        date = (datetime.now(timezone.utc).date() + timedelta(days=1)).isoformat()
+def option_par_bareme(mode, depart, arrivee, source_duree):
+    """Option dont la distance ET la durée viennent du barème (aucun horaire disponible)."""
+    distance_km = commun.estimer_distance_km(mode, depart, arrivee)
+    duree_min = commun.estimer_duree_min(mode, distance_km)
+    return commun.construire_option(mode, distance_km, duree_min, SOURCE_DISTANCE, source_duree)
+
+
+def _part_du_mode(itineraire, principaux):
+    """Part du temps passé dans des véhicules qui l'est dans le mode cherché (entre 0 et 1).
+
+    La marche et les attentes ne comptent pas. Renvoie None si les durées des étapes
+    ne sont pas connues.
+    """
+    etapes = [etape for etape in itineraire["legs"] if etape["mode"] != "WALK"]
+    total = sum(etape.get("duration") or 0 for etape in etapes)
+    if not total:
+        return None
+    return sum(etape.get("duration") or 0 for etape in etapes if etape["mode"] in principaux) / total
+
+
+def _fenetre(date, reglages):
+    """Début et fin de la journée de recherche, en temps universel."""
+    debut = datetime.fromisoformat(f"{date}T{reglages['debut_de_journee_utc']}:00+00:00")
+    return debut, debut + timedelta(hours=reglages["fenetre_heures"])
+
+
+def _part_le_bon_jour(etape, debut, fin):
+    """Dit si une étape part bien dans la journée demandée. Sans heure connue, on l'accepte."""
+    heure = etape.get("startTime")
+    if not heure:
+        return True
+    return debut <= datetime.fromisoformat(heure.replace("Z", "+00:00")) < fin
+
+
+def _lire_trajet(reponse, mode, date, reglages):
+    """Garde, dans la réponse de Transitous, le trajet le plus rapide qui est bien « un train » (ou « un car »).
+
+    Renvoie ce que le site retient de ce trajet, ou {"duree_min": None} s'il n'y en a pas.
+    """
+    principaux = MODES[mode]["principaux"]
+    debut, fin = _fenetre(date, reglages)
+    retenus = []
+    for itineraire in reponse["itineraries"]:
+        etapes_principales = [etape for etape in itineraire["legs"] if etape["mode"] in principaux]
+        if not etapes_principales:
+            continue
+        # Quand il trouve peu de trajets, Transitous en ajoute des jours suivants
+        # (constaté le 2026-12-09 : un car parti trois jours après la date demandée).
+        if not _part_le_bon_jour(etapes_principales[0], debut, fin):
+            continue
+        part = _part_du_mode(itineraire, principaux)
+        # Un trajet fait surtout en bus avec un petit bout de train n'est pas « un train ».
+        if part is not None and part <= reglages["part_minimale_du_mode"]:
+            continue
+        retenus.append((itineraire["duration"], etapes_principales, itineraire))
+    if not retenus:
+        return {"duree_min": None}
+    duree_s, etapes, itineraire = min(retenus, key=lambda retenu: retenu[0])
+    # Temps passé dans d'autres véhicules (métro, bus, RER) avant, entre ou après.
+    autres_s = sum(
+        etape.get("duration") or 0 for etape in itineraire["legs"] if etape["mode"] != "WALK" and etape["mode"] not in principaux
+    )
+    return {
+        "duree_min": duree_s / 60,
+        # Première gare où l'on monte dans un train, dernière gare où l'on en descend.
+        "depart": (etapes[0].get("from") or {}).get("name"),
+        "arrivee": (etapes[-1].get("to") or {}).get("name"),
+        # Changements de train (ou de car). Le métro pour rejoindre la gare n'en est pas un.
+        "correspondances": len(etapes) - 1,
+        "heure_depart": etapes[0].get("startTime"),
+        "autres_transports_min": autres_s / 60,
+    }
+
+
+def _interroger(mode, depart, arrivee, contact, date, reglages):
+    """Demande à Transitous les trajets d'un jour. Renvoie (donnees, date_du_cache, pannes).
+
+    « donnees » vaut None si ni la source ni le cache ne répondent.
+    """
 
     def appel_direct():
         if not contact:
             raise commun.ErreurSource("Contact manquant : Transitous demande de s'identifier.")
+        approche_s = reglages["approche_max_min"] * 60
         parametres = urllib.parse.urlencode({
             # Attention : Transitous attend « latitude,longitude », l'inverse d'OpenRouteService.
             "fromPlace": f"{depart[1]},{depart[0]}",
             "toPlace": f"{arrivee[1]},{arrivee[0]}",
-            "time": f"{date}T05:00:00Z",
-            "searchWindow": 12 * 3600,  # on regarde 12 heures de départs
+            "time": f"{date}T{reglages['debut_de_journee_utc']}:00Z",
+            "searchWindow": reglages["fenetre_heures"] * 3600,
             "transitModes": MODES[mode]["demandes"],
+            # Temps maximum pour rejoindre le premier arrêt et quitter le dernier
+            # (15 min par défaut : trop peu dans une grande ville).
+            "maxPreTransitTime": approche_s,
+            "maxPostTransitTime": approche_s,
         })
         reponse = commun.appeler_json(
             f"{URL}?{parametres}", entetes={"User-Agent": f"comparateur-itineraires-pfe ({contact})"}
         )
         try:
-            durees_s = [
-                itineraire["duration"]
-                for itineraire in reponse["itineraries"]
-                if any(etape["mode"] in MODES[mode]["principaux"] for etape in itineraire["legs"])
-            ]
+            return _lire_trajet(reponse, mode, date, reglages)
         except (KeyError, TypeError) as erreur:
             raise commun.ErreurSource(f"Réponse inattendue : {str(reponse)[:500]}") from erreur
-        # Aucun itinéraire : ce n'est pas une panne, c'est que ce mode ne dessert pas le trajet.
-        return {"duree_min": min(durees_s) / 60 if durees_s else None}
 
-    # La date fait partie de la clé : les horaires changent d'un jour à l'autre.
-    cle_cache = f"transitous:{mode}:{commun.cle_coordonnees(depart)}:{commun.cle_coordonnees(arrivee)}:{date}"
+    # La clé contient la date (les horaires changent d'un jour à l'autre) et les réglages
+    # qui changent la réponse : si l'équipe les modifie, l'ancien cache ne sert plus.
+    cle_cache = (
+        f"transitous:v2:{mode}:{commun.cle_coordonnees(depart)}:{commun.cle_coordonnees(arrivee)}:{date}"
+        f":{reglages['debut_de_journee_utc']}+{reglages['fenetre_heures']}h:{reglages['approche_max_min']}min"
+        f":{reglages['part_minimale_du_mode']}"  # « v2 » : format des données gardées
+    )
     pannes = []
+    # Une réponse « rien trouvé » n'est gardée que 24 heures (voir commun.avec_repli) :
+    # c'est ce qu'il faut aussi pour une date trop lointaine, dont les horaires peuvent
+    # être publiés le lendemain.
     donnees, date_cache = commun.avec_repli(
         cle_cache, appel_direct, est_absence=lambda donnees: donnees["duree_min"] is None, pannes=pannes
     )
+    return donnees, date_cache, pannes
 
-    distance_km = commun.estimer_distance_km(mode, depart, arrivee)
-    source_distance = "Barème (à valider) : vol d'oiseau × coefficient de détour"
+
+def _preferer_la_reference(du_jour, proche, reglages):
+    """Faut-il garder la durée de la date de référence plutôt que celle du jour demandé (trop lointain) ?
+
+    Oui si le jour demandé ne donne rien, ou s'il donne un trajet nettement plus lent :
+    c'est le signe que ses horaires ne sont publiés qu'en partie.
+    """
+    if du_jour["duree_min"] is None:
+        return True  # rien le jour demandé : la référence, même en panne ou vide, dira pourquoi
+    if proche is None or proche["duree_min"] is None:
+        return False
+    return du_jour["duree_min"] > proche["duree_min"] * (1 + reglages["ecart_des_horaires_partiels"])
+
+
+def chercher(mode, depart, arrivee, contact, date=None):
+    """Cherche l'option « train » ou « bus » entre deux points [longitude, latitude]. Renvoie une Recherche."""
+    reglages = charger_reglages()
+    if date is None:
+        date = (aujourdhui() + timedelta(days=1)).isoformat()
+
+    donnees, date_cache, pannes = _interroger(mode, depart, arrivee, contact, date, reglages)
+    date_des_horaires = date
+    # Si le jour est trop lointain, les horaires ne sont pas publiés, ou pas tous : on
+    # regarde aussi le même jour de la semaine, à une date plus proche.
+    reference = date_de_reference(date, reglages) if donnees is not None else None
+    if reference:
+        proche, date_cache_proche, pannes_proche = _interroger(mode, depart, arrivee, contact, reference, reglages)
+        if _preferer_la_reference(donnees, proche, reglages):
+            donnees, date_cache, pannes = proche, date_cache_proche, pannes_proche
+            date_des_horaires = reference
+        else:
+            reference = None  # les horaires du jour demandé sont là : rien à signaler
 
     if donnees is None:
         # Ni source ni cache : la durée aussi vient du barème, et on le dit.
-        duree_min = commun.estimer_duree_min(mode, distance_km)
-        source_duree = "Barème (à valider), Transitous indisponible"
-        option = commun.construire_option(mode, distance_km, duree_min, source_distance, source_duree)
+        option = option_par_bareme(mode, depart, arrivee, "Barème (à valider), Transitous indisponible")
         # Le barème ne sait pas si un trajet existe : on le dit sur l'option.
         raison = "n'est pas interrogé (contact manquant dans .env)" if not contact else commun.decrire_panne(pannes[0])
         option.remarques.append(
             f"Précision dégradée : Transitous {raison}. La durée est une estimation par barème, "
             f"et l'existence d'un trajet en {NOMS[mode]} n'est pas vérifiée."
         )
-        return option
+        return Recherche(option, PANNE)
 
     if donnees["duree_min"] is None:
-        return None
+        if reference:
+            return Recherche(None, HORAIRES_NON_PUBLIES, (
+                f"Horaires pas encore publiés pour le {ecrire_jour(date)}, et aucun trajet en {NOMS[mode]} "
+                f"trouvé par Transitous le {ecrire_jour(reference)} (même jour de la semaine)."
+            ))
+        return Recherche(None, AUCUN_TRAJET, f"Aucun trajet en {NOMS[mode]} trouvé par Transitous ce jour-là.")
+
     source_duree = commun.nommer_source("Transitous", date_cache)
-    return commun.construire_option(mode, distance_km, donnees["duree_min"], source_distance, source_duree)
+    if reference:
+        source_duree += f", horaires du {reference} (même jour de la semaine que le {date})"
+    distance_km = commun.estimer_distance_km(mode, depart, arrivee)
+    option = commun.construire_option(mode, distance_km, donnees["duree_min"], SOURCE_DISTANCE, source_duree)
+    # Ce que Transitous dit du trajet retenu. Les anciennes entrées du cache n'ont que la durée.
+    option.trajet = {
+        "depart": donnees.get("depart"),
+        "arrivee": donnees.get("arrivee"),
+        "correspondances": donnees.get("correspondances"),
+        "heure_depart": donnees.get("heure_depart"),
+        "autres_transports_min": donnees.get("autres_transports_min"),
+        "date_des_horaires": date_des_horaires,
+        "arret": ARRETS[mode],
+    }
+    if reference:
+        option.remarques.append(
+            f"Horaires pas encore publiés pour le {ecrire_jour(date)}. "
+            f"Durée relevée le {ecrire_jour(reference)}, même jour de la semaine."
+        )
+        return Recherche(option, HORAIRES_NON_PUBLIES)
+    return Recherche(option, TROUVE)

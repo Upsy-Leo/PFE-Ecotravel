@@ -36,6 +36,8 @@ SOURCE = "SNCF Voyageurs, Tarifs TGV INOUI et OUIGO (ODbL), 2de classe plein tar
 
 CLASSE = "2"
 PROFIL = "Tarif Normal"
+# Nom du pays tel que le géocodage l'écrit : le fichier ne contient que des gares françaises.
+PAYS_DE_LA_GRILLE = "France"
 
 
 def _simplifier(nom):
@@ -82,6 +84,15 @@ def prix_train(ville_depart, ville_arrivee, chemin=FICHIER_TARIFS):
     if not trouves:
         return None
     return min(prix[0] for prix in trouves), max(prix[1] for prix in trouves)
+
+
+def liaison_connue(ville_depart, ville_arrivee):
+    """Dit si le fichier des tarifs contient un trajet entre ces deux villes.
+
+    C'est un indice qu'un train (TGV INOUI ou OUIGO) relie les deux villes, pas une
+    preuve qu'il circule un jour donné : la grille n'a ni horaires ni dates.
+    """
+    return prix_train(ville_depart, ville_arrivee) is not None
 
 
 def appliquer_tarif(option, ville_depart, ville_arrivee):

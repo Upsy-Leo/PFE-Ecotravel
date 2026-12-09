@@ -2,10 +2,11 @@
 
 import json
 import unittest
+from datetime import timedelta
 from unittest import mock
 
 from backend import serveur
-from backend.adaptateurs import aeroports, commun
+from backend.adaptateurs import aeroports, commun, sncf, transitous
 from backend.comparateur import ErreurDemande, comparer
 from backend.moteur_co2 import releve_des_facteurs
 from backend.tests.outils import LYON, PARIS, TestAdaptateur, ville_geocodee
@@ -132,9 +133,10 @@ class TestComparer(TestAdaptateur):
         faux_appel = self.simuler_sources(fausses_sources)
         comparer("Paris", "Lyon", DATE, CLES)
         adresses = [appel.args[0] for appel in faux_appel.call_args_list if "transitous" in appel.args[0]]
-        self.assertEqual(len(adresses), 2)  # train et bus
-        for adresse in adresses:
-            self.assertIn("time=2099-01-15T05", adresse)
+        # Train et car, le jour demandé (toute la journée, à partir de 0 h)…
+        self.assertEqual(sum("time=2099-01-15T00" in adresse for adresse in adresses), 2)
+        # … et, comme ce jour est au-delà de l'horizon de Transitous, à la date de référence.
+        self.assertEqual(len(adresses), 4)
 
     def test_mode_sans_trajet_signale(self):
         def sans_train(url, corps=None, entetes=None):
@@ -143,7 +145,9 @@ class TestComparer(TestAdaptateur):
             return fausses_sources(url, corps, entetes)
 
         self.simuler_sources(sans_train)
-        resultat = comparer("Paris", "Lyon", DATE, CLES)
+        # La grille SNCF contient Paris-Lyon : on la fait taire pour ce test (voir TestDisponibilites).
+        with mock.patch.object(sncf, "liaison_connue", return_value=False):
+            resultat = comparer("Paris", "Lyon", DATE, CLES)
         self.assertEqual([option["mode"] for option in resultat["options"]], ["avion", "bus", "voiture"])
         self.assertIn("train", resultat["sans_option"])
 
@@ -292,7 +296,8 @@ class TestRobustesse(TestAdaptateur):
             return fausses_sources(url, corps, entetes)
 
         self.simuler_sources(ile)
-        resultat = comparer("Paris", "Lyon", DATE, CLES)
+        with mock.patch.object(sncf, "liaison_connue", return_value=False):
+            resultat = comparer("Paris", "Lyon", DATE, CLES)
         self.assertEqual([option["mode"] for option in resultat["options"]], ["avion"])
         self.assertEqual(sorted(resultat["sans_option"]), ["bus", "train", "voiture"])
         self.assertTrue(all(resultat["sans_option"].values()))  # chaque absence a sa raison
@@ -436,6 +441,82 @@ class TestAeroports(unittest.TestCase):
 
     def test_plein_ocean(self):
         self.assertEqual(aeroports.aeroports_proches([-30.0, 40.0]), [])
+
+
+class TestDisponibilites(TestAdaptateur):
+    """Train et car : aucun trajet, horaires pas encore publiés, source en panne, second avis de la grille SNCF."""
+
+    PROCHE = (transitous.aujourdhui() + timedelta(days=7)).isoformat()
+
+    def sources_sans_train(self, sauf_le=None):
+        """Transitous ne trouve aucun train, sauf le jour « sauf_le » ; le car, lui, existe toujours."""
+
+        def sources(url, corps=None, entetes=None):
+            if "transitous" in url and "COACH" not in url and (sauf_le is None or f"time={sauf_le}" not in url):
+                return {"itineraries": []}
+            return fausses_sources(url, corps, entetes)
+
+        return self.simuler_sources(sources)
+
+    def test_aucun_trajet_ce_jour_la(self):
+        self.sources_sans_train()
+        with mock.patch.object(sncf, "liaison_connue", return_value=False):
+            resultat = comparer("Paris", "Lyon", self.PROCHE, CLES)
+        self.assertEqual(resultat["sans_option"]["train"], "Aucun trajet en train trouvé par Transitous ce jour-là.")
+
+    def test_horaires_pas_encore_publies_on_regarde_le_meme_jour_de_la_semaine(self):
+        reference = transitous.date_de_reference(DATE)
+        faux_appel = self.sources_sans_train(sauf_le=reference)
+        resultat = comparer("Paris", "Lyon", DATE, CLES)
+
+        train = next(option for option in resultat["options"] if option["mode"] == "train")
+        self.assertAlmostEqual(train["duree_min"], 140.0)
+        self.assertNotIn("train", resultat["sans_option"])  # on ne dit plus « aucun trajet »
+        remarque = " ".join(train["remarques"])
+        self.assertIn("Horaires pas encore publiés pour le 15 janvier 2099.", remarque)
+        self.assertIn(f"Durée relevée le {transitous.ecrire_jour(reference)}, même jour de la semaine.", remarque)
+        self.assertIn(reference, train["source"]["duree"])
+        self.assertEqual(train["trajet"]["date_des_horaires"], reference)
+        # Quatre appels à Transitous : train et car, le jour demandé et à la date de référence.
+        self.assertEqual(sum("transitous" in appel.args[0] for appel in faux_appel.call_args_list), 4)
+
+    def test_horaires_pas_publies_et_rien_a_la_date_de_reference(self):
+        self.sources_sans_train()
+        with mock.patch.object(sncf, "liaison_connue", return_value=False):
+            resultat = comparer("Paris", "Lyon", DATE, CLES)
+        raison = resultat["sans_option"]["train"]
+        self.assertIn("Horaires pas encore publiés pour le 15 janvier 2099", raison)
+        self.assertIn("même jour de la semaine", raison)
+
+    def test_second_avis_la_grille_sncf_connait_la_liaison(self):
+        # Transitous ne trouve rien, même après relance, mais Paris-Lyon est dans tarifs_sncf.csv.
+        self.sources_sans_train()
+        resultat = comparer("Paris", "Lyon", DATE, CLES)
+
+        train = next(option for option in resultat["options"] if option["mode"] == "train")
+        self.assertIn("Liaison existante selon la grille SNCF, horaires non trouvés", " ".join(train["remarques"]))
+        self.assertIn("Barème", train["source"]["duree"])
+        self.assertIn("SNCF", train["source"]["prix"])
+        self.assertIsNone(train["trajet"])
+        self.assertNotIn("train", resultat["sans_option"])
+
+    def test_pas_de_second_avis_pour_le_car_ni_hors_de_la_grille(self):
+        def rien(url, corps=None, entetes=None):
+            if "transitous" in url:
+                return {"itineraries": []}
+            return fausses_sources(url, corps, entetes)
+
+        self.simuler_sources(rien)
+        resultat = comparer("Paris", "Brest", self.PROCHE, CLES, point_arrivee="23.6884,52.0976")  # Brest, Biélorussie
+        self.assertEqual(sorted(mode for mode in ("train", "bus") if mode in resultat["sans_option"]), ["bus", "train"])
+
+    def test_source_en_panne_ce_n_est_ni_aucun_trajet_ni_la_grille(self):
+        self.simuler_sources(sauf("transitous"))
+        resultat = comparer("Paris", "Lyon", DATE, CLES)
+        train = next(option for option in resultat["options"] if option["mode"] == "train")
+        remarque = " ".join(train["remarques"])
+        self.assertIn("Précision dégradée : Transitous", remarque)
+        self.assertNotIn("grille SNCF", remarque)
 
 
 if __name__ == "__main__":
