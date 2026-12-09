@@ -15,6 +15,7 @@ range leurs réponses. Le résultat est un dictionnaire prêt à être envoyé e
 """
 
 import dataclasses
+import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date as Date
 
@@ -143,19 +144,34 @@ def _comparer_segment(lieu_depart, lieu_arrivee, date, cles):
     a = [lieu_depart["lon"], lieu_depart["lat"]]
     b = [lieu_arrivee["lon"], lieu_arrivee["lat"]]
     contact = cles.get("TRANSITOUS_CONTACT")
-    train = transitous.option_train(a, b, contact, date)
-    train = sncf.appliquer_tarif(train, lieu_depart["ville"], lieu_arrivee["ville"])
-    avion, raison_avion = _option_avion(a, b, cles.get("TIM_API_Key", ""))
 
-    trouvees = {
-        "avion": (avion, raison_avion),
-        "train": (train, "Aucun trajet en train trouvé par Transitous ce jour-là."),
-        "bus": (transitous.option_bus(a, b, contact, date), "Aucun trajet en car trouvé par Transitous ce jour-là."),
+    def chercher_train():
+        train = transitous.option_train(a, b, contact, date)
+        return sncf.appliquer_tarif(train, lieu_depart["ville"], lieu_arrivee["ville"])
+
+    # Pour chaque mode : la fonction qui cherche l'option (elle renvoie None s'il n'y en
+    # a pas), et la raison à afficher dans ce cas.
+    recherches = {
+        "avion": (
+            lambda: _option_avion(a, b, cles.get("TIM_API_Key", "")),
+            "Pas d'aéroport à moins de 100 km d'une des deux villes, ou même aéroport pour les deux.",
+        ),
+        "train": (chercher_train, "Aucun trajet en train trouvé par Transitous ce jour-là."),
+        "bus": (lambda: transitous.option_bus(a, b, contact, date), "Aucun trajet en car trouvé par Transitous ce jour-là."),
         "voiture": (
-            ors.option_voiture(a, b, cles["ORS_API_Key"]),
+            lambda: ors.option_voiture(a, b, cles["ORS_API_Key"]),
             "Pas d'itinéraire routier proposé par OpenRouteService (mer à traverser ou trajet de plus de 6 000 km).",
         ),
     }
+    trouvees = {}
+    for mode, (chercher, raison) in recherches.items():
+        try:
+            trouvees[mode] = (chercher(), raison)
+        except Exception:
+            # Une erreur imprévue sur un mode ne doit pas faire perdre les trois autres :
+            # le détail va dans la console du serveur, et le site dit que ce mode manque.
+            traceback.print_exc()
+            trouvees[mode] = (None, "Ce mode n'a pas pu être calculé (erreur interne, détail dans la console du serveur).")
     options = [dataclasses.asdict(option) for option, _ in trouvees.values() if option is not None]
     return {
         "depart": lieu_depart,
@@ -190,9 +206,15 @@ def _situer(ville, cle_ors, point):
             "source": "OpenRouteService (ville choisie dans la liste proposée)",
         }, None
 
-    lieux = ors.chercher_lieux(ville, cle_ors)
-    if lieux is None:
-        raise ErreurDemande(503, "Le service qui situe les villes ne répond pas. Réessayez dans un moment.")
+    try:
+        lieux = ors.chercher_lieux(ville, cle_ors)
+    except commun.ErreurSource as erreur:
+        # Pas de repli possible : on ne peut pas deviner où est une ville. On dit pourquoi.
+        raise ErreurDemande(
+            503,
+            f"Impossible de situer « {ville} » : le service qui situe les villes (OpenRouteService) "
+            f"{commun.decrire_panne(erreur)}. Réessayez plus tard ; les villes déjà cherchées ces 30 derniers jours restent disponibles.",
+        ) from None
     if not lieux:
         raise ErreurDemande(404, f"Ville introuvable : « {ville} ». Vérifiez l'orthographe.")
     if len(lieux) == 1:
@@ -202,7 +224,8 @@ def _situer(ville, cle_ors, point):
 
 
 def _option_avion(a, b, cle_tim):
-    """Renvoie (option, None), ou (None, raison) s'il n'y a pas de vol à proposer.
+    """Renvoie l'option avion, ou None s'il n'y a pas de vol à proposer (pas d'aéroport
+    à moins de 100 km d'une des deux villes, ou le même aéroport pour les deux).
 
     On retient l'aéroport le plus proche de chaque ville (Orly pour Paris). Ce choix
     ne sert qu'à mesurer la distance du vol : aucune de nos sources ne dit entre quels
@@ -215,9 +238,9 @@ def _option_avion(a, b, cle_tim):
         if origine["iata"] != destination["iata"]
     ]
     if not paires:
-        return None, "Pas d'aéroport à moins de 100 km d'une des deux villes, ou même aéroport pour les deux."
+        return None
     origine, destination = min(
         paires, key=lambda paire: paire[0]["eloignement_km"] + paire[1]["eloignement_km"]
     )
     distance_km = commun.distance_vol_oiseau_km(origine["point"], destination["point"])
-    return tim.option_vol(origine["iata"], destination["iata"], distance_km, cle_tim), None
+    return tim.option_vol(origine["iata"], destination["iata"], distance_km, cle_tim)

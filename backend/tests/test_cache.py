@@ -5,7 +5,11 @@ Règle : une vraie réponse est gardée 30 jours ; une réponse « rien trouvé 
 et ne sert jamais de secours en cas de panne.
 """
 
+import http.client
+import io
 import unittest
+import urllib.error
+from unittest import mock
 
 from backend.adaptateurs import commun, ors, tim, transitous
 from backend.tests.outils import LYON, PARIS, TestAdaptateur
@@ -91,6 +95,44 @@ class TestDureeDeVieDuCache(TestAdaptateur):
         if isinstance(reponse, Exception):
             raise reponse
         return reponse
+
+
+class TestPannes(TestAdaptateur):
+    def test_avec_repli_transmet_l_erreur_a_l_adaptateur(self):
+        erreur = commun.ErreurSource("HTTP 429", code=429)
+        pannes = []
+        resultat = commun.avec_repli("essai:cle", mock.Mock(side_effect=erreur), pannes=pannes)
+        self.assertEqual(resultat, (None, None))
+        self.assertEqual(pannes, [erreur])
+
+    def test_raison_de_la_panne(self):
+        cas = [
+            (commun.ErreurSource("délai dépassé"), "ne répond pas"),
+            (commun.ErreurSource("HTTP 429", code=429), "quota"),
+            (commun.ErreurSource("HTTP 403", code=403), "clé"),
+            (commun.ErreurSource("HTTP 410", code=410), "fermé"),
+            (commun.ErreurSource("HTTP 500", code=500), "code 500"),
+        ]
+        for erreur, attendu in cas:
+            with self.subTest(code=erreur.code):
+                self.assertIn(attendu, commun.decrire_panne(erreur))
+
+    def test_appeler_json_garde_le_code_http(self):
+        refus = urllib.error.HTTPError("https://exemple.invalid", 429, "Too Many Requests", {}, io.BytesIO(b"quota"))
+        with mock.patch("urllib.request.urlopen", side_effect=refus):
+            with self.assertRaises(commun.ErreurSource) as contexte:
+                commun.appeler_json("https://exemple.invalid")
+        self.assertEqual(contexte.exception.code, 429)
+        self.assertEqual(contexte.exception.corps, "quota")
+
+    def test_appeler_json_connexion_coupee(self):
+        # Une coupure en cours de route devient une ErreurSource, pas un plantage.
+        for coupure in (ConnectionResetError("coupée"), TimeoutError("trop long"), http.client.IncompleteRead(b"")):
+            with self.subTest(coupure=type(coupure).__name__):
+                with mock.patch("urllib.request.urlopen", side_effect=coupure):
+                    with self.assertRaises(commun.ErreurSource) as contexte:
+                        commun.appeler_json("https://exemple.invalid")
+                self.assertIsNone(contexte.exception.code)
 
 
 if __name__ == "__main__":

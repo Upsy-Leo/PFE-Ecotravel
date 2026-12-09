@@ -80,10 +80,14 @@ def repondre_a_lieux(parametres, cles):
     if len(texte) < LETTRES_MINIMUM or not cles.get("ORS_API_Key"):
         return 200, {"lieux": []}
     try:
-        return 200, {"lieux": ors.suggerer_lieux(texte, cles["ORS_API_Key"])}
+        lieux = ors.suggerer_lieux(texte, cles["ORS_API_Key"])
     except Exception:
         traceback.print_exc()
-        return 200, {"lieux": []}  # pas de propositions, mais la saisie reste possible
+        lieux = None
+    if lieux is None:
+        # Pas de propositions, mais la saisie reste possible : la page le dit à l'utilisateur.
+        return 200, {"lieux": [], "indisponible": True}
+    return 200, {"lieux": lieux}
 
 
 def lire_reference():

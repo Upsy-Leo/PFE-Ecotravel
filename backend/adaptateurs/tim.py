@@ -36,6 +36,7 @@ REMARQUE_VOL_DIRECT = (
     "Vol direct non vérifié : aucune de nos sources ne dit si un vol direct relie ces deux aéroports. "
     "La durée et le prix sont ceux d'un vol direct ; avec une escale, comptez davantage."
 )
+INDISPONIBLE = "Travel Impact Model indisponible"
 
 
 def emissions_typiques(origine, destination, cle):
@@ -61,11 +62,13 @@ def emissions_typiques(origine, destination, cle):
         # (voir commun.avec_repli).
         return {"grammes": vol.get("emissionsGramsPerPax", {}).get("economy")}
 
+    pannes = []
     donnees, date_cache = commun.avec_repli(
-        f"tim:{origine}:{destination}", appel_direct, est_absence=lambda donnees: donnees["grammes"] is None
+        f"tim:{origine}:{destination}", appel_direct, est_absence=lambda donnees: donnees["grammes"] is None,
+        pannes=pannes,
     )
     if donnees is None:
-        return None, "Travel Impact Model indisponible"
+        return None, f"{INDISPONIBLE} : la source {commun.decrire_panne(pannes[0])}"
     if donnees["grammes"] is None:
         return None, "Travel Impact Model ne connaît pas ce trajet"
     return donnees["grammes"], commun.nommer_source(
@@ -110,6 +113,13 @@ def option_vol(origine, destination, distance_km, cle, methode=None):
         incertitude = ademe.incertitude_kg
         source_co2 = source_ademe if methode == "ademe" else f"Repli, {source_tim}. {source_ademe}"
 
+    remarques = [REMARQUE_VOL_DIRECT]
+    if grammes is None and source_tim.startswith(INDISPONIBLE):
+        if methode == "tim":
+            remarques.append(f"Précision dégradée : {source_tim}. Le CO₂ est calculé avec le facteur ADEME à la place.")
+        else:
+            remarques.append(f"{source_tim}. La seconde estimation du CO₂, donnée à titre indicatif, manque ; le calcul retenu n'en dépend pas.")
+
     prix_min, prix_max = commun.estimer_prix("avion", distance_km)
     return Option(
         mode="avion",
@@ -130,5 +140,5 @@ def option_vol(origine, destination, distance_km, cle, methode=None):
             "co2": source_co2,
         },
         co2_indicatif=indicative,
-        remarques=[REMARQUE_VOL_DIRECT],
+        remarques=remarques,
     )

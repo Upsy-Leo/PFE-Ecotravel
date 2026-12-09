@@ -238,6 +238,15 @@ main > section, main > form { margin-bottom: 2rem; }
 /* Voyage en plusieurs segments */
 h4 { color: var(--foret); font-weight: 800; font-size: 1.125rem; line-height: 1.35; margin: 0 0 0.5rem; }
 .segment { margin-top: 2rem; }
+/* Tri des options : une étiquette et une liste déroulante, 44 px de haut au moins. */
+.tri { margin: 1rem 0; }
+.tri label { display: block; font-size: 0.875rem; color: var(--gris-chaud); margin-bottom: 0.25rem; }
+.tri select {
+  max-width: 100%; min-height: 2.75rem; padding: 0.4rem 0.9rem; font: inherit; font-weight: 700; color: var(--foret);
+  background: var(--blanc); border: 1px solid var(--bord-champ); border-radius: var(--rayon-champ);
+}
+.tri select:hover { border-color: var(--foret); }
+.tri .meta { margin: 0.35rem 0 0; }
 .voyage { border: 2px solid var(--foret); }
 .raccourcis { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
 .totaux { margin-bottom: 1rem; }

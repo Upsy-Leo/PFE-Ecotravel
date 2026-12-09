@@ -1,5 +1,5 @@
 {
-  "explication": "Trajets de référence en avion : ils servent à vérifier que le calcul ne dérive pas. Un contrôle compare la valeur obtenue à la valeur attendue, avec une tolérance (jamais une valeur exacte). Cette liste ne couvre que l'avion ; le jeu complet d'une dizaine de trajets, tous modes, est prévu à l'étape 13.",
+  "explication": "Trajets de référence : ils servent à vérifier que le calcul ne dérive pas. Un contrôle compare la valeur obtenue à la valeur attendue, avec une tolérance (jamais une valeur exacte). « trajets » : trois vols, pour comparer le calcul ADEME et le Travel Impact Model. « tous_modes » : douze trajets, les quatre modes.",
   "methode_controlee": "CO2 de l'avion par le calcul ADEME (distance × facteur Impact CO2), traînées de condensation incluses, sans construction. Si l'équipe change la méthode ou ce réglage dans methode.json, les valeurs « co2_ademe_kg » ci-dessous doivent être recalculées : le test échouera pour le rappeler.",
   "releve_le": "2026-11-24",
   "tolerances": {
@@ -37,5 +37,674 @@
       "co2_tim_kg": 664.9,
       "repere_externe": "Google Flights affichait 616 kg (relevé du portfolio) : 7 % sous la valeur du Travel Impact Model, donc dans la tolérance."
     }
-  ]
+  ],
+  "tous_modes": {
+    "explication": "Douze trajets courts, moyens et longs, avec et sans train, car ou route. « releve » : ce que les sources ont répondu le jour du relevé (null = la source dit qu'il n'y a pas de trajet). « attendu » : ce que le site en déduit ; un mode absent de « attendu » ne doit pas être proposé. Le test rejoue « releve » sans Internet et compare à « attendu ». Ces valeurs sont produites par scripts/relever_trajets_reference.py : ne pas les modifier à la main.",
+    "releve_le": "2026-12-09",
+    "date_du_voyage": "2026-12-15",
+    "tolerance": 0.02,
+    "explication_tolerance": "2 % : les réponses des sources sont rejouées telles quelles, seul le calcul du site peut faire bouger le résultat. Si l'équipe change un facteur ou un barème, le test échoue : relancer le script.",
+    "trajets": [
+      {
+        "nom": "Lyon-Grenoble",
+        "categorie": "court",
+        "depart": {
+          "nom": "Lyon, Rhône, France",
+          "lon": 4.840823,
+          "lat": 45.752181
+        },
+        "arrivee": {
+          "nom": "Grenoble, Isère, France",
+          "lon": 5.718545,
+          "lat": 45.177879
+        },
+        "releve": {
+          "voiture": {
+            "duree_min": 72.8,
+            "distance_km": 105.0
+          },
+          "train": {
+            "duree_min": 116.0
+          },
+          "bus": {
+            "duree_min": 119.0
+          }
+        },
+        "attendu": {
+          "train": {
+            "distance_km": 103.0,
+            "duree_min": 116,
+            "prix_min": 10.0,
+            "prix_max": 31.0,
+            "co2_kg": 0.24,
+            "niveau": "A"
+          },
+          "bus": {
+            "distance_km": 112.3,
+            "duree_min": 119,
+            "prix_min": 2,
+            "prix_max": 9,
+            "co2_kg": 3.72,
+            "niveau": "B"
+          },
+          "voiture": {
+            "distance_km": 105.0,
+            "duree_min": 73,
+            "prix_min": 10,
+            "prix_max": 29,
+            "co2_kg": 11.61,
+            "niveau": "C"
+          }
+        },
+        "ordre_co2": [
+          "train",
+          "bus",
+          "voiture"
+        ]
+      },
+      {
+        "nom": "Paris-Lyon",
+        "categorie": "court",
+        "depart": {
+          "nom": "Paris, France",
+          "lon": 2.342865,
+          "lat": 48.858705
+        },
+        "arrivee": {
+          "nom": "Lyon, Rhône, France",
+          "lon": 4.840823,
+          "lat": 45.752181
+        },
+        "releve": {
+          "voiture": {
+            "duree_min": 271.5,
+            "distance_km": 465.0
+          },
+          "train": {
+            "duree_min": 143.0
+          },
+          "bus": {
+            "duree_min": 378.0
+          }
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 392.5,
+            "duree_min": 307,
+            "prix_min": 24,
+            "prix_max": 118,
+            "co2_kg": 87.99,
+            "niveau": "E"
+          },
+          "train": {
+            "distance_km": 432.7,
+            "duree_min": 143,
+            "prix_min": 16.0,
+            "prix_max": 115.0,
+            "co2_kg": 1.0,
+            "niveau": "A"
+          },
+          "bus": {
+            "distance_km": 472.1,
+            "duree_min": 378,
+            "prix_min": 9,
+            "prix_max": 38,
+            "co2_kg": 15.64,
+            "niveau": "B"
+          },
+          "voiture": {
+            "distance_km": 465.0,
+            "duree_min": 272,
+            "prix_min": 46,
+            "prix_max": 130,
+            "co2_kg": 51.41,
+            "niveau": "C"
+          }
+        },
+        "ordre_co2": [
+          "train",
+          "bus",
+          "voiture",
+          "avion"
+        ]
+      },
+      {
+        "nom": "Paris-Bruxelles",
+        "categorie": "court",
+        "depart": {
+          "nom": "Paris, France",
+          "lon": 2.342865,
+          "lat": 48.858705
+        },
+        "arrivee": {
+          "nom": "Bruxelles, Région de Bruxelles-Capitale, Belgique",
+          "lon": 4.371755,
+          "lat": 50.843183
+        },
+        "releve": {
+          "voiture": {
+            "duree_min": 197.7,
+            "distance_km": 307.8
+          },
+          "train": {
+            "duree_min": 115.0
+          },
+          "bus": {
+            "duree_min": 271.0
+          }
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 285.6,
+            "duree_min": 299,
+            "prix_min": 17,
+            "prix_max": 86,
+            "co2_kg": 64.03,
+            "niveau": "E"
+          },
+          "train": {
+            "distance_km": 290.7,
+            "duree_min": 115,
+            "prix_min": 12,
+            "prix_max": 78,
+            "co2_kg": 0.67,
+            "niveau": "A"
+          },
+          "bus": {
+            "distance_km": 317.1,
+            "duree_min": 271,
+            "prix_min": 6,
+            "prix_max": 25,
+            "co2_kg": 10.51,
+            "niveau": "B"
+          },
+          "voiture": {
+            "distance_km": 307.8,
+            "duree_min": 198,
+            "prix_min": 31,
+            "prix_max": 86,
+            "co2_kg": 34.03,
+            "niveau": "C"
+          }
+        },
+        "ordre_co2": [
+          "train",
+          "bus",
+          "voiture",
+          "avion"
+        ]
+      },
+      {
+        "nom": "Paris-Londres",
+        "categorie": "court",
+        "depart": {
+          "nom": "Paris, France",
+          "lon": 2.342865,
+          "lat": 48.858705
+        },
+        "arrivee": {
+          "nom": "Londres, Greater London, Royaume-Uni",
+          "lon": -0.099076,
+          "lat": 51.509648
+        },
+        "releve": {
+          "voiture": {
+            "duree_min": 408.9,
+            "distance_km": 458.4
+          },
+          "train": {
+            "duree_min": 183.0
+          },
+          "bus": {
+            "duree_min": 564.0
+          }
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 365.1,
+            "duree_min": 305,
+            "prix_min": 22,
+            "prix_max": 110,
+            "co2_kg": 81.85,
+            "niveau": "E"
+          },
+          "train": {
+            "distance_km": 376.4,
+            "duree_min": 183,
+            "prix_min": 15,
+            "prix_max": 102,
+            "co2_kg": 0.87,
+            "niveau": "A"
+          },
+          "bus": {
+            "distance_km": 410.6,
+            "duree_min": 564,
+            "prix_min": 8,
+            "prix_max": 33,
+            "co2_kg": 13.61,
+            "niveau": "B"
+          },
+          "voiture": {
+            "distance_km": 458.4,
+            "duree_min": 409,
+            "prix_min": 46,
+            "prix_max": 128,
+            "co2_kg": 50.68,
+            "niveau": "C"
+          }
+        },
+        "ordre_co2": [
+          "train",
+          "bus",
+          "voiture",
+          "avion"
+        ]
+      },
+      {
+        "nom": "Paris-Brest",
+        "categorie": "moyen",
+        "depart": {
+          "nom": "Paris, France",
+          "lon": 2.342865,
+          "lat": 48.858705
+        },
+        "arrivee": {
+          "nom": "Brest, Finistère, France",
+          "lon": -4.484974,
+          "lat": 48.404244
+        },
+        "releve": {
+          "voiture": {
+            "duree_min": 359.0,
+            "distance_km": 589.4
+          },
+          "train": {
+            "duree_min": 252.0
+          },
+          "bus": {
+            "duree_min": 951.0
+          }
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 499.3,
+            "duree_min": 314,
+            "prix_min": 30,
+            "prix_max": 150,
+            "co2_kg": 111.95,
+            "niveau": "E"
+          },
+          "train": {
+            "distance_km": 554.5,
+            "duree_min": 252,
+            "prix_min": 19.0,
+            "prix_max": 120.0,
+            "co2_kg": 1.28,
+            "niveau": "A"
+          },
+          "bus": {
+            "distance_km": 605.0,
+            "duree_min": 951,
+            "prix_min": 12,
+            "prix_max": 48,
+            "co2_kg": 20.05,
+            "niveau": "B"
+          },
+          "voiture": {
+            "distance_km": 589.4,
+            "duree_min": 359,
+            "prix_min": 59,
+            "prix_max": 165,
+            "co2_kg": 65.16,
+            "niveau": "C"
+          }
+        },
+        "ordre_co2": [
+          "train",
+          "bus",
+          "voiture",
+          "avion"
+        ]
+      },
+      {
+        "nom": "Marseille-Ajaccio",
+        "categorie": "moyen",
+        "depart": {
+          "nom": "Marseille, Bouches-du-Rhône, France",
+          "lon": 5.401581,
+          "lat": 43.295314
+        },
+        "arrivee": {
+          "nom": "Ajaccio, Corse-du-Sud, France",
+          "lon": 8.735367,
+          "lat": 41.926997
+        },
+        "releve": {
+          "voiture": {
+            "duree_min": 830.5,
+            "distance_km": 745.3
+          },
+          "train": null,
+          "bus": null
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 384.5,
+            "duree_min": 306,
+            "prix_min": 23,
+            "prix_max": 115,
+            "co2_kg": 86.2,
+            "niveau": "E"
+          },
+          "voiture": {
+            "distance_km": 745.3,
+            "duree_min": 830,
+            "prix_min": 75,
+            "prix_max": 209,
+            "co2_kg": 82.4,
+            "niveau": "C"
+          }
+        },
+        "ordre_co2": [
+          "voiture",
+          "avion"
+        ]
+      },
+      {
+        "nom": "Madrid-Lisbonne",
+        "categorie": "moyen",
+        "depart": {
+          "nom": "Madrid, Espagne",
+          "lon": -3.70379,
+          "lat": 40.416775
+        },
+        "arrivee": {
+          "nom": "Lisbonne, Portugal",
+          "lon": -9.140093,
+          "lat": 38.748243
+        },
+        "releve": {
+          "voiture": {
+            "duree_min": 361.5,
+            "distance_km": 629.3
+          },
+          "train": {
+            "duree_min": 752.0
+          },
+          "bus": null
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 512.9,
+            "duree_min": 315,
+            "prix_min": 31,
+            "prix_max": 154,
+            "co2_kg": 115.0,
+            "niveau": "E"
+          },
+          "train": {
+            "distance_km": 551.5,
+            "duree_min": 752,
+            "prix_min": 22,
+            "prix_max": 149,
+            "co2_kg": 1.27,
+            "niveau": "A"
+          },
+          "voiture": {
+            "distance_km": 629.3,
+            "duree_min": 361,
+            "prix_min": 63,
+            "prix_max": 176,
+            "co2_kg": 69.57,
+            "niveau": "C"
+          }
+        },
+        "ordre_co2": [
+          "train",
+          "voiture",
+          "avion"
+        ]
+      },
+      {
+        "nom": "Paris-Barcelone",
+        "categorie": "moyen",
+        "depart": {
+          "nom": "Paris, France",
+          "lon": 2.342865,
+          "lat": 48.858705
+        },
+        "arrivee": {
+          "nom": "Barcelone, Barcelona, Espagne",
+          "lon": 2.159592,
+          "lat": 41.400347
+        },
+        "releve": {
+          "voiture": {
+            "duree_min": 589.2,
+            "distance_km": 1035.4
+          },
+          "train": {
+            "duree_min": 449.0
+          },
+          "bus": {
+            "duree_min": 855.0
+          }
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 826.7,
+            "duree_min": 336,
+            "prix_min": 50,
+            "prix_max": 248,
+            "co2_kg": 185.35,
+            "niveau": "E"
+          },
+          "train": {
+            "distance_km": 912.4,
+            "duree_min": 449,
+            "prix_min": 36,
+            "prix_max": 246,
+            "co2_kg": 2.1,
+            "niveau": "A"
+          },
+          "bus": {
+            "distance_km": 995.3,
+            "duree_min": 855,
+            "prix_min": 20,
+            "prix_max": 80,
+            "co2_kg": 32.99,
+            "niveau": "B"
+          },
+          "voiture": {
+            "distance_km": 1035.4,
+            "duree_min": 589,
+            "prix_min": 104,
+            "prix_max": 290,
+            "co2_kg": 114.47,
+            "niveau": "C"
+          }
+        },
+        "ordre_co2": [
+          "train",
+          "bus",
+          "voiture",
+          "avion"
+        ]
+      },
+      {
+        "nom": "Paris-Berlin",
+        "categorie": "moyen",
+        "depart": {
+          "nom": "Paris, France",
+          "lon": 2.342865,
+          "lat": 48.858705
+        },
+        "arrivee": {
+          "nom": "Berlin, Allemagne",
+          "lon": 13.407032,
+          "lat": 52.524932
+        },
+        "releve": {
+          "voiture": {
+            "duree_min": 579.0,
+            "distance_km": 1054.8
+          },
+          "train": {
+            "duree_min": 495.0
+          },
+          "bus": {
+            "duree_min": 813.0
+          }
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 883.6,
+            "duree_min": 340,
+            "prix_min": 53,
+            "prix_max": 265,
+            "co2_kg": 198.11,
+            "niveau": "E"
+          },
+          "train": {
+            "distance_km": 966.1,
+            "duree_min": 495,
+            "prix_min": 39,
+            "prix_max": 261,
+            "co2_kg": 2.22,
+            "niveau": "A"
+          },
+          "bus": {
+            "distance_km": 1053.9,
+            "duree_min": 813,
+            "prix_min": 21,
+            "prix_max": 84,
+            "co2_kg": 34.93,
+            "niveau": "B"
+          },
+          "voiture": {
+            "distance_km": 1054.8,
+            "duree_min": 579,
+            "prix_min": 105,
+            "prix_max": 295,
+            "co2_kg": 116.62,
+            "niveau": "C"
+          }
+        },
+        "ordre_co2": [
+          "train",
+          "bus",
+          "voiture",
+          "avion"
+        ]
+      },
+      {
+        "nom": "Paris-Istanbul",
+        "categorie": "long",
+        "depart": {
+          "nom": "Paris, France",
+          "lon": 2.342865,
+          "lat": 48.858705
+        },
+        "arrivee": {
+          "nom": "Istanbul, Turquie",
+          "lon": 28.972182,
+          "lat": 41.007107
+        },
+        "releve": {
+          "voiture": {
+            "duree_min": 1500.3,
+            "distance_km": 2726.7
+          },
+          "train": null,
+          "bus": null
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 2282.1,
+            "duree_min": 436,
+            "prix_min": 91,
+            "prix_max": 342,
+            "co2_kg": 379.97,
+            "niveau": "D"
+          },
+          "voiture": {
+            "distance_km": 2726.7,
+            "duree_min": 1500,
+            "prix_min": 273,
+            "prix_max": 763,
+            "co2_kg": 301.47,
+            "niveau": "C"
+          }
+        },
+        "ordre_co2": [
+          "voiture",
+          "avion"
+        ]
+      },
+      {
+        "nom": "Paris-New York",
+        "categorie": "long",
+        "depart": {
+          "nom": "Paris, France",
+          "lon": 2.342865,
+          "lat": 48.858705
+        },
+        "arrivee": {
+          "nom": "New York, État de New York, États-Unis",
+          "lon": -73.9708,
+          "lat": 40.68295
+        },
+        "releve": {
+          "voiture": null,
+          "train": null,
+          "bus": null
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 5829.7,
+            "duree_min": 677,
+            "prix_min": 175,
+            "prix_max": 583,
+            "co2_kg": 1035.35,
+            "niveau": "D"
+          }
+        },
+        "ordre_co2": [
+          "avion"
+        ]
+      },
+      {
+        "nom": "Paris-Bangkok",
+        "categorie": "long",
+        "depart": {
+          "nom": "Paris, France",
+          "lon": 2.342865,
+          "lat": 48.858705
+        },
+        "arrivee": {
+          "nom": "Bangkok, Thaïlande",
+          "lon": 100.644533,
+          "lat": 13.881591
+        },
+        "releve": {
+          "voiture": null,
+          "train": null,
+          "bus": null
+        },
+        "attendu": {
+          "avion": {
+            "distance_km": 9440.6,
+            "duree_min": 924,
+            "prix_min": 283,
+            "prix_max": 944,
+            "co2_kg": 1676.66,
+            "niveau": "D"
+          }
+        },
+        "ordre_co2": [
+          "avion"
+        ]
+      }
+    ]
+  }
 }

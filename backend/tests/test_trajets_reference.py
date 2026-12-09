@@ -1,8 +1,12 @@
-"""Contrôle des trajets de référence en avion (donnees/trajets_reference.json).
+"""Contrôle des trajets de référence (donnees/trajets_reference.json).
 
-Sans Internet : on vérifie le calcul ADEME, qui est la méthode retenue pour la
-comparaison. La valeur du Travel Impact Model, elle, se contrôle en réel avec
-« python scripts/valider_sources.py ».
+Sans Internet. Deux jeux :
+- trois vols : on vérifie le calcul ADEME, qui est la méthode retenue pour la
+  comparaison. La valeur du Travel Impact Model, elle, se contrôle en réel avec
+  « python scripts/valider_sources.py » ;
+- douze trajets, tous modes : on rejoue les réponses des sources relevées par
+  « python scripts/relever_trajets_reference.py » et on vérifie que le site en
+  déduit les mêmes options qu'au jour du relevé.
 
 Les comparaisons se font avec une tolérance, jamais sur une valeur exacte.
 """
@@ -11,7 +15,9 @@ import json
 import unittest
 
 from backend.adaptateurs import aeroports, commun
+from backend.comparateur import comparer
 from backend.moteur_co2 import DOSSIER_DONNEES, calculer_co2, charger_methode
+from backend.tests.outils import TestAdaptateur
 
 REFERENCE = json.loads((DOSSIER_DONNEES / "trajets_reference.json").read_text(encoding="utf-8"))
 TOLERANCE = REFERENCE["tolerances"]["ademe"]
@@ -54,6 +60,82 @@ class TestTrajetsDeReference(unittest.TestCase):
         for distance in (400, 800, 1500, 3000, 9000):
             with self.subTest(distance=distance):
                 self.assertGreater(calculer_co2("avion", distance).co2_kg, calculer_co2("voiture", distance).co2_kg)
+
+
+TOUS_MODES = REFERENCE["tous_modes"]
+CLES = {"ORS_API_Key": "fausse-cle", "TIM_API_Key": "fausse-cle", "TRANSITOUS_CONTACT": "contact@exemple.fr"}
+
+
+def sources_du_releve(releve):
+    """Sources simulées qui redonnent ce qu'elles ont répondu le jour du relevé."""
+
+    def sources(url, corps=None, entetes=None):
+        if "directions" in url:
+            if releve["voiture"] is None:  # vraie forme du refus « pas de route »
+                raise commun.ErreurSource("HTTP 404", corps='{"error":{"code":2009}}', code=404)
+            voiture = releve["voiture"]
+            return {"routes": [{"summary": {"distance": voiture["distance_km"] * 1000, "duration": voiture["duree_min"] * 60}}]}
+        if "transitous" in url:
+            mode, etape = ("bus", "COACH") if "COACH" in url else ("train", "HIGHSPEED_RAIL")
+            if releve[mode] is None:
+                return {"itineraries": []}
+            return {"itineraries": [{"duration": releve[mode]["duree_min"] * 60, "legs": [{"mode": etape}]}]}
+        if "travelimpactmodel" in url:
+            return {"typicalFlightEmissions": [{}]}  # valeur indicative : hors de ce contrôle
+        raise commun.ErreurSource("Appel inattendu : les villes ont déjà leur position.")
+
+    return sources
+
+
+class TestTrajetsTousModes(TestAdaptateur):
+    def comparer_trajet(self, trajet):
+        self.simuler_sources(sources_du_releve(trajet["releve"]))
+        depart, arrivee = trajet["depart"], trajet["arrivee"]
+        return comparer(
+            depart["nom"], arrivee["nom"], "2099-01-15", CLES,
+            point_depart=f"{depart['lon']},{depart['lat']}", point_arrivee=f"{arrivee['lon']},{arrivee['lat']}",
+        )
+
+    def test_le_jeu_couvre_les_cas_prevus(self):
+        trajets = TOUS_MODES["trajets"]
+        self.assertGreaterEqual(len(trajets), 10)
+        self.assertEqual({trajet["categorie"] for trajet in trajets}, {"court", "moyen", "long"})
+        # Avec et sans train, avec et sans route.
+        for mode in ("train", "voiture"):
+            with self.subTest(mode=mode):
+                self.assertTrue(any(mode in trajet["attendu"] for trajet in trajets))
+                self.assertTrue(any(mode not in trajet["attendu"] for trajet in trajets))
+
+    def test_modes_proposes_et_modes_absents(self):
+        for trajet in TOUS_MODES["trajets"]:
+            with self.subTest(trajet=trajet["nom"]):
+                resultat = self.comparer_trajet(trajet)
+                proposes = {option["mode"] for option in resultat["options"]}
+                self.assertEqual(proposes, set(trajet["attendu"]))
+                # Tout mode non proposé est annoncé, avec sa raison.
+                self.assertEqual(proposes | set(resultat["sans_option"]), {"avion", "train", "bus", "voiture"})
+
+    def test_valeurs_dans_la_tolerance(self):
+        tolerance = TOUS_MODES["tolerance"]
+        for trajet in TOUS_MODES["trajets"]:
+            for option in self.comparer_trajet(trajet)["options"]:
+                attendu = trajet["attendu"][option["mode"]]
+                with self.subTest(trajet=trajet["nom"], mode=option["mode"]):
+                    self.assertEqual(option["niveau"], attendu["niveau"])
+                    for champ in ("distance_km", "duree_min", "co2_kg", "prix_min", "prix_max"):
+                        # Au moins 1 d'écart toléré : les valeurs du fichier sont arrondies.
+                        marge = max(attendu[champ] * tolerance, 1)
+                        self.assertAlmostEqual(option[champ], attendu[champ], delta=marge, msg=champ)
+
+    def test_classement_du_moins_au_plus_emetteur(self):
+        for trajet in TOUS_MODES["trajets"]:
+            with self.subTest(trajet=trajet["nom"]):
+                options = self.comparer_trajet(trajet)["options"]
+                ordre = [option["mode"] for option in sorted(options, key=lambda option: option["co2_kg"])]
+                self.assertEqual(ordre, trajet["ordre_co2"])
+                # Le rang affiché sur chaque carte suit le même ordre.
+                for option in options:
+                    self.assertEqual(option["reperes"]["rang_co2"], ordre.index(option["mode"]) + 1)
 
 
 if __name__ == "__main__":

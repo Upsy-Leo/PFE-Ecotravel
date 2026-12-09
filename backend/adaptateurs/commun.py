@@ -2,6 +2,7 @@
 
 - appeler_json()   : interroge une source et renvoie sa réponse JSON.
 - avec_repli()     : applique le repli « source en direct, sinon cache ».
+- decrire_panne()  : dit en quelques mots pourquoi une source n'a pas répondu.
 - estimer_distance_km(), estimer_duree_min() : troisième niveau du repli (barème),
   quand il n'y a ni source ni cache.
 - estimer_duree_avion_min() : durée d'un vol, temps d'aéroport compris.
@@ -9,8 +10,10 @@
 - construire_option()  : fabrique une Option au format commun.
 """
 
+import http.client
 import json
 import math
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -41,11 +44,35 @@ class ErreurSource(Exception):
 
     « corps » garde le texte brut d'une réponse d'erreur HTTP (vide sinon), pour les
     adaptateurs qui doivent distinguer un refus motivé d'une panne.
+    « code » est le code HTTP de la réponse d'erreur (None si la source n'a pas répondu
+    du tout) : il sert à dire pourquoi la source est indisponible (voir decrire_panne).
     """
 
-    def __init__(self, message, corps=""):
+    def __init__(self, message, corps="", code=None):
         super().__init__(message)
         self.corps = corps
+        self.code = code
+
+
+def decrire_panne(erreur):
+    """Dit en quelques mots pourquoi une source est indisponible : « ne répond pas »,
+    « a atteint son quota de demandes »... Le texte complète le nom de la source dans
+    les messages affichés (« Transitous ne répond pas »).
+
+    Codes HTTP habituels. Seul le 410 a été observé en réel (fermeture de l'ancienne
+    adresse d'OpenRouteService, fin novembre 2026) ; les autres n'ont pas pu être
+    provoqués (il faudrait épuiser un quota). Certains services répondent 403 aussi
+    bien pour une clé refusée que pour un quota épuisé : le message cite les deux.
+    """
+    if erreur is None or erreur.code is None:
+        return "ne répond pas"
+    if erreur.code == 429:
+        return "a atteint son quota de demandes"
+    if erreur.code in (401, 403):
+        return "refuse la clé d'accès (clé invalide ou quota épuisé)"
+    if erreur.code == 410:
+        return "a fermé cette adresse (le site doit être mis à jour)"
+    return f"répond par une erreur (code {erreur.code})"
 
 
 # --- Appel d'une source ---
@@ -69,8 +96,10 @@ def appeler_json(url, corps=None, entetes=None):
             return json.loads(reponse.read().decode("utf-8"))
     except urllib.error.HTTPError as erreur:
         texte = erreur.read().decode("utf-8", errors="replace")
-        raise ErreurSource(f"HTTP {erreur.code} : {texte[:500]}", corps=texte) from erreur
-    except (urllib.error.URLError, TimeoutError, ValueError) as erreur:
+        raise ErreurSource(f"HTTP {erreur.code} : {texte[:500]}", corps=texte, code=erreur.code) from erreur
+    except (OSError, http.client.HTTPException, ValueError) as erreur:
+        # OSError : pas de réseau, délai dépassé, connexion coupée. HTTPException : réponse
+        # interrompue en route. ValueError : la réponse n'est pas du JSON.
         raise ErreurSource(f"Pas de réponse exploitable : {erreur}") from erreur
 
 
@@ -101,7 +130,7 @@ def _ecrire_cache(cle_cache, donnees):
         FICHIER_CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def avec_repli(cle_cache, appel_direct, est_absence=None):
+def avec_repli(cle_cache, appel_direct, est_absence=None, pannes=None):
     """Renvoie (donnees, date_du_cache).
 
     cle_cache     texte qui identifie la requête, par exemple « tim:CDG:BKK »
@@ -110,6 +139,8 @@ def avec_repli(cle_cache, appel_direct, est_absence=None):
     est_absence   fonction qui dit si des données signifient « rien trouvé »
                   (pas de trajet, pas de route, ville inconnue). Une absence n'est
                   gardée que FRAICHEUR_ABSENCE_HEURES, et ne sert jamais de secours.
+    pannes        liste facultative : si la source échoue, son erreur y est ajoutée,
+                  pour que l'adaptateur puisse dire pourquoi (voir decrire_panne).
 
     Trois résultats possibles :
     - (donnees, None)        la source vient de répondre ;
@@ -128,7 +159,13 @@ def avec_repli(cle_cache, appel_direct, est_absence=None):
             return entree["donnees"], entree["date"][:10]
     try:
         donnees = appel_direct()
-    except ErreurSource:
+    except ErreurSource as erreur:
+        # La panne est écrite dans la console du serveur : sans cela, une source fermée
+        # pour de bon passe inaperçue, puisque le site continue de répondre (constaté le
+        # 2026-12-08). Ni la clé de cache ni le message ne contiennent de clé d'API.
+        print(f"[source en panne] {cle_cache} : {str(erreur)[:300]}", file=sys.stderr)
+        if pannes is not None:
+            pannes.append(erreur)
         # Un cache ancien vaut mieux qu'une estimation... sauf si c'est une vieille
         # absence : « pas de train » a pu devenir faux depuis.
         if entree and not absence_en_cache:

@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from unittest import mock
 
 from backend import serveur
 from backend.adaptateurs import aeroports, commun
@@ -168,6 +169,7 @@ class TestComparer(TestAdaptateur):
         with self.assertRaises(ErreurDemande) as contexte:
             comparer("Paris", "Lyon", DATE, CLES)
         self.assertEqual(contexte.exception.code, 503)  # service indisponible, pas « ville introuvable »
+        self.assertIn("ne répond pas", str(contexte.exception))
 
     def test_demandes_refusees(self):
         self.simuler_sources(fausses_sources)
@@ -184,6 +186,149 @@ class TestComparer(TestAdaptateur):
                 with self.assertRaises(ErreurDemande) as contexte:
                     comparer(*arguments)
                 self.assertEqual(contexte.exception.code, code)
+
+
+def sauf(morceau, erreur=None):
+    """Sources simulées dont une est coupée : celle dont l'adresse contient « morceau »."""
+    erreur = erreur or commun.ErreurSource("panne simulée")
+
+    def sources(url, corps=None, entetes=None):
+        if morceau in url:
+            raise erreur
+        return fausses_sources(url, corps, entetes)
+
+    return sources
+
+
+class TestRobustesse(TestAdaptateur):
+    """Étape 13 : chaque source coupée à son tour, et les cas limites.
+
+    Le site doit répondre quand même, et dire ce qu'il a dégradé.
+    """
+
+    def remarques_par_mode(self, resultat):
+        return {option["mode"]: " ".join(option["remarques"]) for option in resultat["options"]}
+
+    def test_itineraire_en_panne_seule_la_voiture_est_degradee(self):
+        self.simuler_sources(sauf("directions"))
+        resultat = comparer("Paris", "Lyon", DATE, CLES)
+        remarques = self.remarques_par_mode(resultat)
+
+        self.assertEqual(len(resultat["options"]), 4)
+        self.assertIn("Précision dégradée : OpenRouteService ne répond pas", remarques["voiture"])
+        self.assertIn("Barème", resultat["options"][3]["source"]["distance"])
+        for mode in ("train", "bus"):
+            self.assertNotIn("Précision dégradée", remarques[mode])
+
+    def test_transitous_en_panne_train_et_car_degrades(self):
+        self.simuler_sources(sauf("transitous"))
+        resultat = comparer("Paris", "Lyon", DATE, CLES)
+        remarques = self.remarques_par_mode(resultat)
+
+        self.assertEqual(len(resultat["options"]), 4)
+        self.assertIn("Précision dégradée : Transitous ne répond pas", remarques["train"])
+        self.assertIn("l'existence d'un trajet en train n'est pas vérifiée", remarques["train"])
+        self.assertIn("l'existence d'un trajet en car n'est pas vérifiée", remarques["bus"])
+        self.assertNotIn("Précision dégradée", remarques["voiture"])
+        # Le prix du train reste celui du fichier SNCF : il ne dépend pas de Transitous.
+        self.assertIn("SNCF", resultat["options"][1]["source"]["prix"])
+
+    def test_transitous_sans_contact_on_dit_pourquoi(self):
+        self.simuler_sources(fausses_sources)
+        resultat = comparer("Paris", "Lyon", DATE, {**CLES, "TRANSITOUS_CONTACT": ""})
+        self.assertIn("contact manquant", self.remarques_par_mode(resultat)["train"])
+
+    def test_travel_impact_model_en_panne_le_calcul_retenu_ne_change_pas(self):
+        self.simuler_sources(fausses_sources)
+        reference = comparer("Paris", "Lyon", DATE, CLES)["options"][0]
+        commun.FICHIER_CACHE.unlink()  # on repart sans cache
+        self.simuler_sources(sauf("travelimpactmodel"))
+        avion = comparer("Paris", "Lyon", DATE, CLES)["options"][0]
+
+        self.assertEqual(avion["co2_kg"], reference["co2_kg"])  # calcul ADEME : inchangé
+        self.assertEqual(avion["niveau"], reference["niveau"])
+        self.assertIsNone(avion["co2_indicatif"])
+        self.assertIn("Travel Impact Model indisponible", " ".join(avion["remarques"]))
+
+    def test_toutes_les_sources_coupees_apres_une_premiere_recherche(self):
+        # Deuxième niveau du repli : le cache de la même requête, même ancien.
+        self.simuler_sources(fausses_sources)
+        premiere = comparer("Paris", "Lyon", DATE, CLES)
+        self.vieillir_cache(jours=40)
+        self.simuler_panne()
+        seconde = comparer("Paris", "Lyon", DATE, CLES)
+
+        self.assertEqual(len(seconde["options"]), 4)
+        for avant, apres in zip(premiere["options"], seconde["options"]):
+            with self.subTest(mode=avant["mode"]):
+                self.assertEqual(apres["co2_kg"], avant["co2_kg"])
+                self.assertEqual(apres["duree_min"], avant["duree_min"])
+                self.assertNotIn("Précision dégradée", " ".join(apres["remarques"]))
+        # La provenance dit que la valeur vient du cache, et de quand.
+        self.assertIn("cache du", seconde["options"][3]["source"]["distance"])
+        self.assertIn("cache du", seconde["options"][1]["source"]["duree"])
+        self.assertIn("cache du", seconde["depart"]["source"])
+
+    def test_quota_de_geocodage_depasse_message_clair(self):
+        self.simuler_sources(sauf("pelias", commun.ErreurSource("HTTP 429", code=429)))
+        code, reponse = serveur.repondre_a_comparer({"depart": "Paris", "arrivee": "Lyon", "date": DATE}, CLES)
+        self.assertEqual(code, 503)
+        self.assertIn("quota", reponse["erreur"])
+        self.assertIn("Paris", reponse["erreur"])
+
+    def test_quota_d_itineraires_depasse_le_site_repond_et_le_dit(self):
+        self.simuler_sources(sauf("directions", commun.ErreurSource("HTTP 429", code=429)))
+        resultat = comparer("Paris", "Lyon", DATE, CLES)
+        self.assertEqual(len(resultat["options"]), 4)
+        self.assertIn("quota", self.remarques_par_mode(resultat)["voiture"])
+
+    def test_trajet_sans_route_ni_train_ni_car(self):
+        # Une île ou un autre continent : les sources répondent « rien », ce n'est pas une panne.
+        def ile(url, corps=None, entetes=None):
+            if "directions" in url:
+                raise commun.ErreurSource("HTTP 404", corps='{"error":{"code":2009}}', code=404)
+            if "transitous" in url:
+                return {"itineraries": []}
+            return fausses_sources(url, corps, entetes)
+
+        self.simuler_sources(ile)
+        resultat = comparer("Paris", "Lyon", DATE, CLES)
+        self.assertEqual([option["mode"] for option in resultat["options"]], ["avion"])
+        self.assertEqual(sorted(resultat["sans_option"]), ["bus", "train", "voiture"])
+        self.assertTrue(all(resultat["sans_option"].values()))  # chaque absence a sa raison
+
+    def test_aucun_mode_disponible_la_reponse_reste_lisible(self):
+        # Deux villes sans aéroport proche, sans route ni transport : aucune option, pas d'erreur.
+        def rien(url, corps=None, entetes=None):
+            if "directions" in url:
+                raise commun.ErreurSource("HTTP 404", corps='{"error":{"code":2009}}', code=404)
+            return {"itineraries": []}
+
+        self.simuler_sources(rien)
+        demande = {"depart": "Ici", "depart_point": "-30.0,40.0", "arrivee": "Là", "arrivee_point": "-35.0,45.0", "date": DATE}
+        code, reponse = serveur.repondre_a_comparer(demande, CLES)
+        self.assertEqual(code, 200)
+        self.assertEqual(reponse["segments"][0]["options"], [])
+        self.assertEqual(len(reponse["segments"][0]["sans_option"]), 4)
+        self.assertIsNone(reponse["raccourcis"])
+        json.dumps(reponse)
+
+    def test_erreur_imprevue_dans_un_mode_les_autres_restent(self):
+        self.simuler_sources(fausses_sources)
+        with mock.patch("backend.adaptateurs.ors.option_voiture", side_effect=RuntimeError("bogue simulé")), \
+                mock.patch("traceback.print_exc"):
+            resultat = comparer("Paris", "Lyon", DATE, CLES)
+        self.assertEqual([option["mode"] for option in resultat["options"]], ["avion", "train", "bus"])
+        self.assertIn("erreur interne", resultat["sans_option"]["voiture"])
+
+    def test_voyage_a_etapes_une_source_coupee(self):
+        self.simuler_sources(sauf("transitous"))
+        demande = {"depart": "Paris", "etape1": "Brest, Finistère, France", "etape1_point": POINT_BREST_FRANCE,
+                   "arrivee": "Lyon", "date": DATE}
+        code, reponse = serveur.repondre_a_comparer(demande, CLES)
+        self.assertEqual(code, 200)
+        self.assertEqual(len(reponse["segments"]), 2)
+        self.assertIsNotNone(reponse["raccourcis"])  # les totaux se calculent quand même
 
 
 class TestHomonymes(TestAdaptateur):
@@ -260,9 +405,14 @@ class TestRouteLieux(TestAdaptateur):
                 self.assertEqual(serveur.repondre_a_lieux({"texte": texte}, CLES), (200, {"lieux": []}))
         faux_appel.assert_not_called()  # le quota de géocodage est préservé
 
-    def test_panne_liste_vide(self):
+    def test_panne_liste_vide_et_signalee(self):
+        # La page affiche alors : « propositions indisponibles, tapez le nom en entier ».
         self.simuler_panne()
-        self.assertEqual(serveur.repondre_a_lieux({"texte": "Bres"}, CLES), (200, {"lieux": []}))
+        self.assertEqual(serveur.repondre_a_lieux({"texte": "Bres"}, CLES), (200, {"lieux": [], "indisponible": True}))
+
+    def test_aucune_ville_ne_correspond_ce_n_est_pas_une_panne(self):
+        self.simuler_reponse({"features": []})
+        self.assertEqual(serveur.repondre_a_lieux({"texte": "Xyzzy"}, CLES), (200, {"lieux": []}))
 
 
 class TestRoute(TestAdaptateur):

@@ -67,9 +67,11 @@ def chercher_lieux(texte, cle):
     Renvoie une liste de lieux {"ville", "region", "pays", "nom", "lon", "lat", "source"} :
     - un seul lieu : pas d'ambiguïté ;
     - plusieurs : c'est à l'utilisateur de choisir (Brest en France ou en Biélorussie ?) ;
-    - liste vide : aucune ville de ce nom ;
-    - None : la source ne répond pas et rien n'est en cache. Il n'existe pas de
-      barème pour deviner des coordonnées.
+    - liste vide : aucune ville de ce nom.
+
+    Si la source ne répond pas et que rien n'est en cache, lève ErreurSource : il
+    n'existe pas de barème pour deviner des coordonnées. L'erreur dit pourquoi
+    (commun.decrire_panne), par exemple un quota dépassé.
 
     Paramètres vérifiés dans la documentation de Pelias, le moteur de ce service
     (search.md et response.md, lus le 2026-11-24), et sur des réponses réelles.
@@ -85,11 +87,13 @@ def chercher_lieux(texte, cle):
         reponse = commun.appeler_json(f"{URL_GEOCODAGE}?{parametres}", entetes={"Authorization": cle})
         return {"lieux": _garder_les_homonymes(_lire_lieux(reponse))}
 
+    pannes = []
     donnees, date_cache = commun.avec_repli(
-        f"ors:lieux:{texte.strip().casefold()}", appel_direct, est_absence=lambda donnees: not donnees["lieux"]
+        f"ors:lieux:{texte.strip().casefold()}", appel_direct, est_absence=lambda donnees: not donnees["lieux"],
+        pannes=pannes,
     )
     if donnees is None:
-        return None
+        raise pannes[0]
     source = commun.nommer_source("OpenRouteService", date_cache)
     return [{**lieu, "nom": _nom_complet(lieu), "source": source} for lieu in donnees["lieux"]]
 
@@ -98,8 +102,9 @@ def suggerer_lieux(debut, cle):
     """Propose des villes dont le nom commence par « debut » (menu affiché pendant la frappe).
 
     Renvoie une liste de lieux {"nom", "ville", "region", "pays", "lon", "lat"}, vide si
-    rien ne correspond ou si la source ne répond pas : sans propositions, l'utilisateur
-    peut toujours taper le nom en entier.
+    rien ne correspond. Renvoie None si la source ne répond pas et que rien n'est en
+    cache : sans propositions, l'utilisateur peut toujours taper le nom en entier, et
+    le site le lui dit.
 
     Méthode « autocomplete » du même service. Paramètres « text », « layers » et « size »
     lus dans la documentation de Pelias (autocomplete.md, 2026-11-24) ; « lang » n'y
@@ -120,8 +125,10 @@ def suggerer_lieux(debut, cle):
     donnees, _ = commun.avec_repli(
         f"ors:suggestions:{debut.strip().casefold()}", appel_direct, est_absence=lambda donnees: not donnees["lieux"]
     )
+    if donnees is None:
+        return None
     suggestions, deja_vus = [], set()
-    for lieu in (donnees or {"lieux": []})["lieux"]:
+    for lieu in donnees["lieux"]:
         nom = _nom_complet(lieu)
         if lieu["pays"] and nom not in deja_vus:  # on écarte les fiches sans pays et les doublons
             deja_vus.add(nom)
@@ -184,8 +191,9 @@ def option_voiture(depart, arrivee, cle):
 
     cle_cache = f"ors:voiture:{commun.cle_coordonnees(depart)}:{commun.cle_coordonnees(arrivee)}"
     # « get » : les réponses mises en cache avant l'ajout de « route » n'ont pas ce champ.
+    pannes = []
     donnees, date_cache = commun.avec_repli(
-        cle_cache, appel_direct, est_absence=lambda donnees: not donnees.get("route", True)
+        cle_cache, appel_direct, est_absence=lambda donnees: not donnees.get("route", True), pannes=pannes
     )
 
     if donnees is not None and not donnees.get("route", True):
@@ -195,7 +203,13 @@ def option_voiture(depart, arrivee, cle):
         # Ni source ni cache : on estime avec le barème, et on le dit.
         distance_km = commun.estimer_distance_km("voiture", depart, arrivee)
         duree_min = commun.estimer_duree_min("voiture", distance_km)
-        return commun.construire_option("voiture", distance_km, duree_min, BAREME, BAREME)
+        option = commun.construire_option("voiture", distance_km, duree_min, BAREME, BAREME)
+        # Le barème ne sait pas si une route existe (mer à traverser) : on le dit sur l'option.
+        option.remarques.append(
+            f"Précision dégradée : OpenRouteService {commun.decrire_panne(pannes[0])}. La distance et la durée "
+            "sont des estimations par barème, et l'existence d'une route n'est pas vérifiée."
+        )
+        return option
 
     source = commun.nommer_source("OpenRouteService", date_cache)
     return commun.construire_option("voiture", donnees["distance_km"], donnees["duree_min"], source, source)

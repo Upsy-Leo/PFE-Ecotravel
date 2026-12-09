@@ -79,6 +79,18 @@ class TestOptionVoiture(TestAdaptateur):
         self.assertIn("Barème", option.source["distance"])
         self.assertIn("Barème", option.source["duree"])
         self.assertGreater(option.co2_kg, 0)
+        # L'option dit elle-même que sa précision est dégradée, et pourquoi.
+        self.assertIn("Précision dégradée : OpenRouteService ne répond pas", option.remarques[0])
+
+    def test_reponse_de_la_source_pas_de_remarque(self):
+        self.simuler_reponse(REPONSE_ITINERAIRE)
+        self.assertEqual(ors.option_voiture(PARIS, LYON, "fausse-cle").remarques, [])
+
+    def test_quota_depasse_repli_sur_le_bareme_et_on_le_dit(self):
+        self.simuler_sources(mock.Mock(side_effect=commun.ErreurSource("HTTP 429", code=429)))
+        option = ors.option_voiture(PARIS, LYON, "fausse-cle")
+        self.assertIn("Barème", option.source["distance"])
+        self.assertIn("quota", option.remarques[0])
 
     def test_reponse_sans_itineraire_repli_sur_le_bareme(self):
         self.simuler_reponse({"error": {"code": 2010, "message": "point introuvable"}})
@@ -133,8 +145,19 @@ class TestChercherLieux(TestAdaptateur):
         self.assertEqual(ors.chercher_lieux("Xyzzyville", "fausse-cle"), [])
 
     def test_panne(self):
+        # Pas de barème pour deviner où est une ville : l'erreur remonte, avec sa cause.
         self.simuler_panne()
-        self.assertIsNone(ors.chercher_lieux("Paris", "fausse-cle"))
+        with self.assertRaises(commun.ErreurSource):
+            ors.chercher_lieux("Paris", "fausse-cle")
+
+    def test_panne_ville_deja_cherchee_servie_par_le_cache(self):
+        self.simuler_reponse(REPONSE_LYON)
+        ors.chercher_lieux("Lyon", "fausse-cle")
+        self.vieillir_cache(jours=40)  # trop vieux pour éviter l'appel, assez bon comme secours
+        self.simuler_panne()
+        lieux = ors.chercher_lieux("Lyon", "fausse-cle")
+        self.assertEqual(lieux[0]["nom"], "Lyon, Rhône, France")
+        self.assertIn("cache du", lieux[0]["source"])
 
 
 class TestSuggererLieux(TestAdaptateur):
@@ -182,8 +205,13 @@ class TestSuggererLieux(TestAdaptateur):
         self.assertEqual(faux_appel.call_count, 1)
 
     def test_panne_aucune_proposition_mais_pas_d_erreur(self):
+        # None (« je ne sais pas ») et non [] (« aucune ville ») : le site peut le dire.
         self.simuler_panne()
-        self.assertEqual(ors.suggerer_lieux("Bres", "fausse-cle"), [])
+        self.assertIsNone(ors.suggerer_lieux("Bres", "fausse-cle"))
+
+    def test_rien_ne_correspond(self):
+        self.simuler_reponse({"features": []})
+        self.assertEqual(ors.suggerer_lieux("Xyzzy", "fausse-cle"), [])
 
 
 if __name__ == "__main__":

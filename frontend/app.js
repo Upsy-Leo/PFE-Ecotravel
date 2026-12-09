@@ -46,6 +46,7 @@ const encartErreur = document.getElementById("erreur");
 const zoneChoix = document.getElementById("choix-lieux");
 const boutonAjouter = document.getElementById("ajouter-etape");
 const champArrivee = document.getElementById("champ-arrivee");
+const choixDuTri = document.getElementById("tri");
 
 // --- Petits outils ---
 
@@ -202,7 +203,10 @@ function oublierQuestion(nom) {
 async function chargerPropositions(nom, texte) {
   let lieux;
   try {
-    lieux = (await (await fetch(`/lieux?texte=${encodeURIComponent(texte)}`)).json()).lieux;
+    const reponse = await (await fetch(`/lieux?texte=${encodeURIComponent(texte)}`)).json();
+    lieux = reponse.lieux;
+    // Le service qui propose les villes est en panne : on le dit, au lieu d'un menu vide sans explication.
+    document.getElementById("menu-indisponible").hidden = !reponse.indisponible;
   } catch (erreur) {
     return; // pas de propositions : on peut toujours taper le nom en entier
   }
@@ -434,6 +438,10 @@ function construireOption(option, badges, reponse, choix) {
   const mode = MODES[option.mode];
   const carte = creer("li", "carte option");
   carte.dataset.mode = option.mode;
+  // Valeurs qui servent au tri des cartes (voir trierOptions).
+  carte.dataset.co2 = option.co2_kg;
+  carte.dataset.duree = option.duree_min;
+  carte.dataset.prix = (option.prix_min + option.prix_max) / 2; // milieu de la fourchette
 
   // En-tête : pictogramme, nom du mode, badges éventuels.
   const tete = creer("div", "option-tete");
@@ -676,6 +684,25 @@ function afficherVoyage(reponse) {
   appliquerModes(reponse.raccourcis.moins_emetteur.modes, reponse);
 }
 
+// --- Tri des options ---
+
+// Range les cartes de chaque segment selon le critère choisi. Les cartes sont déplacées,
+// pas reconstruites : le mode coché dans chaque segment reste coché.
+function trierOptions() {
+  const critere = choixDuTri.value;
+  const ordreHabituel = Object.keys(MODES);
+  const valeur = (carte) => (critere === "mode" ? ordreHabituel.indexOf(carte.dataset.mode) : Number(carte.dataset[critere]));
+  for (const liste of document.querySelectorAll("#segments .options")) {
+    liste.append(...[...liste.children].sort((a, b) => valeur(a) - valeur(b)));
+  }
+}
+
+choixDuTri.addEventListener("change", () => {
+  trierOptions();
+  // Annonce pour les lecteurs d'écran : l'ordre des cartes vient de changer.
+  etat.textContent = `Options triées par : ${choixDuTri.selectedOptions[0].textContent.toLowerCase()}.`;
+});
+
 // --- Affichage des résultats ---
 
 // Fabrique le bloc d'un segment : son titre, ses cartes, ses modes sans option.
@@ -742,6 +769,7 @@ function afficherResultats(reponse) {
   document.getElementById("segments").replaceChildren(
     ...reponse.segments.map((segment, rang) => construireSegment(segment, rang, reponse)),
   );
+  trierOptions(); // applique le critère de tri déjà choisi, s'il y en a un
   afficherVoyage(reponse);
   afficherEchelle(reponse);
 

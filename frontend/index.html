@@ -75,6 +75,8 @@
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
       </button>
       <p id="aide-villes" class="aide">Tapez au moins trois lettres : des villes vous sont proposées, avec leur région et leur pays.</p>
+      <!-- Affiché par app.js quand le service qui propose les villes ne répond pas. -->
+      <p id="menu-indisponible" class="aide" role="status" hidden>Les propositions de villes sont indisponibles pour le moment : tapez le nom de la ville en entier.</p>
       <p class="aide">Pour une personne, en aller simple.</p>
     </form>
 
@@ -87,6 +89,18 @@
     <section id="resultats" aria-labelledby="titre-resultats" hidden>
       <h2 id="titre-resultats" tabindex="-1"></h2>
       <p id="resume" class="meta"></p>
+
+      <!-- Tri des options : il s'applique à chaque segment. L'ordre de lecture suit l'ordre affiché. -->
+      <div class="tri">
+        <label for="tri">Trier les options par</label>
+        <select id="tri" aria-describedby="aide-tri">
+          <option value="mode">Mode de transport (ordre habituel)</option>
+          <option value="co2">CO₂, du moins au plus émetteur</option>
+          <option value="duree">Durée, du plus rapide au plus lent</option>
+          <option value="prix">Prix, du moins cher au plus cher</option>
+        </select>
+        <p id="aide-tri" class="meta">Le tri par prix compare le milieu des fourchettes : les prix sont indicatifs.</p>
+      </div>
 
       <!-- Total du voyage : affiché seulement quand il y a plusieurs segments. -->
       <div id="voyage" class="carte voyage" hidden>

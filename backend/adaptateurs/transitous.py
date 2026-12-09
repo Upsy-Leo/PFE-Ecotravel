@@ -37,6 +37,7 @@ MODES = {
         "principaux": {"COACH"},
     },
 }
+NOMS = {"train": "train", "bus": "car"}  # nom du mode dans les messages
 
 
 def option_train(depart, arrivee, contact, date=None):
@@ -83,8 +84,9 @@ def _option(mode, depart, arrivee, contact, date):
 
     # La date fait partie de la clé : les horaires changent d'un jour à l'autre.
     cle_cache = f"transitous:{mode}:{commun.cle_coordonnees(depart)}:{commun.cle_coordonnees(arrivee)}:{date}"
+    pannes = []
     donnees, date_cache = commun.avec_repli(
-        cle_cache, appel_direct, est_absence=lambda donnees: donnees["duree_min"] is None
+        cle_cache, appel_direct, est_absence=lambda donnees: donnees["duree_min"] is None, pannes=pannes
     )
 
     distance_km = commun.estimer_distance_km(mode, depart, arrivee)
@@ -94,7 +96,14 @@ def _option(mode, depart, arrivee, contact, date):
         # Ni source ni cache : la durée aussi vient du barème, et on le dit.
         duree_min = commun.estimer_duree_min(mode, distance_km)
         source_duree = "Barème (à valider), Transitous indisponible"
-        return commun.construire_option(mode, distance_km, duree_min, source_distance, source_duree)
+        option = commun.construire_option(mode, distance_km, duree_min, source_distance, source_duree)
+        # Le barème ne sait pas si un trajet existe : on le dit sur l'option.
+        raison = "n'est pas interrogé (contact manquant dans .env)" if not contact else commun.decrire_panne(pannes[0])
+        option.remarques.append(
+            f"Précision dégradée : Transitous {raison}. La durée est une estimation par barème, "
+            f"et l'existence d'un trajet en {NOMS[mode]} n'est pas vérifiée."
+        )
+        return option
 
     if donnees["duree_min"] is None:
         return None

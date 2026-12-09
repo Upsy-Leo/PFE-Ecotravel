@@ -18,7 +18,8 @@ Comparateur web qui aide un voyageur à arbitrer entre **prix, durée et emprein
 - **Front : HTML, CSS, JavaScript sans framework**, responsive, conforme **WCAG 2.2 niveau AA** (la couleur n'est jamais le seul porteur d'information, contrastes 4,5:1, champs étiquetés, navigation clavier).
 - **Premier incrément : un seul segment (A → B) et quatre modes** : avion, train, bus, voiture. **Fait.**
 - Le **modèle de données est multi-segments** (Voyage → Segments → Options), et l'interface aussi depuis l'étape 12 : jusqu'à 5 étapes entre le départ et l'arrivée, soit 6 segments. `Option` est une classe ; le voyage et ses segments sont les dictionnaires renvoyés par `comparateur.comparer_voyage` (décrits dans `modeles.py`).
-- Ferry, vélo, marche, tri/filtres, pondération des critères : plus tard.
+- Tri des options par CO₂, durée ou prix : fait (étape 13, dans `app.js` ; le tri par prix compare le milieu des fourchettes).
+- Ferry, vélo, marche, filtres, pondération des critères : plus tard.
 - **Aucune dépendance** : bibliothèque standard de Python uniquement, y compris pour le serveur web (`http.server`). `pytest` sert seulement à lancer les tests.
 - **Interface d'après la direction artistique** du dossier `DA/` : une carte par mode, police Manrope hébergée sur le site. Le nom du site est encore « [NOM] ». Le mode `bus` s'affiche « Car ».
 
@@ -39,7 +40,7 @@ Chaque option de transport, quelle que soit sa source, contient :
 | incertitude | fourchette autour du CO₂ |
 | source | origine de chaque valeur (API, fichier, barème) : un texte par valeur, sous les clés `distance`, `duree`, `prix`, `co2` |
 | co2_indicatif | seconde estimation du CO₂ par une autre méthode, avec sa source ; affichée pour information, **ne sert ni au niveau, ni au classement, ni aux totaux** (vide s'il n'y en a pas) |
-| remarques | mises en garde à afficher sur l'option (par exemple : vol direct non vérifié) |
+| remarques | mises en garde à afficher sur l'option (par exemple : vol direct non vérifié ; « Précision dégradée : … » quand une source est en panne et que le barème la remplace) |
 | reperes | repères de lecture du CO₂, ajoutés par `backend/reperes.py` quand les options d'un trajet sont réunies : `niveau_libelle` (le niveau en mots), `rang_co2` et `classement`, `comparaison` (phrase calculée), `part_budget_pct` (vide tant que le budget n'est pas fourni) |
 
 Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre.
@@ -132,7 +133,21 @@ Ce qui reste une estimation même quand toutes les sources répondent : tous les
 4. Une page « Méthode et limites » détaille sources, formules et exclusions (traînées de condensation, hébergement).
 5. Un jeu d'une dizaine de trajets de référence sert de test de non-régression.
 
-État réel : les règles 1, 2 et 4 sont appliquées. Pour la règle 3, il n'existe pas de repli pour le géocodage : si OpenRouteService est en panne et la ville absente du cache, la recherche échoue avec un message clair. **La règle 5 n'est appliquée que pour l'avion** : trois vols de référence dans `backend/donnees/trajets_reference.json`, contrôlés avec une tolérance (2 % pour le calcul ADEME dans les tests, 15 % pour le Travel Impact Model dans `valider_sources.py`). Le jeu complet d'une dizaine de trajets reste à faire (étape 13). Pour la règle 4 : les traînées ne sont pas une exclusion tant que le réglage actif les compte.
+État réel : les cinq règles sont appliquées (étape 13). Pour la règle 4 : les traînées ne sont pas une exclusion tant que le réglage actif les compte.
+
+Règle 3, en détail (testée en coupant chaque source à son tour) :
+
+- quand le barème remplace une source, l'option porte une remarque « Précision dégradée : … » qui dit quelle source manque, pourquoi (ne répond pas, quota atteint, clé refusée, adresse fermée : `commun.decrire_panne`) et ce qui n'est plus vérifié (existence d'un train, d'un car, d'une route) ;
+- chaque panne est aussi écrite dans la console du serveur (« [source en panne] … ») ;
+- il n'existe pas de repli pour le géocodage : si OpenRouteService est en panne et la ville absente du cache, la recherche échoue avec un message qui dit pourquoi ; le menu de villes, lui, affiche « propositions indisponibles, tapez le nom en entier » ;
+- une erreur imprévue dans un mode ne fait pas perdre les trois autres : le mode passe dans « sans option ».
+- **Non vérifié en réel** : le code HTTP d'un quota dépassé (429 supposé ; un 403 est annoncé comme « clé invalide ou quota épuisé »). Il faudrait épuiser un quota pour le constater.
+
+Règle 5, en détail (`backend/donnees/trajets_reference.json`) :
+
+- « trajets » : trois vols, contrôlés avec une tolérance (2 % pour le calcul ADEME dans les tests, 15 % pour le Travel Impact Model dans `valider_sources.py`) ;
+- « tous_modes » : douze trajets courts, moyens et longs, quatre modes, avec et sans train, car ou route (relevé du 9 décembre 2026 pour un voyage le 15). Le fichier garde ce que les sources ont répondu ; le test le rejoue sans Internet et vérifie les modes proposés, la distance, la durée, le prix, le CO₂, le niveau et le classement, à 2 % près ;
+- ces valeurs sont produites par `scripts/relever_trajets_reference.py`, à relancer quand l'équipe change un facteur, un barème ou un réglage (le test échoue alors, c'est voulu). Elles disent ce que le site calcule, **pas que ce calcul est juste** : elles héritent des facteurs et barèmes « à valider ».
 
 ## Méthode retenue pour l'avion (décision du 24 novembre 2026)
 
@@ -154,9 +169,9 @@ Pourquoi Google Flights affiche moins, en termes simples :
 
 La page « Méthode et limites » l'explique aux utilisateurs.
 
-## Où en est le projet (24 novembre 2026)
+## Où en est le projet (9 décembre 2026)
 
-Les étapes 1 à 8 de `PLAN_SUITE.md` sont faites, ainsi qu'une étape 8 bis de corrections (menu de villes et choix entre homonymes, durée de vie du cache pour les réponses « rien trouvé », serveur qui ne se bloque plus) , **l'étape 10** (méthode de l'avion) , **l'étape 11** (repères de lecture du CO₂, sauf le budget carbone annuel, en attente de la valeur de l'équipe) et **l'étape 12** (voyage en plusieurs segments, vérifié sur Paris → Barcelone → Madrid). **L'étape 9 est faite en version allégée** : un script récupère les facteurs sur l'API Impact CO2 et réécrit le fichier JSON ; le site continue de lire ce fichier (pas d'adaptateur `impact_co2.py`, pas d'appel à l'API pendant une recherche).
+Les étapes 1 à 8 de `PLAN_SUITE.md` sont faites, ainsi qu'une étape 8 bis de corrections (menu de villes et choix entre homonymes, durée de vie du cache pour les réponses « rien trouvé », serveur qui ne se bloque plus) , **l'étape 10** (méthode de l'avion) , **l'étape 11** (repères de lecture du CO₂, sauf le budget carbone annuel, en attente de la valeur de l'équipe), **l'étape 12** (voyage en plusieurs segments, vérifié sur Paris → Barcelone → Madrid) et **l'étape 13** (robustesse, douze trajets de référence, tri des options par CO₂, durée ou prix ; faite le 9 décembre 2026). **L'étape 9 est faite en version allégée** : un script récupère les facteurs sur l'API Impact CO2 et réécrit le fichier JSON ; le site continue de lire ce fichier (pas d'adaptateur `impact_co2.py`, pas d'appel à l'API pendant une recherche).
 
 Ce qui fonctionne : recherche d'un trajet, quatre modes, prix, durée, kg de CO₂e, niveau A–E, source de chaque valeur, page « Méthode et limites ».
 
@@ -167,7 +182,9 @@ Ce qui manque par rapport aux « Must have » du portfolio :
 
 Défauts connus, non corrigés :
 
-- un train et un bus peuvent être proposés là où il n'en existe pas quand Transitous est en panne (le barème ne sait pas si un trajet existe) ;
+- un train et un bus peuvent être proposés là où il n'en existe pas quand Transitous est en panne (le barème ne sait pas si un trajet existe) ; depuis l'étape 13, l'option le dit ;
+- **la position d'une ville change le résultat de Transitous** (constaté le 9 décembre 2026). Pour Madrid, la recherche par nom et le menu de villes ne donnent pas le même point (3 km d'écart) : avec le premier (-3.669245, 40.429913), Transitous ne trouve aucun train ni car, même vers Paris ou Barcelone ; avec le second (-3.70379, 40.416775), il trouve Barcelone–Madrid en 3 h 29. Cause non cherchée. Un mode peut donc manquer à tort quand l'utilisateur tape le nom au lieu de choisir dans le menu ;
+- OpenRouteService fait prendre le ferry à la voiture (Marseille–Ajaccio : 745 km, 13 h 50) : le CO₂ est alors calculé comme si toute la distance était roulée ;
 - le site ne sait pas si un vol direct existe : la durée et le prix de l'avion sont ceux d'un vol direct, et l'option le signale ;
 - le trajet vers et depuis l'aéroport est un forfait unique (45 min par trajet, « à valider »), quel que soit l'aéroport ;
 - le facteur du train est celui du TGV français, appliqué partout ;
@@ -210,6 +227,7 @@ frontend/
 scripts/
   valider_sources.py   # contrôle en réel Travel Impact Model, OpenRouteService et Impact CO2
   actualiser_facteurs.py  # récupère les facteurs sur l'API Impact CO2 et réécrit le fichier JSON
+  relever_trajets_reference.py  # relève en réel les douze trajets de référence et réécrit le fichier JSON
   preparer_aeroports.py  # réduit airports.csv d'OurAirports
 DA/                    # direction artistique (PDF)
 ```
@@ -220,12 +238,13 @@ DA/                    # direction artistique (PDF)
 python -m pytest backend/tests -q     # tous les tests, sans Internet
 python scripts/valider_sources.py     # vérifie les sources en réel
 python scripts/actualiser_facteurs.py # rafraîchit les facteurs ADEME (--essai : sans écrire)
+python scripts/relever_trajets_reference.py # refait les valeurs de référence (--essai : sans écrire)
 python -m backend.serveur             # site sur http://localhost:8000/
 ```
 
 ## Tâches
 
-Les quatre premières tâches (structure, moteur, validation des sources, écran de comparaison) sont faites. La suite est dans `PLAN_SUITE.md` : étapes restantes : 13 à 15, **une étape à la fois**. Critère de fin de l'étape 11 encore à vérifier par l'équipe : une personne extérieure classe correctement les quatre options en regardant l'écran.
+Les quatre premières tâches (structure, moteur, validation des sources, écran de comparaison) sont faites. La suite est dans `PLAN_SUITE.md` : étapes restantes : 14 et 15, **une étape à la fois**. Critère de fin de l'étape 11 encore à vérifier par l'équipe : une personne extérieure classe correctement les quatre options en regardant l'écran.
 
 ## Façon de travailler
 
