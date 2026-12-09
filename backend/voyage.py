@@ -61,19 +61,25 @@ def totaliser(options, attente_min=None, niveaux=None, budget=reperes.BUDGET_DU_
     if all(option["incertitude"] for option in options):
         incertitude = [sum(option["incertitude"][0] for option in options), sum(option["incertitude"][1] for option in options)]
     # Niveau du voyage entier : l'intensité moyenne, pas la moyenne des lettres.
-    intensite_g_pkm = co2_kg / distance_km * 1000
+    # Sans distance (départ et arrivée au même endroit), il n'y a pas d'intensité à calculer : 0.
+    intensite_g_pkm = co2_kg / distance_km * 1000 if distance_km > 0 else 0.0
     niveau = trouver_niveau(intensite_g_pkm, niveaux)
+    # Marche et vélo : jours d'étape des segments qui durent plus d'une journée d'effort.
+    jours_d_etape = sum((option.get("effort") or {}).get("jours") or 0 for option in options)
     return {
         "modes": [option["mode"] for option in options],
         "distance_km": distance_km,
         "duree_min": sum(option["duree_min"] for option in options) + attente_totale_min,
         "attente_totale_min": attente_totale_min,
+        # La durée ci-dessus additionne des temps d'effort (marche, vélo) : elle ne compte pas les
+        # nuits. Ce nombre de jours d'étape le rappelle à l'affichage (0 s'il n'y en a pas).
+        "jours_d_etape": jours_d_etape,
         "prix_min": sum(option["prix_min"] for option in options),
         "prix_max": sum(option["prix_max"] for option in options),
         "co2_kg": co2_kg,
         "intensite_g_pkm": intensite_g_pkm,
         "niveau": niveau,
-        "niveau_libelle": reperes.libelle_du_niveau(niveau, niveaux),
+        "niveau_libelle": reperes.libelle_du_niveau(niveau, niveaux, co2_kg),
         "incertitude": incertitude,
         "part_budget_pct": co2_kg / budget["valeur_kg_par_an"] * 100 if budget else None,
     }

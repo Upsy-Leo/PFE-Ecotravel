@@ -5,11 +5,19 @@ import unittest
 from datetime import timedelta
 from unittest import mock
 
+import pytest
+
 from backend import serveur
 from backend.adaptateurs import aeroports, commun, sncf, transitous
 from backend.comparateur import ErreurDemande, _option_avion, comparer
 from backend.moteur_co2 import releve_des_facteurs
-from backend.tests.outils import LYON, PARIS, TestAdaptateur, ville_geocodee
+from backend.tests.outils import LYON, PARIS, TestAdaptateur, couper_marche_et_velo, ville_geocodee
+
+
+@pytest.fixture(autouse=True)
+def quatre_premiers_modes(monkeypatch):
+    """Ces tests portent sur l'avion, le train, le car et la voiture (voir outils.couper_marche_et_velo)."""
+    couper_marche_et_velo(monkeypatch)
 
 CLES = {"ORS_API_Key": "fausse-cle", "TIM_API_Key": "fausse-cle", "TRANSITOUS_CONTACT": "contact@exemple.fr"}
 DATE = "2099-01-15"  # loin dans le futur : le test ne « périme » pas

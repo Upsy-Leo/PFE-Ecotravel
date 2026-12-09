@@ -1,6 +1,6 @@
 # Comparateur d'itinéraires (PFE ECE, PFE27-P-3523)
 
-Un site web qui compare, pour un trajet ou un voyage en plusieurs étapes, le **prix**, la **durée** et l'**empreinte carbone** de quatre modes de transport : train, car, voiture et avion.
+Un site web qui compare, pour un trajet ou un voyage en plusieurs étapes, le **prix**, la **durée** et l'**empreinte carbone** de six modes de transport : train, car, voiture, avion, vélo et marche (ces deux derniers pour les voyageurs au long cours, sous un plafond de distance).
 
 Le site ne vend rien, ne crée pas de compte et n'enregistre aucune donnée personnelle. Les chiffres sont des ordres de grandeur ; la page « Méthode et limites » du site explique d'où ils viennent.
 
@@ -132,7 +132,7 @@ Au démarrage, le serveur écrit dans son journal le nom des variables manquante
 
 1. la page d'accueil s'affiche, avec sa police ;
 2. taper « gren » propose Grenoble ;
-3. Paris → Lyon donne quatre options, sans mention « Précision dégradée » ;
+3. Paris → Lyon donne cinq options (train, car, voiture, avion, vélo ; la marche est annoncée « au-delà de 100 km »), sans mention « Précision dégradée » ;
 4. un voyage avec une étape affiche un total ;
 5. la page « Méthode et limites » remplit tous ses tableaux.
 

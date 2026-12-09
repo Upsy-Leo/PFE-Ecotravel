@@ -238,6 +238,12 @@ def estimer_duree_avion_min(distance_km, acces_depart_min=None, acces_arrivee_mi
     return acces + avion["temps_aeroport_min"] + temps_de_vol
 
 
+def modes_du_bareme_de_prix(chemin=FICHIER_BAREME_PRIX):
+    """Identifiants des modes qui ont un barème de prix (bareme_prix.json)."""
+    with open(chemin, encoding="utf-8") as fichier:
+        return list(json.load(fichier)["modes"])
+
+
 def estimer_prix(mode, distance_km, chemin=FICHIER_BAREME_PRIX):
     """Fourchette de prix indicative : renvoie (prix_min, prix_max) en euros, arrondis à l'euro.
 
@@ -250,6 +256,12 @@ def estimer_prix(mode, distance_km, chemin=FICHIER_BAREME_PRIX):
 
 
 SOURCE_PRIX_BAREME = "Barème de prix au km (à valider)"
+
+
+def source_du_prix(mode, chemin=FICHIER_BAREME_PRIX):
+    """Texte de provenance du prix d'un mode : celui du barème, sauf si le mode a le sien (marche, vélo : gratuit)."""
+    with open(chemin, encoding="utf-8") as fichier:
+        return json.load(fichier)["modes"][mode].get("source", SOURCE_PRIX_BAREME)
 
 
 # --- Format commun ---
@@ -275,7 +287,7 @@ def construire_option(mode, distance_km, duree_min, source_distance, source_dure
         source={
             "distance": source_distance,
             "duree": source_duree,
-            "prix": SOURCE_PRIX_BAREME,
+            "prix": source_du_prix(mode),
             "co2": f"{co2.source} ({co2.statut})",
         },
     )

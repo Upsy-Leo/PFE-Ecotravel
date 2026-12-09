@@ -58,7 +58,7 @@
       </nav>
 
       <h2 id="perimetre">Ce que le site compare</h2>
-      <p>Pour un trajet d'une ville à une autre, le site présente jusqu'à quatre modes : train, car, voiture et avion. Pour chacun, il donne un prix, une durée et des émissions de CO₂e, toujours <strong>pour une personne et pour un aller simple</strong>.</p>
+      <p>Pour un trajet d'une ville à une autre, le site présente jusqu'à <span id="liste-modes">six modes : train, car, voiture, avion, vélo et marche</span>. Pour chacun, il donne un prix, une durée et des émissions de CO₂e, toujours <strong>pour une personne et pour un aller simple</strong>.</p>
       <p>Le site ne vend rien, ne crée pas de compte et n'enregistre aucune donnée personnelle. Il ne donne ni horaires ni billets : ce sont des ordres de grandeur pour comparer.</p>
       <p>Les options peuvent être triées par CO₂, par durée ou par prix. Le site ne recommande rien : il montre les trois critères, et le choix reste le vôtre.</p>
 
@@ -92,6 +92,7 @@
         </table>
       </div>
       <p>Ces seuils sont un choix de l'équipe, pas une norme officielle.</p>
+      <p>La marche et le vélo ont un facteur de 0 g : ils sont au niveau A, et leur libellé devient <span id="libelle-sans-emission">« aucune émission à l'usage »</span> au lieu de celui du niveau A. « À l'usage » veut dire pendant le trajet : la fabrication du vélo et l'alimentation du voyageur ne sont pas comptées (voir <a href="#exclusions">Ce qui n'est pas compté</a>).</p>
       <h3>Les autres repères de lecture</h3>
       <p>Un nombre de kilogrammes ne dit pas grand-chose tout seul. Chaque option affiche donc, en plus de sa lettre :</p>
       <ul class="liste">
@@ -132,7 +133,15 @@
         <li><strong>Voiture</strong> : durée de l'itinéraire calculé par OpenRouteService, sans pause ni embouteillage.</li>
         <li><strong>Train et car</strong> : trajet le plus rapide trouvé par Transitous parmi tous les départs du jour demandé, de centre-ville à centre-ville, correspondances et accès à la gare compris (jusqu'à 45 minutes pour rejoindre la gare, valeur à valider). C'est une durée typique, pas un horaire. Un trajet n'est appelé « train » que si plus de la moitié du temps passé dans des véhicules l'est en train ; de même pour le car. La gare de départ, la gare d'arrivée, le nombre de correspondances et l'heure du trajet retenu sont dans « Sources des valeurs ».</li>
         <li><strong>Avion</strong> : estimation par formule, de centre à centre, détaillée ci-dessous.</li>
+        <li><strong>Marche et vélo</strong> : temps d'effort de l'itinéraire calculé par OpenRouteService (itinéraires « à pied » et « à vélo »). Détail ci-dessous.</li>
       </ul>
+      <h3>Marche et vélo : temps d'effort et jours d'étape</h3>
+      <p>Ces deux modes s'adressent aux voyageurs au long cours : randonnée, voyage à vélo sur plusieurs jours. La durée affichée est le <strong>temps passé à marcher ou à pédaler</strong>. Ni les pauses, ni les nuits, ni le dénivelé ne sont comptés : en montagne, le temps réel est plus long.</p>
+      <p>Quand ce temps dépasse une journée d'effort, le site le traduit aussi en <strong>jours d'étape</strong> : temps d'effort ÷ heures d'effort par jour, arrondi. Par exemple : « 98 h de marche, soit environ 16 jours à 6 h par jour ». C'est une conversion, pas un itinéraire découpé en étapes.</p>
+      <ul id="reglages-marche-velo" class="liste">
+        <li>Les plafonds et les heures par jour s'affichent ici.</li>
+      </ul>
+      <p>Au-delà de son plafond, le mode n'est pas proposé et le site le dit. Ces plafonds et ces heures par jour sont des conventions de l'équipe, à valider.</p>
       <h3>Durée d'un vol</h3>
       <p><strong>Durée = trajet vers l'aéroport + temps d'aéroport + temps de décollage et d'atterrissage + distance ÷ vitesse en vol + trajet depuis l'aéroport.</strong> La distance est celle à vol d'oiseau entre les deux aéroports.</p>
       <ul id="hypotheses-avion" class="liste"></ul>
@@ -151,6 +160,7 @@
       <p>Tous les prix sont <strong>indicatifs</strong> et donnés en <strong>fourchette</strong>, jamais en valeur unique. Ils ne dépendent pas de la date demandée.</p>
       <ul class="liste">
         <li><strong>Train en France</strong> : fourchette de la grille tarifaire SNCF (TGV INOUI et OUIGO), en 2de classe, plein tarif sans carte de réduction, toutes gares de la ville confondues. Ce n'est pas le prix d'un billet à une date donnée.</li>
+        <li><strong>Marche et vélo</strong> : gratuits. Pour le vélo, avec son propre vélo. Sur un trajet de plusieurs jours, l'hébergement et les repas ne sont pas comptés, et l'option le rappelle.</li>
         <li><strong>Autres cas</strong> : distance × prix au kilomètre du barème ci-dessous.</li>
       </ul>
       <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-prix">
@@ -170,6 +180,8 @@
         <li><strong>La durée</strong> compte en plus une attente entre deux segments : <span id="attente-segments">une durée fixe, indiquée dans la configuration</span>. C'est une convention unique, à valider : en réalité, on peut enchaîner en vingt minutes ou passer la nuit sur place.</li>
         <li><strong>Le niveau A à E du voyage</strong> vient de son intensité moyenne (CO₂ total ÷ distance totale), pas de la moyenne des lettres des segments.</li>
         <li><strong>Les trois voyages proposés</strong> (« le moins émetteur », « le plus rapide », « le moins cher ») prennent la meilleure option de chaque segment. Comme les prix sont des fourchettes, « le moins cher » compare le milieu des fourchettes.</li>
+        <li><strong>Un segment à pied ou à vélo</strong> entre dans le total pour son temps d'effort, sans les nuits. C'est aussi cette durée que compare « le plus rapide ». Le total rappelle alors le nombre de jours d'étape : la durée totale n'est pas le nombre de jours du voyage. Raison : c'est la seule durée que le site mesure, et aucun autre mode ne compte les nuits non plus.</li>
+        <li><strong>La marche et le vélo, gratuits et sans émission, gagnent toujours</strong> « le moins émetteur » et « le moins cher » sur les segments où ils sont proposés. C'est exact sur ces deux critères, mais ne dit rien du temps : regardez la durée.</li>
         <li><strong>Une seule date</strong> sert pour tous les segments : le site ne sait pas encore étaler un voyage sur plusieurs jours.</li>
       </ul>
 
@@ -185,22 +197,23 @@
       <p>Une seule recherche n'a pas de repli : situer une ville. Si le service qui situe les villes ne répond pas et que la ville n'a pas été cherchée récemment, le site ne peut pas deviner où elle se trouve. Il l'annonce et ne compare rien.</p>
 
       <h2 id="controle">Trajets de contrôle</h2>
-      <p>Dix-huit trajets servent à vérifier que les calculs ne changent pas sans que l'équipe le sache : courts, moyens et longs, avec et sans train, car, route ou avion, dont un à plus de 23 jours et un même trajet depuis deux points d'une ville. Les réponses des sources ont été relevées une fois ; à chaque modification du site, un test automatique les rejoue et compare le résultat à ce tableau, à 2 % près.</p>
+      <p>Dix-neuf trajets servent à vérifier que les calculs ne changent pas sans que l'équipe le sache : courts, moyens et longs, avec et sans train, car, route, avion, marche ou vélo, dont un à plus de 23 jours et un même trajet depuis deux points d'une ville. Les réponses des sources ont été relevées une fois ; à chaque modification du site, un test automatique les rejoue et compare le résultat à ce tableau, à 2 % près.</p>
       <p>Ce contrôle dit que le site calcule toujours la même chose. Il ne dit pas que le calcul est juste : il repose sur les mêmes facteurs et barèmes provisoires que le reste.</p>
       <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-controle">
         <table>
           <caption id="legende-controle">CO₂e par personne sur les trajets de contrôle (<span id="date-controle">date du relevé</span>)</caption>
-          <thead><tr><th scope="col">Trajet</th><th scope="col">Longueur</th><th scope="col">Train</th><th scope="col">Car</th><th scope="col">Voiture</th><th scope="col">Avion</th></tr></thead>
+          <thead><tr id="entete-controle"><th scope="col">Trajet</th><th scope="col">Longueur</th><th scope="col">Train</th><th scope="col">Car</th><th scope="col">Voiture</th><th scope="col">Avion</th></tr></thead>
           <tbody id="tableau-controle"><tr><td colspan="6">Chargement…</td></tr></tbody>
         </table>
       </div>
-      <p>« Pas d'option » signifie que le site ne propose pas ce mode sur ce trajet : la source n'a trouvé aucun trajet ce jour-là, il n'y a pas de route, les deux villes sont à moins de 300 km (pour l'avion), ou il n'y a pas d'aéroport distinct à proximité.</p>
+      <p>« Pas d'option » signifie que le site ne propose pas ce mode sur ce trajet : la source n'a trouvé aucun trajet ce jour-là, il n'y a pas de route, les deux villes sont à moins de 300 km (pour l'avion), elles sont trop éloignées pour la marche ou le vélo, l'itinéraire à pied ou à vélo passe surtout par un ferry, ou il n'y a pas d'aéroport distinct à proximité.</p>
 
       <h2 id="exclusions">Ce qui n'est pas compté</h2>
       <p>Les traînées de condensation de l'avion, elles, <strong>sont comptées</strong> : voir <a href="#ecart">la méthode retenue pour l'avion</a>.</p>
       <ul class="liste">
         <li><strong>La fabrication</strong> des véhicules et la construction des infrastructures.</li>
-        <li><strong>L'hébergement</strong> et les activités sur place.</li>
+        <li><strong>L'hébergement</strong> et les activités sur place, y compris les nuits et les repas d'un trajet de plusieurs jours à pied ou à vélo.</li>
+        <li>Pour la marche et le vélo : les pauses, les nuits et le dénivelé (dans la durée) ; l'alimentation du voyageur, son équipement, la location ou l'entretien du vélo (dans le prix et le CO₂).</li>
         <li><strong>Les trajets d'approche</strong> : aller à l'aéroport ou en revenir est compté dans la durée de l'avion (temps de trajet en voiture), mais ni dans son prix ni dans son CO₂.</li>
         <li><strong>Le retour</strong> : tout est calculé pour un aller simple.</li>
         <li><strong>Le covoiturage</strong> : la voiture est comptée avec une seule personne à bord, qui paie tout et porte toutes les émissions.</li>
@@ -222,7 +235,11 @@
         <li><strong>Le train hors de France</strong> : le facteur d'émission est celui d'un TGV français, et le prix vient du barème. Les deux peuvent être loin de la réalité à l'étranger.</li>
         <li><strong>Les barèmes</strong> de durée et de prix sont calés sur très peu de trajets (souvent le seul Paris–Lyon).</li>
         <li><strong>En cas de panne d'une source</strong>, le barème peut proposer un train ou un car là où il n'en existe pas : il ne sait pas si le trajet est réellement desservi.</li>
-        <li><strong>Voiture</strong> : aucun itinéraire n'est proposé au-delà de 6 000 km.</li>
+        <li><strong>Voiture</strong> : aucun itinéraire n'est proposé au-delà de 6 000 km (limite d'OpenRouteService, la même à pied et à vélo).</li>
+        <li><strong>« Le moins émetteur » peut s'afficher sur deux options.</strong> La marche et le vélo sont à égalité, à 0 kg : quand les deux sont proposés, les deux portent ce badge.</li>
+        <li><strong>Marche et vélo : des plafonds, pas un avis.</strong> Le site ne propose la marche et le vélo qu'en dessous d'une distance à vol d'oiseau (voir <a href="#durees">Les durées</a>). Il ne sait rien du relief, de la saison, de l'état des chemins ni de la forme du voyageur.</li>
+        <li><strong>Marche, vélo et ferry</strong> : OpenRouteService fait prendre le ferry aux piétons et aux cyclistes (Marseille–Ajaccio « à pied » : 348 km, dont 343 km de ferry). Quand le ferry dépasse <span id="part-ferry">10 %</span> de la distance, le mode n'est pas proposé, parce que le site ne compte ni le CO₂ ni le prix du ferry. En dessous, l'option le signale. Ce seuil est à valider.</li>
+        <li><strong>Trop de demandes en même temps</strong> : OpenRouteService limite le nombre d'itinéraires par minute. Quand le site approche de cette limite, la marche et le vélo passent les premiers à une estimation par barème, et l'option le dit.</li>
         <li><strong>Voiture et ferry</strong> : vers une île, l'itinéraire peut emprunter un ferry (Marseille–Ajaccio : 745 km). Le CO₂ et le prix sont alors calculés comme si toute la distance était roulée.</li>
         <li><strong>Un train ou un car peut manquer à tort.</strong> La recherche part d'un point précis de chaque ville. Selon ce point, la source des horaires ne trouve pas toujours de trajet : constaté pour Madrid le 9 décembre 2026, où deux points distants de 3 km donnaient l'un un train, l'autre aucun. Depuis, le site laisse 45 minutes au lieu de 15 pour rejoindre la gare, ce qui règle ce cas ; d'autres villes n'ont pas été vérifiées.</li>
         <li><strong>Le tri par prix</strong> compare le milieu des fourchettes : deux fourchettes qui se chevauchent ne disent pas vraiment laquelle est la moins chère.</li>
@@ -233,7 +250,7 @@
       <p>Chaque chiffre a un âge. Voici celui des données que le site utilise.</p>
       <ul class="liste">
         <li><strong>Facteurs d'émission</strong> (Impact CO2, ADEME) : <span id="date-facteurs-dates">date de récupération indiquée plus haut</span>. Cette date s'affiche aussi sur chaque option.</li>
-        <li><strong>Durées en train et en car, distance et durée en voiture, valeur indicative des vols</strong> : demandées aux sources au moment de la recherche. Une réponse est gardée 30 jours au plus (7 jours pour la valeur indicative des vols, qui change souvent) ; quand elle vient de cette mémoire, l'option l'indique (« cache du … »). Une réponse « aucun trajet » n'est gardée que 24 heures.</li>
+        <li><strong>Durées en train et en car, distance et durée en voiture, à pied et à vélo, valeur indicative des vols</strong> : demandées aux sources au moment de la recherche. Une réponse est gardée 30 jours au plus (7 jours pour la valeur indicative des vols, qui change souvent) ; quand elle vient de cette mémoire, l'option l'indique (« cache du … »). Une réponse « aucun trajet » n'est gardée que 24 heures.</li>
         <li><strong>Prix des trains</strong> : grille SNCF dans sa version du 17 mars 2026.</li>
         <li><strong>Prix des carburants</strong>, pour le coût de la voiture : relevé du 12 novembre 2026.</li>
         <li><strong>Aéroports</strong> : fichiers OurAirports (aéroports et pistes) téléchargés le 9 décembre 2026.</li>
@@ -271,7 +288,7 @@
         <li><strong>Facteurs d'émission</strong> : Impact CO2, ADEME (<span id="date-facteurs-sources">date de récupération indiquée plus haut</span>).</li>
         <li><strong>Contrôle d'accessibilité</strong> : axe-core, Deque Systems, licence MPL 2.0 (outil de contrôle, non installé sur le site).</li>
         <li><strong>Émissions des vols</strong> : Travel Impact Model, Google.</li>
-        <li><strong>Géocodage et itinéraires en voiture</strong> : OpenRouteService, d'après les données © les contributeurs d'OpenStreetMap.</li>
+        <li><strong>Géocodage et itinéraires en voiture, à pied et à vélo</strong> : OpenRouteService, d'après les données © les contributeurs d'OpenStreetMap.</li>
         <li><strong>Durées en train et en car</strong> : Transitous, service libre pour un usage non commercial.</li>
         <li><strong>Prix des trains</strong> : SNCF Voyageurs, « Tarifs TGV INOUI et OUIGO », licence ODbL (version du 17 mars 2026).</li>
         <li><strong>Aéroports</strong> : OurAirports, domaine public.</li>

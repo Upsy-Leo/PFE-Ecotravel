@@ -4,16 +4,20 @@ Lancement, depuis la racine du projet :
 
     python scripts/valider_sources.py
 
-Quatre contrôles :
+Cinq contrôles :
 
     1. Travel Impact Model (Google) : la source répond pour les vols de référence
        et ses valeurs sont plausibles (entre deux bornes en g par passager·km).
        On ne compare plus à une valeur attendue : elle change d'un jour à l'autre
        et n'est qu'indicative sur le site.
     2. OpenRouteService : distance et durée de Paris-Lyon en voiture.
-    3. Impact CO2 (ADEME) : facteurs d'émission des quatre modes, comparés au
+    3. OpenRouteService, marche et vélo : Paris-Lyon à pied et à vélo. La source
+       répond, la vitesse est plausible, la part de ferry est lisible, et la
+       distance maximale d'un itinéraire est toujours celle notée dans
+       backend/donnees/disponibilites.json (6 000 km).
+    4. Impact CO2 (ADEME) : facteurs d'émission de tous les modes, comparés au
        fichier local à 2 % près. S'ils ont changé : scripts/actualiser_facteurs.py.
-    4. Transitous : jusqu'à combien de jours à l'avance les horaires sont publiés
+    5. Transitous : jusqu'à combien de jours à l'avance les horaires sont publiés
        (mesuré sur Paris-Lyon en train), comparé au réglage « horizon_jours » de
        backend/donnees/disponibilites.json. Environ une minute.
 
@@ -42,11 +46,16 @@ TOLERANCE_IMPACT = 0.02
 # https://travelimpactmodel.googleapis.com/$discovery/rest?version=v1
 URL_TIM = "https://travelimpactmodel.googleapis.com/v1/flights:computeTypicalFlightEmissions"
 URL_ORS = "https://api.heigit.org/openrouteservice/v2/directions/driving-car"
+URL_ORS_PROFILS = "https://api.heigit.org/openrouteservice/v2/directions/"
+FICHIER_DISPONIBILITES = RACINE / "backend" / "donnees" / "disponibilites.json"
 
 # Coordonnées approximatives des centres-villes.
 # Attention : OpenRouteService attend l'ordre [longitude, latitude].
 PARIS = [2.3522, 48.8566]
 LYON = [4.8357, 45.7640]
+# Deux villes à 6 700 km l'une de l'autre : au-delà de la distance maximale d'un itinéraire.
+LISBONNE = [-9.1401, 38.7482]
+NOVOSSIBIRSK = [82.9346, 55.0084]
 
 
 def lire_env(chemin=FICHIER_ENV):
@@ -235,13 +244,67 @@ def tester_ors(cle):
     return True
 
 
+def tester_marche_et_velo(cle):
+    """OpenRouteService : Paris-Lyon à pied et à vélo, puis la distance maximale d'un itinéraire."""
+    print("OpenRouteService : Paris-Lyon à pied et à vélo")
+    if not cle:
+        print("  ECHEC : la clé ORS_API_Key est absente du fichier .env")
+        return False
+    disponibilites = json.loads(FICHIER_DISPONIBILITES.read_text(encoding="utf-8"))
+    plausibles = json.loads(FICHIER_REFERENCE.read_text(encoding="utf-8"))["tolerances"]["vitesse_plausible_km_h"]
+    tout_va_bien = True
+    for mode, reglage in disponibilites["marche_et_velo"].items():
+        if not isinstance(reglage, dict):
+            continue  # une note du fichier, pas un mode
+        # Même demande que le site : « waytype » sert à mesurer la part de ferry.
+        corps = {"coordinates": [PARIS, LYON], "extra_info": ["waytype"]}
+        code, texte = envoyer_json(URL_ORS_PROFILS + reglage["profil"], corps, entetes={"Authorization": cle})
+        if code != 200:
+            afficher_echec(f"la source a refusé la requête ({mode})", code, texte)
+            tout_va_bien = False
+            continue
+        try:
+            route = json.loads(texte)["routes"][0]
+            distance_km = route["summary"]["distance"] / 1000
+            heures = route["summary"]["duration"] / 3600
+            types_de_voie = route["extras"]["waytype"]["summary"]
+        except (ValueError, KeyError, IndexError):
+            afficher_echec(f"réponse reçue, mais sans distance, durée ou type de voie ({mode})", code, texte)
+            tout_va_bien = False
+            continue
+        vitesse = distance_km / heures
+        mini, maxi = plausibles[mode]
+        plausible = mini <= vitesse <= maxi
+        tout_va_bien = tout_va_bien and plausible
+        ferry_km = sum(portion["distance"] for portion in types_de_voie if portion["value"] == 9) / 1000
+        print(f"  {'OK' if plausible else 'VITESSE HORS BORNES'} : {mode}, {distance_km:.0f} km en {heures:.1f} h, "
+              f"soit {vitesse:.1f} km/h (plausible entre {mini} et {maxi}) ; {ferry_km:.0f} km de ferry")
+
+    # Distance maximale : un trajet trop long doit être refusé avec le code 2004 et la limite attendue.
+    attendue_km = disponibilites["openrouteservice"]["distance_max_km"]
+    code, texte = envoyer_json(URL_ORS_PROFILS + "foot-walking", {"coordinates": [LISBONNE, NOVOSSIBIRSK]}, entetes={"Authorization": cle})
+    try:
+        erreur = json.loads(texte)["error"]
+        limite_dite = erreur["code"] == 2004 and f"{attendue_km * 1000}.0 meters" in erreur["message"]
+    except (ValueError, KeyError, TypeError):
+        limite_dite = False
+    if limite_dite:
+        print(f"  OK : distance maximale d'un itinéraire toujours annoncée à {attendue_km} km (Lisbonne-Novossibirsk refusé, code 2004)")
+    else:
+        print(f"  ALERTE : Lisbonne-Novossibirsk n'est plus refusé avec une limite de {attendue_km} km. "
+              "Mettre à jour « distance_max_km » dans disponibilites.json.")
+        print(f"  Réponse brute (code {code}) : {texte[:300]}")
+        tout_va_bien = False
+    return tout_va_bien
+
+
 def tester_impact(cle):
     """Impact CO2 (ADEME) : les facteurs de l'API sont-ils toujours ceux du fichier local ?
 
     Le site lit le fichier local, pas l'API. Ce contrôle interroge l'API comme le fait
     scripts/actualiser_facteurs.py, sans rien écrire, et compare à une tolérance près.
     """
-    print("Impact CO2 (ADEME) : facteurs d'émission des quatre modes")
+    print("Impact CO2 (ADEME) : facteurs d'émission de tous les modes")
     if not cle:
         print("  ECHEC : la clé IMPACT_API_Key est absente du fichier .env")
         return False
@@ -287,6 +350,7 @@ def main():
     resultats = [
         tester_tim(cles.get("TIM_API_Key")),
         tester_ors(cles.get("ORS_API_Key")),
+        tester_marche_et_velo(cles.get("ORS_API_Key")),
         tester_impact(cles.get("IMPACT_API_Key")),
         tester_transitous(cles.get("TRANSITOUS_CONTACT")),
     ]

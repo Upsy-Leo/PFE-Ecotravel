@@ -62,6 +62,30 @@ class TestPhraseDeComparaison(unittest.TestCase):
     def phrases(self, options):
         return {o["mode"]: o["reperes"]["comparaison"] for o in reperes.ajouter_reperes(options, budget=None)}
 
+    def test_option_a_zero_kg_avec_plusieurs_autres(self):
+        # Avant la correction, ce cas levait ZeroDivisionError : la plus émettrice était
+        # comparée à la moins émettrice, qui valait 0. Le mode « train » joue ici le mode sans émission.
+        phrases = self.phrases([option("train", 0), option("bus", 15.6), option("voiture", 51.4), option("avion", 88.0)])
+        self.assertEqual(phrases["train"], "N'émet pas de CO₂ à l'usage.")
+        # Les autres se comparent entre elles, comme si l'option à 0 n'était pas là.
+        sans_zero = self.phrases([option("bus", 15.6), option("voiture", 51.4), option("avion", 88.0)])
+        self.assertEqual({mode: phrases[mode] for mode in sans_zero}, sans_zero)
+        self.assertIn("le car", phrases["avion"])  # la plus émettrice se compare à la moins émettrice non nulle
+
+    def test_option_a_zero_kg_et_une_seule_autre(self):
+        phrases = self.phrases([option("train", 0), option("voiture", 51.4)])
+        self.assertEqual(phrases["train"], "N'émet pas de CO₂ à l'usage.")
+        self.assertIsNone(phrases["voiture"])  # aucune autre option qui émette : rien à comparer
+
+    def test_deux_options_a_zero_kg(self):
+        options = reperes.ajouter_reperes([option("train", 0), option("bus", 0), option("voiture", 51.4)], budget=None)
+        self.assertEqual([o["reperes"]["comparaison"] for o in options[:2]], ["N'émet pas de CO₂ à l'usage."] * 2)
+        self.assertEqual([o["reperes"]["rang_co2"] for o in options], [1, 1, 3])
+
+    def test_toutes_les_options_a_zero_kg(self):
+        phrases = self.phrases([option("train", 0), option("bus", 0)])
+        self.assertEqual(set(phrases.values()), {"N'émet pas de CO₂ à l'usage."})
+
     def test_paris_lyon(self):
         phrases = self.phrases(paris_lyon())
         self.assertEqual(phrases["train"], "Émet 88 fois moins de CO₂ que l'avion sur ce trajet.")

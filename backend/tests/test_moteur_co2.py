@@ -134,15 +134,23 @@ class TestFichiersReels(unittest.TestCase):
         self.facteurs = charger_facteurs()
         self.niveaux = charger_niveaux()
 
-    def test_les_quatre_modes_sont_presents(self):
-        self.assertEqual(set(self.facteurs), {"avion", "train", "bus", "voiture"})
+    def test_les_six_modes_sont_presents(self):
+        self.assertEqual(set(self.facteurs), {"avion", "train", "bus", "voiture", "velo", "marche"})
+
+    def test_la_marche_et_le_velo_n_emettent_rien_a_l_usage(self):
+        for mode in ("marche", "velo"):
+            with self.subTest(mode=mode):
+                resultat = calculer_co2(mode, 500)
+                self.assertEqual(resultat.co2_kg, 0)
+                self.assertEqual(resultat.niveau, "A")
+                self.assertEqual(resultat.incertitude_kg, (0, 0))
 
     def test_chaque_facteur_est_coherent(self):
         for mode, infos in self.facteurs.items():
             with self.subTest(mode=mode):
                 self.assertIn(infos["statut"], {"à valider", "validé"})
                 self.assertTrue(infos["source"])
-                self.assertGreater(infos["min_g_pkm"], 0)
+                self.assertGreaterEqual(infos["min_g_pkm"], 0)  # 0 pour la marche et le vélo
                 for tranche in infos["tranches"]:
                     facteur = tranche["facteur_g_pkm"]
                     self.assertLessEqual(infos["min_g_pkm"], facteur)
@@ -171,7 +179,8 @@ class TestFichiersReels(unittest.TestCase):
                 with self.subTest(mode=mode, distance_km=distance_km):
                     resultat = calculer_co2(mode, distance_km)
                     co2_min, co2_max = resultat.incertitude_kg
-                    self.assertGreater(resultat.co2_kg, 0)
+                    self.assertGreaterEqual(resultat.co2_kg, 0)
+                    self.assertEqual(resultat.co2_kg == 0, mode in ("marche", "velo"))
                     self.assertLessEqual(co2_min, resultat.co2_kg)
                     self.assertLessEqual(resultat.co2_kg, co2_max)
                     self.assertIn(resultat.niveau, "ABCDE")

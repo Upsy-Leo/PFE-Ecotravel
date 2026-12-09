@@ -11,21 +11,23 @@
 // Sécurité : les textes reçus du serveur sont toujours insérés avec « textContent »,
 // jamais avec « innerHTML » (ils viennent de services extérieurs).
 
-// Ordre d'affichage et libellés des modes (ordre de la direction artistique).
-const MODES = {
-  train: { nom: "Train", article: "le train", note: "De centre à centre" },
-  bus: { nom: "Car", article: "le car", note: "Car longue distance, de centre à centre" },
-  voiture: { nom: "Voiture", article: "la voiture", note: "Une personne à bord, voiture thermique" },
-  avion: { nom: "Avion", article: "l'avion", note: "De centre à centre : trajets vers et depuis l'aéroport et temps d'aéroport compris" },
-};
-
+// Modes de transport : nom, article, précision sur la durée et pictogramme de chacun.
+// Cette page n'a pas de liste à elle : le serveur envoie la liste centrale (modes.json)
+// avec chaque réponse, dans l'ordre d'affichage. Voir enregistrerModes.
+let MODES = {};
 // Pictogrammes décoratifs (le nom du mode est toujours écrit à côté).
-const PICTOS = {
-  train: '<rect x="5" y="3" width="10" height="11" rx="2.5"/><path d="M5 9h10M8 14l-2 3M12 14l2 3"/>',
-  bus: '<rect x="3" y="4" width="14" height="10" rx="2"/><path d="M3 9h14M6 14v2M14 14v2"/>',
-  voiture: '<path d="M3 13v-2.5l1.6-4A1.5 1.5 0 0 1 6 5.5h8a1.5 1.5 0 0 1 1.4 1l1.6 4V13zM3 10.5h14M5.5 13v2M14.5 13v2"/>',
-  avion: '<path d="M10 2.5c.8 0 1.3.9 1.3 2v3.2l5.2 3.3v1.6l-5.2-1.6v3.2l1.7 1.3v1.2L10 16l-3 .7v-1.2l1.7-1.3V11l-5.2 1.6V11l5.2-3.3V4.5c0-1.1.5-2 1.3-2z"/>',
-};
+let PICTOS = {};
+
+// Range la liste des modes reçue du serveur : MODES["train"] = { nom, article, note }.
+// L'ordre des clés est l'ordre d'affichage des cartes.
+function enregistrerModes(liste) {
+  MODES = {};
+  PICTOS = {};
+  for (const mode of [...liste].sort((a, b) => a.ordre - b.ordre)) {
+    MODES[mode.id] = { nom: mode.nom, article: mode.article, note: mode.note_duree };
+    PICTOS[mode.id] = mode.pictogramme;
+  }
+}
 
 // Les trois raccourcis d'un voyage, dans l'ordre d'affichage (mêmes noms que le serveur).
 const RACCOURCIS = { moins_emetteur: "Le moins émetteur", plus_rapide: "Le plus rapide", moins_cher: "Le moins cher" };
@@ -79,8 +81,31 @@ function ecrireDuree(minutes) {
 }
 
 // En dessous de 10 kg, on garde une décimale (1,0 kg pour le train).
+// Une très petite valeur (un train sur 18 km : 0,04 kg) ne s'écrit pas « 0 kg » : zéro est
+// réservé aux modes qui n'émettent vraiment rien à l'usage (marche, vélo).
 function ecrireKg(kg) {
+  if (kg > 0 && kg < 0.05) return "moins de 0,1 kg";
   return `${nombre(kg, kg < 10 ? 1 : 0)} kg`;
+}
+
+// Émissions à afficher en grand. Zéro s'écrit en mots : « 0,0 kg CO₂e » se lirait comme une erreur.
+function ecrireCo2(kg) {
+  if (kg === 0) return "Aucune émission à l'usage";
+  const texte = `${ecrireKg(kg)} CO₂e`;
+  return texte.charAt(0).toUpperCase() + texte.slice(1); // « Moins de 0,1 kg CO₂e »
+}
+
+// Fourchette de prix. Un prix de 0 à 0 est un vrai « gratuit », pas une fourchette « 0 à 0 € ».
+function ecrirePrix(mini, maxi, unite = "€") {
+  return mini === 0 && maxi === 0 ? "Gratuit" : `${nombre(mini)} à ${nombre(maxi)} ${unite}`;
+}
+
+// Phrase sur la fourchette d'incertitude du CO₂. Renvoie null quand il n'y a rien à dire :
+// une valeur nulle n'a pas de fourchette (« 0 kg à 0 kg » n'apprend rien).
+function ecrireFourchette(incertitude, texteSiAbsente) {
+  if (!incertitude) return texteSiAbsente;
+  if (incertitude[0] === 0 && incertitude[1] === 0) return null;
+  return `Fourchette : ${ecrireKg(incertitude[0])} à ${ecrireKg(incertitude[1])} selon les hypothèses`;
 }
 
 function ecrireDate(date) {
@@ -372,8 +397,9 @@ formulaire.addEventListener("submit", (evenement) => {
 function construirePicto(mode) {
   const pastille = creer("span", "picto");
   pastille.setAttribute("aria-hidden", "true");
-  // Constante écrite dans ce fichier, pas une donnée reçue : innerHTML est sûr ici.
-  pastille.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${PICTOS[mode]}</svg>`;
+  // Le dessin vient de notre fichier modes.json, pas d'un service extérieur, et le serveur
+  // n'y accepte que des formes simples (backend/modes.py) : innerHTML est sûr ici.
+  pastille.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${PICTOS[mode] || ""}</svg>`;
   return pastille;
 }
 
@@ -475,17 +501,20 @@ function construireOption(option, badges, reponse, choix, villes) {
 
   const valeurs = creer("dl", "valeurs");
 
-  // Prix : toujours une fourchette, toujours dit « indicatif ».
-  valeurs.append(construireValeur("Prix", [
-    creer("span", "chiffre", `${nombre(option.prix_min)} à ${nombre(option.prix_max)} €`),
-    creer("span", "precision", option.type_prix === "reel" ? "Prix réel, par personne" : "Prix indicatif, par personne"),
-    creer("span", "precision", `Source : ${sourceCourte(option.source.prix)}`),
-  ]));
+  // Prix : toujours une fourchette, toujours dit « indicatif »... sauf un mode gratuit,
+  // qui s'écrit « Gratuit » sans cette mention.
+  const gratuit = option.prix_min === 0 && option.prix_max === 0;
+  const blocPrix = [creer("span", "chiffre", ecrirePrix(option.prix_min, option.prix_max))];
+  if (!gratuit) blocPrix.push(creer("span", "precision", option.type_prix === "reel" ? "Prix réel, par personne" : "Prix indicatif, par personne"));
+  blocPrix.push(creer("span", "precision", `Source : ${sourceCourte(option.source.prix)}`));
+  valeurs.append(construireValeur("Prix", blocPrix));
 
   // Durée
   const dureeEstimee = estEstimee(option.source.duree);
   valeurs.append(construireValeur("Durée", [
     creer("span", "chiffre", ecrireDuree(option.duree_min)),
+    // Marche et vélo : le temps d'effort est aussi traduit en jours d'étape (phrase calculée par le serveur).
+    ...(option.effort && option.effort.texte ? [creer("span", "precision", `${option.effort.texte}.`)] : []),
     creer("span", "precision", `${dureeEstimee ? "Estimation. " : ""}${mode.note}`),
     creer("span", "precision", `Source : ${sourceCourte(option.source.duree)}`),
   ]));
@@ -496,7 +525,7 @@ function construireOption(option, badges, reponse, choix, villes) {
   const co2 = creer("div", "co2");
   const texteCo2 = creer("div");
   texteCo2.append(
-    creer("span", "chiffre", `${ecrireKg(option.co2_kg)} CO₂e`),
+    creer("span", "chiffre", ecrireCo2(option.co2_kg)),
     creer("span", "precision", `Niveau ${option.niveau}, ${reperes.niveau_libelle} · ${nombre(option.intensite_g_pkm, 1)} g par km`),
   );
   co2.append(construireLettre(option.niveau), texteCo2);
@@ -505,9 +534,8 @@ function construireOption(option, badges, reponse, choix, villes) {
   if (reperes.comparaison) blocCo2.push(creer("p", "comparaison", reperes.comparaison));
   if (reperes.classement) blocCo2.push(creer("span", "precision", reperes.classement));
   // Fourchette d'incertitude, toujours à côté de la valeur.
-  blocCo2.push(creer("span", "precision", option.incertitude
-    ? `Fourchette : ${ecrireKg(option.incertitude[0])} à ${ecrireKg(option.incertitude[1])} selon les hypothèses`
-    : "Fourchette d'incertitude non disponible pour cette valeur"));
+  const fourchette = ecrireFourchette(option.incertitude, "Fourchette d'incertitude non disponible pour cette valeur");
+  if (fourchette) blocCo2.push(creer("span", "precision", fourchette));
   // Part du budget carbone annuel : seulement si l'équipe a fourni ce budget et sa source.
   if (reponse.budget_carbone && reperes.part_budget_pct !== null && reperes.part_budget_pct !== undefined) {
     blocCo2.push(construireBudget(reperes.part_budget_pct, reponse.budget_carbone));
@@ -620,16 +648,21 @@ function construireAeroports(option, villes) {
 }
 
 // Badges : seulement quand une option est strictement la meilleure sur un critère.
+// Exception pour le CO₂ : des options à égalité exacte (la marche et le vélo, à 0 kg)
+// portent toutes le badge, tant qu'il reste au moins une option qui émet davantage.
 // Pas de « moins cher » : les prix sont des fourchettes qui se chevauchent.
 function calculerBadges(options) {
   const badges = {};
   options.forEach((option) => { badges[option.mode] = []; });
-  const meilleur = (champ, libelle) => {
-    const tri = [...options].sort((a, b) => a[champ] - b[champ]);
-    if (tri.length > 1 && tri[0][champ] < tri[1][champ]) badges[tri[0].mode].push(libelle);
+  const meilleur = (champ, libelle, avecEgalite) => {
+    const minimum = Math.min(...options.map((option) => option[champ]));
+    const premieres = options.filter((option) => option[champ] === minimum);
+    // Tout le monde à égalité (ou une seule option) : le badge ne distinguerait rien.
+    if (premieres.length === options.length) return;
+    if (premieres.length === 1 || avecEgalite) premieres.forEach((option) => badges[option.mode].push(libelle));
   };
-  meilleur("co2_kg", "Le moins émetteur");
-  meilleur("duree_min", "Le plus rapide");
+  meilleur("co2_kg", "Le moins émetteur", true);
+  meilleur("duree_min", "Le plus rapide", false);
   return badges;
 }
 
@@ -642,7 +675,8 @@ function totaliser(options, reponse) {
   const distance = somme((o) => o.distance_km);
   const co2 = somme((o) => o.co2_kg);
   const attente = reponse.attente_entre_segments_min * (options.length - 1);
-  const intensite = co2 / distance * 1000;
+  // Sans distance (départ et arrivée au même endroit), pas d'intensité à calculer : 0.
+  const intensite = distance > 0 ? co2 / distance * 1000 : 0;
   // Niveau du voyage entier : premier niveau dont le seuil dépasse l'intensité moyenne.
   const niveau = reponse.niveaux.find((n) => n.en_dessous_de === null || intensite < n.en_dessous_de);
   const budget = reponse.budget_carbone;
@@ -653,8 +687,11 @@ function totaliser(options, reponse) {
     attente_totale_min: attente,
     co2_kg: co2,
     intensite_g_pkm: intensite,
+    // Marche et vélo : jours d'étape des segments de plus d'une journée d'effort (0 s'il n'y en a pas).
+    jours_d_etape: somme((o) => (o.effort && o.effort.jours) || 0),
     niveau: niveau.lettre,
-    niveau_libelle: niveau.libelle,
+    // Un voyage entier à pied ou à vélo : « aucune émission à l'usage », pas « très faible ».
+    niveau_libelle: co2 === 0 ? reponse.libelle_sans_emission : niveau.libelle,
     incertitude: options.every((o) => o.incertitude)
       ? [somme((o) => o.incertitude[0]), somme((o) => o.incertitude[1])]
       : null,
@@ -690,24 +727,28 @@ function afficherTotal(reponse) {
   const co2 = creer("div", "co2");
   const texteCo2 = creer("div");
   texteCo2.append(
-    creer("span", "chiffre", `${ecrireKg(total.co2_kg)} CO₂e`),
+    creer("span", "chiffre", ecrireCo2(total.co2_kg)),
     creer("span", "precision", `Niveau ${total.niveau}, ${total.niveau_libelle} · ${nombre(total.intensite_g_pkm, 1)} g par km en moyenne`),
   );
   co2.append(construireLettre(total.niveau), texteCo2);
-  const blocCo2 = [co2, creer("span", "precision", total.incertitude
-    ? `Fourchette : ${ecrireKg(total.incertitude[0])} à ${ecrireKg(total.incertitude[1])} selon les hypothèses`
-    : "Fourchette d'incertitude non disponible pour ce total")];
+  const blocCo2 = [co2];
+  const fourchette = ecrireFourchette(total.incertitude, "Fourchette d'incertitude non disponible pour ce total");
+  if (fourchette) blocCo2.push(creer("span", "precision", fourchette));
   if (reponse.budget_carbone && total.part_budget_pct !== null) {
     blocCo2.push(construireBudget(total.part_budget_pct, reponse.budget_carbone));
   }
   valeurs.replaceChildren(
     construireValeur("Prix total", [
-      creer("span", "chiffre", `${nombre(total.prix_min)} à ${nombre(total.prix_max)} €`),
-      creer("span", "precision", "Prix indicatif, par personne"),
+      creer("span", "chiffre", ecrirePrix(total.prix_min, total.prix_max)),
+      // Un total gratuit n'a rien d'indicatif.
+      ...(total.prix_min === 0 && total.prix_max === 0 ? [] : [creer("span", "precision", "Prix indicatif, par personne")]),
     ]),
     construireValeur("Durée totale", [
       creer("span", "chiffre", ecrireDuree(total.duree_min)),
       creer("span", "precision", `Dont ${ecrireDuree(total.attente_totale_min)} d'attente entre les segments (estimation)`),
+      // La marche et le vélo comptent en temps d'effort : la durée totale n'est pas un nombre de jours de voyage.
+      ...(total.jours_d_etape > 0 ? [creer("span", "precision",
+        `Cette durée additionne des temps d'effort à pied ou à vélo : ni les nuits ni les pauses n'y sont. Comptez environ ${nombre(total.jours_d_etape)} jour${total.jours_d_etape > 1 ? "s" : ""} d'étape pour ces segments.`)] : []),
     ]),
     construireValeur("CO₂ total par personne", blocCo2),
   );
@@ -717,7 +758,7 @@ function afficherTotal(reponse) {
     `${segment.depart.ville} → ${segment.arrivee.ville} : ${MODES[modes[rang]].nom.toLowerCase()}`);
   document.getElementById("recap-voyage").replaceChildren(...recap.map((texte) => creer("li", "", texte)));
   document.getElementById("annonce-total").textContent =
-    `Total du voyage : ${nombre(total.prix_min)} à ${nombre(total.prix_max)} euros, ${ecrireDuree(total.duree_min)}, ${ecrireKg(total.co2_kg)} de CO₂e, niveau ${total.niveau}.`;
+    `Total du voyage : ${ecrirePrix(total.prix_min, total.prix_max, "euros").toLowerCase()}, ${ecrireDuree(total.duree_min)}, ${total.co2_kg === 0 ? "aucune émission à l'usage" : `${ecrireKg(total.co2_kg)} de CO₂e`}, niveau ${total.niveau}.`;
 }
 
 // Coche, dans chaque segment, le mode d'un raccourci (ou d'une liste de modes), puis met le total à jour.
@@ -820,6 +861,7 @@ function construireSegment(segment, rang, reponse) {
 }
 
 function afficherResultats(reponse) {
+  enregistrerModes(reponse.modes);
   const villes = reponse.etapes.map((lieu) => lieu.ville).join(" → ");
   const nombreDeSegments = reponse.segments.length;
   const titre = document.getElementById("titre-resultats");

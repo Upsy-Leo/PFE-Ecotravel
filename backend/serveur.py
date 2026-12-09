@@ -38,6 +38,7 @@ import urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from backend import modes
 from backend.adaptateurs import ors
 from backend.comparateur import ErreurDemande, comparer_voyage
 from backend.voyage import SEGMENTS_MAX
@@ -129,10 +130,13 @@ def lire_reference():
     recopier : si l'équipe change une valeur dans un fichier JSON, la page suit.
     """
     donnees = RACINE / "backend" / "donnees"
-    return {
+    reference = {
         nom: json.loads((donnees / f"{nom}.json").read_text(encoding="utf-8"))
-        for nom in ("facteurs_emission", "niveaux_co2", "bareme", "bareme_prix", "methode", "trajets_reference", "budget_carbone")
+        for nom in ("facteurs_emission", "niveaux_co2", "bareme", "bareme_prix", "methode", "trajets_reference", "budget_carbone", "disponibilites")
     }
+    # Liste centrale des modes actifs, dans l'ordre d'affichage : la page n'a pas la sienne.
+    reference["modes"] = modes.modes_actifs()
+    return reference
 
 
 class Gestionnaire(SimpleHTTPRequestHandler):

@@ -4,7 +4,7 @@ Sans Internet. Deux jeux :
 - trois vols : on vérifie le calcul ADEME, qui est la méthode retenue pour la
   comparaison. La valeur du Travel Impact Model, elle, se contrôle en réel avec
   « python scripts/valider_sources.py » ;
-- dix-huit trajets, tous modes : on rejoue les réponses des sources relevées par
+- dix-neuf trajets, tous modes : on rejoue les réponses des sources relevées par
   « python scripts/relever_trajets_reference.py » et on vérifie que le site en
   déduit les mêmes options qu'au jour du relevé.
 
@@ -17,7 +17,8 @@ import unittest
 from datetime import date as Date
 from unittest import mock
 
-from backend.adaptateurs import aeroports, commun, transitous
+from backend import modes
+from backend.adaptateurs import aeroports, commun, ors, transitous
 from backend.comparateur import comparer
 from backend.moteur_co2 import DOSSIER_DONNEES, calculer_co2, charger_methode
 from backend.tests.outils import TestAdaptateur
@@ -69,6 +70,12 @@ TOUS_MODES = REFERENCE["tous_modes"]
 CLES = {"ORS_API_Key": "fausse-cle", "TIM_API_Key": "fausse-cle", "TRANSITOUS_CONTACT": "contact@exemple.fr"}
 
 
+# Profil d'OpenRouteService -> mode du site.
+PROFILS = {"driving-car": "voiture"} | {
+    reglage["profil"]: mode for mode, reglage in ors.charger_reglages()["marche_et_velo"].items() if isinstance(reglage, dict)
+}
+
+
 def sources_du_releve(trajet):
     """Sources simulées qui redonnent ce qu'elles ont répondu le jour du relevé."""
     releve = trajet["releve"]
@@ -82,10 +89,17 @@ def sources_du_releve(trajet):
                 raise commun.ErreurSource("HTTP 404", corps='{"error":{"code":2009}}', code=404)
             return {"routes": [{"summary": {"distance": 0.0, "duration": minutes * 60}}]}
         if "directions" in url:
-            if releve["voiture"] is None:  # vraie forme du refus « pas de route »
+            # La fin de l'adresse dit le mode : driving-car, foot-walking ou cycling-regular.
+            mode = PROFILS[url.rsplit("/", 1)[1]]
+            if mode not in releve:
+                raise AssertionError(f"{trajet['nom']} : le mode « {mode} » ne devait pas être demandé à la source.")
+            if releve[mode] is None:  # vraie forme du refus « pas de route »
                 raise commun.ErreurSource("HTTP 404", corps='{"error":{"code":2009}}', code=404)
-            voiture = releve["voiture"]
-            return {"routes": [{"summary": {"distance": voiture["distance_km"] * 1000, "duration": voiture["duree_min"] * 60}}]}
+            itineraire = releve[mode]
+            route = {"summary": {"distance": itineraire["distance_km"] * 1000, "duration": itineraire["duree_min"] * 60}}
+            if "ferry_km" in itineraire:  # marche et vélo : la part de ferry est lue dans « waytype » (9 = ferry)
+                route["extras"] = {"waytype": {"summary": [{"value": 9, "distance": itineraire["ferry_km"] * 1000}]}}
+            return {"routes": [route]}
         if "transitous" in url:
             mode, etape = ("bus", "COACH") if "COACH" in url else ("train", "HIGHSPEED_RAIL")
             if releve[mode] is None:
@@ -146,7 +160,15 @@ class TestTrajetsTousModes(TestAdaptateur):
 
     def test_le_jeu_couvre_les_cas_prevus(self):
         trajets = TOUS_MODES["trajets"]
-        self.assertGreaterEqual(len(trajets), 18)
+        self.assertGreaterEqual(len(trajets), 19)
+        # Marche et vélo : proposés, et écartés par leur plafond.
+        for mode in ("marche", "velo"):
+            with self.subTest(mode=mode):
+                self.assertTrue(any(mode in trajet["attendu"] for trajet in trajets))
+                self.assertTrue(any("plafond" in trajet["sans_option"].get(mode, "") for trajet in trajets))
+        # Vélo écarté à cause d'un ferry (Paris-Londres, Marseille-Ajaccio). Pour la marche, aucun
+        # trajet du jeu ne le montre : ceux qui prennent un ferry dépassent déjà son plafond.
+        self.assertTrue(any("ferry" in trajet["sans_option"].get("velo", "") for trajet in trajets))
         self.assertTrue(any("avion" not in trajet["attendu"] for trajet in trajets))
         self.assertEqual({trajet["categorie"] for trajet in trajets}, {"court", "moyen", "long"})
         # Avec et sans train, avec et sans route.
@@ -164,7 +186,7 @@ class TestTrajetsTousModes(TestAdaptateur):
                 # La raison donnée pour chaque mode absent est celle du jour du relevé.
                 self.assertEqual(resultat["sans_option"], trajet["sans_option"])
                 # Tout mode non proposé est annoncé, avec sa raison.
-                self.assertEqual(proposes | set(resultat["sans_option"]), {"avion", "train", "bus", "voiture"})
+                self.assertEqual(proposes | set(resultat["sans_option"]), set(modes.identifiants_actifs()))
 
     def test_valeurs_dans_la_tolerance(self):
         tolerance = TOUS_MODES["tolerance"]
@@ -176,6 +198,8 @@ class TestTrajetsTousModes(TestAdaptateur):
                     self.assertEqual([debut_de_remarque(remarque) for remarque in option["remarques"]], attendu["remarques"])
                     if option["mode"] == "avion":
                         self.assertEqual("-".join(option["aeroports"]["paire_de_calcul"]), attendu["aeroports"])
+                    # Marche et vélo : jours d'étape (None si le trajet tient dans une journée d'effort).
+                    self.assertEqual((option["effort"] or {}).get("jours"), attendu.get("jours_d_etape"))
                     for champ in ("distance_km", "duree_min", "co2_kg", "prix_min", "prix_max"):
                         # Au moins 1 d'écart toléré : les valeurs du fichier sont arrondies.
                         marge = max(attendu[champ] * tolerance, 1)
@@ -187,9 +211,11 @@ class TestTrajetsTousModes(TestAdaptateur):
                 options = self.comparer_trajet(trajet)["options"]
                 ordre = [option["mode"] for option in sorted(options, key=lambda option: option["co2_kg"])]
                 self.assertEqual(ordre, trajet["ordre_co2"])
-                # Le rang affiché sur chaque carte suit le même ordre.
+                # Le rang affiché sur chaque carte suit le même ordre. Deux options à égalité
+                # (marche et vélo, à 0 kg) ont le même rang.
                 for option in options:
-                    self.assertEqual(option["reperes"]["rang_co2"], ordre.index(option["mode"]) + 1)
+                    moins_emettrices = sum(1 for autre in options if autre["co2_kg"] < option["co2_kg"])
+                    self.assertEqual(option["reperes"]["rang_co2"], moins_emettrices + 1)
 
 
 if __name__ == "__main__":

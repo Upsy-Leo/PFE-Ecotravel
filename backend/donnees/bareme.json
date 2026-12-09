@@ -21,12 +21,26 @@
       "coefficient_detour": 1.2,
       "vitesse_km_h": 70
     },
+    "marche": {
+      "coefficient_detour": 1.25,
+      "vitesse_km_h": 5
+    },
+    "velo": {
+      "coefficient_detour": 1.4,
+      "vitesse_km_h": 17
+    },
     "avion": {
       "vitesse_km_h": 880,
       "temps_decollage_atterrissage_min": 40,
       "temps_aeroport_min": 150,
       "temps_acces_aeroport_min": 45
     }
+  },
+  "releve_marche_et_velo": {
+    "explication": "Marche et vélo : valeurs calées sur TROIS itinéraires d'OpenRouteService mesurés le 2026-12-09 (profils foot-walking et cycling-regular). À valider : la vitesse dépend du relief et du cycliste.",
+    "paris_versailles": "17 km à vol d'oiseau. À pied : 18 km en 3,7 h (5,0 km/h, détour 1,06). À vélo : 20 km en 1,1 h (18 km/h, détour 1,2).",
+    "paris_lyon": "392 km à vol d'oiseau. À pied : 493 km en 98,6 h (5,0 km/h, détour 1,26). À vélo : 553 km en 32,5 h (17,0 km/h, détour 1,41).",
+    "paris_barcelone": "830 km à vol d'oiseau. À pied : 1 060 km en 180,3 h (5,9 km/h, détour 1,28). À vélo : 1 310 km en 75,1 h (17,4 km/h, détour 1,58)."
   },
   "duree_avion": {
     "methode": "durée = 2 × temps_acces_aeroport_min + temps_aeroport_min + temps_decollage_atterrissage_min + distance ÷ vitesse_km_h × 60. La distance est celle à vol d'oiseau entre les deux aéroports.",

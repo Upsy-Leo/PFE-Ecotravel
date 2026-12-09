@@ -20,12 +20,13 @@ from dataclasses import dataclass, field
 class Option:
     """Une façon de parcourir un segment (un mode de transport).
 
-    Une valeur à None signifie « pas encore connue », jamais zéro.
+    Une valeur à None signifie « pas encore connue ». Zéro est une vraie valeur : un prix de 0 à 0
+    veut dire « gratuit », 0 kg veut dire « aucune émission à l'usage » (l'interface l'écrit ainsi).
     """
 
-    mode: str  # « avion », « train », « bus » ou « voiture »
+    mode: str  # identifiant d'un mode de modes.json : « avion », « train », « bus », « voiture », « velo », « marche »
     distance_km: float
-    duree_min: float | None  # durée estimée, en minutes
+    duree_min: float | None  # durée estimée, en minutes (marche et vélo : temps d'effort seul)
     prix_min: float | None  # fourchette en euros
     prix_max: float | None
     type_prix: str | None  # « reel » ou « indicatif »
@@ -58,3 +59,8 @@ class Option:
     aeroports: dict | None = None
     # Lien pour vérifier l'option chez un tiers : {"nom": "Google Flights", "url": ...}. None s'il n'y en a pas.
     verification: dict | None = None
+    # Marche et vélo : le temps d'effort traduit en jours d'étape.
+    # {"jours": 16, "heures_par_jour": 6, "texte": "98 h de marche, soit environ 16 jours à 6 h par jour"}.
+    # « jours » et « texte » valent None si le trajet tient dans une journée d'effort.
+    # Ni les pauses, ni les nuits, ni le dénivelé ne sont comptés. None pour les autres modes.
+    effort: dict | None = None

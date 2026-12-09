@@ -1,4 +1,4 @@
-"""Adaptateur OpenRouteService : géocodage, distance et durée en voiture.
+"""Adaptateur OpenRouteService : géocodage ; distance et durée en voiture, à pied et à vélo.
 
     from backend.adaptateurs import ors
 
@@ -6,15 +6,21 @@
     paris = ors.chercher_lieux("Paris", cle)[0] # {"lon": ..., "lat": ..., "nom": ..., …}
     lyon = ors.chercher_lieux("Lyon", cle)[0]
     option = ors.option_voiture([paris["lon"], paris["lat"]], [lyon["lon"], lyon["lat"]], cle)
+    option, raison = ors.option_marche_ou_velo("velo", [paris["lon"], paris["lat"]], [lyon["lon"], lyon["lat"]], cle)
 
 Rappels : OpenRouteService attend les points dans l'ordre [longitude, latitude].
 Plan gratuit : 2 000 itinéraires et 3 000 géocodages par jour (en-têtes de quota
-relevés le 2026-12-08), d'où le cache.
+relevés le 2026-12-08), d'où le cache. Il existe aussi une limite par minute, non
+documentée : le serveur compte ses demandes d'itinéraire (voir _prendre_un_tour).
 """
 
+import collections
 import json
+import threading
+import time
 import urllib.parse
 
+from backend import modes
 from backend.adaptateurs import commun
 
 # Adresses du service. L'ancienne adresse, api.openrouteservice.org, a été fermée fin
@@ -25,7 +31,15 @@ from backend.adaptateurs import commun
 # La clé, le format des demandes et celui des réponses n'ont pas changé.
 URL_GEOCODAGE = "https://api.heigit.org/pelias/v1/search"
 URL_SUGGESTIONS = "https://api.heigit.org/pelias/v1/autocomplete"
-URL_ITINERAIRE = "https://api.heigit.org/openrouteservice/v2/directions/driving-car"
+URL_ITINERAIRES = "https://api.heigit.org/openrouteservice/v2/directions/"
+# Un « profil » est la façon de se déplacer : driving-car (voiture), foot-walking (marche),
+# cycling-regular (vélo). Ceux de la marche et du vélo sont dans disponibilites.json.
+PROFIL_VOITURE = "driving-car"
+URL_ITINERAIRE = URL_ITINERAIRES + PROFIL_VOITURE
+FICHIER_REGLAGES = commun.DOSSIER_BACKEND / "donnees" / "disponibilites.json"
+# Dans la réponse, « waytype » décrit la nature de chaque portion ; 9 = ferry ou navette
+# ferroviaire (table lue dans la documentation du service le 2026-12-09).
+TYPE_DE_VOIE_FERRY = 9
 # Codes d'erreur relevés le 2026-11-13 : 2004 = trajet de plus de 6 000 km (Paris-Bangkok),
 # 2009 = aucune route entre les deux points (Paris-New York), 2010 = point loin de toute route.
 CODES_SANS_ROUTE = (2004, 2009, 2010)
@@ -165,32 +179,103 @@ def _est_un_refus_sans_route(erreur):
         return False
 
 
-def _demander_itineraire(depart, arrivee, cle, cle_cache, pannes=None, rayons=None):
-    """Demande un itinéraire en voiture. Renvoie (donnees, date_du_cache), comme commun.avec_repli.
+def charger_reglages(chemin=FICHIER_REGLAGES):
+    """Réglages de disponibilites.json : limite par minute (« openrouteservice ») et marche et vélo."""
+    with open(chemin, encoding="utf-8") as fichier:
+        reglages = json.load(fichier)
+    return {"limite": reglages["openrouteservice"], "marche_et_velo": reglages["marche_et_velo"]}
+
+
+# --- Limite par minute ---
+#
+# OpenRouteService refuse les demandes d'itinéraire trop nombreuses dans la même minute
+# (« 429 » constaté après environ 45 demandes). Le serveur garde donc l'heure de ses
+# dernières demandes et s'arrête avant : mieux vaut un barème annoncé qu'un refus pour
+# tous les modes. La voiture et les trajets vers les aéroports passent avant la marche et le vélo.
+_HEURES_DES_DEMANDES = collections.deque()
+# Les tests mettent cet interrupteur à False (backend/tests/conftest.py) : ils rejouent des
+# dizaines d'itinéraires simulés en une seconde, ce qui n'a rien d'une vraie rafale.
+LIMITE_ACTIVE = True
+_VERROU_DES_DEMANDES = threading.Lock()
+
+
+def itineraires_de_la_derniere_minute():
+    """Nombre de demandes d'itinéraire envoyées par ce serveur depuis 60 secondes."""
+    with _VERROU_DES_DEMANDES:
+        limite = time.monotonic() - 60
+        while _HEURES_DES_DEMANDES and _HEURES_DES_DEMANDES[0] < limite:
+            _HEURES_DES_DEMANDES.popleft()
+        return len(_HEURES_DES_DEMANDES)
+
+
+def _prendre_un_tour(prioritaire):
+    """Compte une demande d'itinéraire, ou lève ErreurSource s'il y en a déjà trop cette minute.
+
+    prioritaire  True pour la voiture et les trajets vers les aéroports ; False pour la
+                 marche et le vélo, qui laissent une réserve aux premiers.
+    L'erreur porte le code 429 : la suite la traite comme un quota atteint chez la source
+    (cache plus ancien s'il existe, sinon barème, et l'option dit pourquoi).
+    """
+    if not LIMITE_ACTIVE:
+        return
+    limite = charger_reglages()["limite"]
+    maximum = limite["itineraires_par_minute_max"]
+    if not prioritaire:
+        maximum -= limite["reserve_pour_voiture_et_aeroports"]
+    with _VERROU_DES_DEMANDES:  # compter et inscrire d'un seul tenant : plusieurs modes demandent en même temps
+        il_y_a_une_minute = time.monotonic() - 60
+        while _HEURES_DES_DEMANDES and _HEURES_DES_DEMANDES[0] < il_y_a_une_minute:
+            _HEURES_DES_DEMANDES.popleft()
+        deja = len(_HEURES_DES_DEMANDES)
+        if deja >= maximum:
+            raise commun.ErreurSource(
+                f"Demande non envoyée : déjà {deja} itinéraires demandés depuis une minute (maximum {maximum}).", code=429
+            )
+        _HEURES_DES_DEMANDES.append(time.monotonic())
+
+
+def _distance_en_ferry_km(route):
+    """Kilomètres de ferry (ou de navette ferroviaire) d'un itinéraire, d'après « waytype »."""
+    portions = route.get("extras", {}).get("waytype", {}).get("summary", [])
+    return sum(portion["distance"] for portion in portions if portion["value"] == TYPE_DE_VOIE_FERRY) / 1000
+
+
+def _demander_itineraire(depart, arrivee, cle, cle_cache, pannes=None, rayons=None, profil=PROFIL_VOITURE, prioritaire=True):
+    """Demande un itinéraire (en voiture par défaut). Renvoie (donnees, date_du_cache), comme commun.avec_repli.
 
     rayons  facultatif : pour chacun des deux points, la distance maximale (en mètres) à
             laquelle chercher une route. Par défaut, OpenRouteService s'arrête à 350 m.
+    profil  façon de se déplacer : driving-car, foot-walking ou cycling-regular.
+    prioritaire  voir _prendre_un_tour (limite par minute).
 
     donnees  {"route": True, "distance_km", "duree_min"}, ou {"route": False} si
              OpenRouteService répond qu'il n'y a pas d'itinéraire, ou None en cas de panne.
+             À pied et à vélo, s'y ajoute "ferry_km" : la distance faite en ferry.
     """
 
     def appel_direct():
+        _prendre_un_tour(prioritaire)
         try:
             corps = {"coordinates": [depart, arrivee]}
             if rayons:
                 corps["radiuses"] = rayons
-            reponse = commun.appeler_json(URL_ITINERAIRE, corps=corps, entetes={"Authorization": cle})
+            if profil != PROFIL_VOITURE:
+                corps["extra_info"] = ["waytype"]  # pour savoir si l'itinéraire prend un ferry
+            reponse = commun.appeler_json(URL_ITINERAIRES + profil, corps=corps, entetes={"Authorization": cle})
         except commun.ErreurSource as erreur:
             if _est_un_refus_sans_route(erreur):
                 return {"route": False}  # mis en cache, mais pour peu de temps (voir commun.avec_repli)
             raise
         try:
-            resume = reponse["routes"][0]["summary"]
+            route = reponse["routes"][0]
+            resume = route["summary"]
             # La source répond en mètres et en secondes.
-            return {"route": True, "distance_km": resume["distance"] / 1000, "duree_min": resume["duration"] / 60}
+            donnees = {"route": True, "distance_km": resume["distance"] / 1000, "duree_min": resume["duration"] / 60}
+            if profil != PROFIL_VOITURE:
+                donnees["ferry_km"] = _distance_en_ferry_km(route)
+            return donnees
         except (KeyError, IndexError, TypeError) as erreur:
-            raise commun.ErreurSource(f"Réponse d'itinéraire inattendue : {reponse}") from erreur
+            raise commun.ErreurSource(f"Réponse d'itinéraire inattendue : {str(reponse)[:500]}") from erreur
 
     # « get » : les réponses mises en cache avant l'ajout de « route » n'ont pas ce champ.
     return commun.avec_repli(
@@ -245,3 +330,99 @@ def option_voiture(depart, arrivee, cle):
 
     source = commun.nommer_source("OpenRouteService", date_cache)
     return commun.construire_option("voiture", donnees["distance_km"], donnees["duree_min"], source, source)
+
+
+# --- Marche et vélo ---
+
+# Texte affiché quand OpenRouteService ne trouve pas d'itinéraire à pied ou à vélo.
+SANS_ITINERAIRE = "Pas d'itinéraire {comment} proposé par OpenRouteService (mer à traverser, ou point loin de tout chemin)."
+REMARQUE_PLUSIEURS_JOURS = "Trajet de plusieurs jours : prix hors hébergement et repas."
+
+
+def decrire_effort(duree_min, reglage):
+    """Traduit un temps d'effort en jours d'étape. Renvoie le dictionnaire « effort » d'une option.
+
+    reglage  réglages du mode dans disponibilites.json (« heures_par_jour », « activite »)
+
+    98 h 36 de marche à 6 h par jour -> {"jours": 16, "heures_par_jour": 6,
+    "texte": "98 h de marche, soit environ 16 jours à 6 h par jour"}.
+    Si le trajet tient dans une journée d'effort, « jours » et « texte » valent None.
+    C'est une conversion, pas une mesure : ni les pauses, ni les nuits, ni le dénivelé ne sont comptés.
+    """
+    heures_par_jour = reglage["heures_par_jour"]
+    heures = duree_min / 60
+    if heures <= heures_par_jour:
+        return {"jours": None, "heures_par_jour": heures_par_jour, "texte": None}
+    jours = round(heures / heures_par_jour)  # 6 h 20 à 5 h par jour : « environ 1 jour »
+    return {
+        "jours": jours,
+        "heures_par_jour": heures_par_jour,
+        "texte": f"{int(heures)} h {reglage['activite']}, soit environ {jours} jour{'s' if jours > 1 else ''} à {heures_par_jour} h par jour",
+    }
+
+
+def option_marche_ou_velo(mode, depart, arrivee, cle):
+    """Cherche l'option « marche » ou « velo » entre deux points [longitude, latitude].
+
+    Renvoie (option, raison) : l'option, ou None et la raison à afficher.
+    Même traitement que la voiture (cache, repli sur le barème en cas de panne, « pas de
+    route »), avec trois différences :
+    - au-delà du plafond du mode (distance à vol d'oiseau), la source n'est pas interrogée ;
+    - un itinéraire fait surtout de ferry n'est pas proposé ;
+    - la durée est un temps d'effort, traduit aussi en jours d'étape (champ « effort »).
+    Tous les réglages sont dans disponibilites.json (« marche_et_velo »), à valider.
+    """
+    reglages = charger_reglages()["marche_et_velo"]
+    reglage = reglages[mode]
+    nom, comment = modes.article(mode), reglage["comment"]  # « la marche », « à pied »
+    vol_oiseau_km = commun.distance_vol_oiseau_km(depart, arrivee)
+    plafond = reglage["plafond_vol_oiseau_km"]
+    if vol_oiseau_km > plafond:
+        return None, (
+            f"Les deux villes sont à {vol_oiseau_km:.0f} km à vol d'oiseau : le site ne propose pas {nom} "
+            f"au-delà de {plafond} km (plafond à valider)."
+        )
+
+    pannes = []
+    cle_cache = f"ors:{mode}:{commun.cle_coordonnees(depart)}:{commun.cle_coordonnees(arrivee)}"
+    donnees, date_cache = _demander_itineraire(
+        depart, arrivee, cle, cle_cache, pannes, profil=reglage["profil"], prioritaire=False
+    )
+    if donnees is not None and not donnees.get("route", True):
+        return None, SANS_ITINERAIRE.format(comment=comment)
+
+    remarques = []
+    if donnees is None:
+        # Ni source ni cache : on estime avec le barème, et on le dit.
+        distance_km = commun.estimer_distance_km(mode, depart, arrivee)
+        duree_min = commun.estimer_duree_min(mode, distance_km)
+        source = BAREME
+        remarques.append(
+            f"Précision dégradée : OpenRouteService {commun.decrire_panne(pannes[0])}. La distance et la durée "
+            f"sont des estimations par barème, et l'existence d'un itinéraire {comment} n'est pas vérifiée."
+        )
+    else:
+        distance_km, duree_min = donnees["distance_km"], donnees["duree_min"]
+        source = commun.nommer_source("OpenRouteService", date_cache)
+        ferry_km = donnees.get("ferry_km", 0)
+        part_ferry = ferry_km / distance_km if distance_km else 0
+        if part_ferry > reglages["part_ferry_max"]:
+            return None, (
+                f"L'itinéraire {comment} d'OpenRouteService passe par un ferry sur {ferry_km:.0f} km "
+                f"({part_ferry * 100:.0f} % du trajet) : le site ne propose pas {nom} dans ce cas, "
+                "car il ne compte ni le CO₂ ni le prix du ferry."
+            )
+        if ferry_km >= 1:
+            remarques.append(
+                f"Comprend environ {ferry_km:.0f} km de ferry : sa durée est comptée dans le temps d'effort, "
+                "son CO₂ et son prix ne le sont pas."
+            )
+
+    option = commun.construire_option(mode, distance_km, duree_min, source, source)
+    option.effort = decrire_effort(duree_min, reglage)
+    if reglage.get("remarque_prix"):
+        option.remarques.append(reglage["remarque_prix"])
+    if (option.effort["jours"] or 0) > 1:
+        option.remarques.append(REMARQUE_PLUSIEURS_JOURS)
+    option.remarques.extend(remarques)
+    return option, None

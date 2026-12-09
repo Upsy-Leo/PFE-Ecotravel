@@ -18,13 +18,13 @@ de configuration (donnees/niveaux_co2.json et donnees/budget_carbone.json).
 
 import json
 
-from backend.moteur_co2 import DOSSIER_DONNEES, charger_niveaux
+from backend import modes
+from backend.moteur_co2 import DOSSIER_DONNEES, charger_libelle_sans_emission, charger_niveaux
 
 FICHIER_BUDGET = DOSSIER_DONNEES / "budget_carbone.json"
 
-# Nom de chaque mode dans une phrase, avec son article. Le mode « bus » est le car longue distance.
-NOMS = {"avion": "l'avion", "train": "le train", "bus": "le car", "voiture": "la voiture"}
-
+# Phrase d'une option qui n'émet rien (0 kg) : on ne peut pas dire « N fois moins » que zéro.
+PHRASE_SANS_EMISSION = "N'émet pas de CO₂ à l'usage."
 # En dessous de cet écart (5 %), deux options sont dites « à peu près » aussi émettrices :
 # la précision des facteurs ne permet pas de les départager.
 ECART_NEGLIGEABLE = 1.05
@@ -47,8 +47,14 @@ def charger_budget(chemin=FICHIER_BUDGET):
     return {"valeur_kg_par_an": valeur, "source": source}
 
 
-def libelle_du_niveau(lettre, niveaux=None):
-    """« A » -> « très faible » (libellés lus dans niveaux_co2.json)."""
+def libelle_du_niveau(lettre, niveaux=None, co2_kg=None):
+    """« A » -> « très faible » (libellés lus dans niveaux_co2.json).
+
+    Si « co2_kg » vaut exactement 0 (marche, vélo), le libellé est « aucune émission à
+    l'usage » : « très faible » serait inexact. La lettre, elle, ne change pas.
+    """
+    if co2_kg == 0:
+        return charger_libelle_sans_emission()
     for niveau in niveaux or charger_niveaux():
         if niveau["lettre"] == lettre:
             return niveau["libelle"]
@@ -72,15 +78,20 @@ def phrase_de_comparaison(option, options):
 
     Chaque option est comparée à la plus émettrice du trajet ; la plus émettrice,
     elle, est comparée à la moins émettrice.
+    Une option à 0 kg a sa propre phrase, et ne sert pas de point de comparaison aux
+    autres (on ne divise pas par zéro) : celles-ci se comparent entre elles.
+    Le nom des modes dans la phrase (« le car ») vient de la liste centrale, modes.json.
     """
-    autres = [autre for autre in options if autre is not option and autre["co2_kg"] > 0]
-    if not autres or option["co2_kg"] <= 0:
-        return None
-    plus_emettrice = max(options, key=lambda o: o["co2_kg"])
-    moins_emettrice = min(options, key=lambda o: o["co2_kg"])
+    if option["co2_kg"] <= 0:
+        return PHRASE_SANS_EMISSION
+    emettrices = [autre for autre in options if autre["co2_kg"] > 0]
+    if len(emettrices) < 2:
+        return None  # aucune autre option qui émette : rien à comparer
+    plus_emettrice = max(emettrices, key=lambda o: o["co2_kg"])
+    moins_emettrice = min(emettrices, key=lambda o: o["co2_kg"])
 
     if option is plus_emettrice:
-        reference = NOMS[moins_emettrice["mode"]]
+        reference = modes.article(moins_emettrice["mode"])
         rapport = option["co2_kg"] / moins_emettrice["co2_kg"]
         if rapport < ECART_NEGLIGEABLE:
             return f"Émet à peu près autant de CO₂ que {reference} sur ce trajet."
@@ -88,7 +99,7 @@ def phrase_de_comparaison(option, options):
             return f"Option la plus émettrice : {_ecrire_nombre((rapport - 1) * 100)} % de CO₂ en plus que {reference} sur ce trajet."
         return f"Option la plus émettrice : {_ecrire_nombre(rapport)} fois plus de CO₂ que {reference} sur ce trajet."
 
-    reference = NOMS[plus_emettrice["mode"]]
+    reference = modes.article(plus_emettrice["mode"])
     rapport = plus_emettrice["co2_kg"] / option["co2_kg"]
     if rapport < ECART_NEGLIGEABLE:
         return f"Émet à peu près autant de CO₂ que {reference} sur ce trajet."
@@ -124,7 +135,7 @@ def ajouter_reperes(options, budget=BUDGET_DU_FICHIER, niveaux=None):
     for option in options:
         rang = valeurs_triees.index(option["co2_kg"]) + 1
         option["reperes"] = {
-            "niveau_libelle": libelle_du_niveau(option["niveau"], niveaux),
+            "niveau_libelle": libelle_du_niveau(option["niveau"], niveaux, option["co2_kg"]),
             "rang_co2": rang,
             "classement": phrase_de_classement(rang, len(options)),
             "comparaison": phrase_de_comparaison(option, options),

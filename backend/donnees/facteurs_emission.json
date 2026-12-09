@@ -5,7 +5,7 @@
   "releve": {
     "source": "API Impact CO2 (ADEME)",
     "url": "https://impactco2.fr/api/v1/transport",
-    "date": "2026-11-24",
+    "date": "2026-12-09",
     "recupere_par": "scripts/actualiser_facteurs.py",
     "reglages": "Sans la construction des véhicules, une personne par véhicule. Le facteur de l'avion contient les traînées de condensation ; leur part est notée « dont_trainees_g_pkm », et methode.json dit si le calcul les compte.",
     "fourchettes": "Les bornes min et max viennent des ordres de grandeur ADEME cités dans le Portfolio (partie 1.3.2), sauf pour le bus (voir sa note)."
@@ -41,7 +41,7 @@
       ],
       "min_g_pkm": 145,
       "max_g_pkm": 290,
-      "source": "Impact CO2 (ADEME), récupéré le 2026-11-24",
+      "source": "Impact CO2 (ADEME), récupéré le 2026-12-09",
       "statut": "à valider",
       "a_verifier": [
         "RÉPONSE TROUVÉE le 2026-11-24 : OUI, ces facteurs incluent les traînées de condensation (101 g sur 224,2 pour un vol court, soit 45 %). Le projet annonçait les exclure : à trancher en équipe. Le réglage est dans methode.json (« trainees_de_condensation »).",
@@ -61,7 +61,7 @@
       ],
       "min_g_pkm": 2,
       "max_g_pkm": 30,
-      "source": "Impact CO2 (ADEME), récupéré le 2026-11-24",
+      "source": "Impact CO2 (ADEME), récupéré le 2026-12-09",
       "statut": "à valider",
       "a_verifier": [
         "Valeur centrale = TGV (identifiant 2). L'API distingue quatre trains (relevé du 2026-11-24) : TGV 2,3 ; Intercités 5,8 (identifiant 3) ; RER ou Transilien 6,6 (identifiant 14) ; TER 22,9 (identifiant 15). La fourchette 2 à 30 couvre du TGV au TER.",
@@ -80,7 +80,7 @@
       ],
       "min_g_pkm": 33.1,
       "max_g_pkm": 37.6,
-      "source": "Impact CO2 (ADEME), récupéré le 2026-11-24",
+      "source": "Impact CO2 (ADEME), récupéré le 2026-12-09",
       "statut": "à valider",
       "a_verifier": [
         "Le Portfolio ne donne pas d'ordre de grandeur pour le bus. La fourchette est donc faute de mieux l'écart entre « sans construction » (33,1) et « avec construction » (37,6) : c'est un choix de périmètre, pas une vraie incertitude.",
@@ -98,12 +98,51 @@
       ],
       "min_g_pkm": 100,
       "max_g_pkm": 220,
-      "source": "Impact CO2 (ADEME), récupéré le 2026-11-24",
+      "source": "Impact CO2 (ADEME), récupéré le 2026-12-09",
       "statut": "à valider",
       "a_verifier": [
         "Valeur pour UNE personne dans la voiture. À deux, le CO2 par passager est divisé par deux (55,3). Le nombre de passagers n'est pas encore pris en compte par le moteur.",
         "Avec la construction du véhicule, le même relevé donne 142,3.",
         "Voiture thermique uniquement (électrique : 12,1 dans le même relevé)."
+      ]
+    },
+    "velo": {
+      "id_impact_co2": 7,
+      "tranches": [
+        {
+          "jusqu_a_km": null,
+          "facteur_g_pkm": 0.0,
+          "libelle": "Vélo mécanique"
+        }
+      ],
+      "min_g_pkm": 0,
+      "max_g_pkm": 0,
+      "source": "Impact CO2 (ADEME), récupéré le 2026-12-09",
+      "statut": "à valider",
+      "a_verifier": [
+        "0 g à l'usage, parce que la construction des véhicules n'est pas comptée (réglage de methode.json, le même pour tous les modes). Avec la construction, le relevé du 2026-12-09 donne 0,17 g par km.",
+        "Vélo mécanique seulement. Le vélo à assistance électrique a un autre identifiant dans l'API et n'est pas proposé.",
+        "L'alimentation du cycliste n'est pas comptée.",
+        "Pas de fourchette : minimum et maximum valent 0, comme le facteur."
+      ]
+    },
+    "marche": {
+      "id_impact_co2": 30,
+      "tranches": [
+        {
+          "jusqu_a_km": null,
+          "facteur_g_pkm": 0.0,
+          "libelle": "Marche"
+        }
+      ],
+      "min_g_pkm": 0,
+      "max_g_pkm": 0,
+      "source": "Impact CO2 (ADEME), récupéré le 2026-12-09",
+      "statut": "à valider",
+      "a_verifier": [
+        "0 g : valeur donnée par l'API Impact CO2, avec ou sans la construction (relevé du 2026-12-09).",
+        "L'alimentation du marcheur et son équipement ne sont pas comptés.",
+        "Pas de fourchette : minimum et maximum valent 0, comme le facteur."
       ]
     }
   }

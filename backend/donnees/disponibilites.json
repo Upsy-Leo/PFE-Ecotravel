@@ -34,6 +34,37 @@
     ],
     "jours_feries_note": "Jours fériés de France métropolitaine, de décembre 2026 à décembre 2027 (lundi de Pâques le 29 mars, Ascension le 6 mai, lundi de Pentecôte le 17 mai 2027). Au-delà de l'horizon, la date de référence évite ces jours quand une autre date du même jour de la semaine existe. Liste ÉCRITE À LA MAIN, à vérifier et à prolonger chaque année ; les jours fériés des autres pays n'y sont pas."
   },
+  "openrouteservice": {
+    "itineraires_par_minute_max": 40,
+    "reserve_pour_voiture_et_aeroports": 10,
+    "limite_note": "Protection de la limite par minute d'OpenRouteService. CONSTATÉ le 2026-12-09 : refus « 429 » après environ 45 demandes d'itinéraire en une minute ; la limite exacte n'est ni dans les en-têtes de réponse ni dans la page des restrictions du service : NON VÉRIFIÉE. Le serveur compte donc ses propres demandes d'itinéraire sur les 60 dernières secondes et n'en envoie pas plus de 40. Les 10 dernières sont réservées à la voiture et aux trajets vers les aéroports : la marche et le vélo s'arrêtent à 30. Une demande non envoyée est traitée comme un quota atteint (cache plus ancien, sinon barème, et l'option le dit). Le compteur est dans la mémoire du serveur : il repart de zéro à chaque démarrage. Valeurs à valider.",
+    "distance_max_km": 6000,
+    "distance_max_note": "Distance maximale d'un itinéraire, pour tous les profils (voiture, marche, vélo). LU le 2026-12-09 dans la documentation du service (page « hosted-api-restrictions ») et CONSTATÉ le même jour : Lisbonne-Iekaterinbourg passe (6 882 km à pied, 7 410 km à vélo), Lisbonne-Novossibirsk est refusé (code 2004, « approximated route distance must not be greater than 6000000.0 meters »). La limite porte sur une distance approchée, pas sur la longueur réelle de l'itinéraire. Ce réglage n'est pas lu par le code : il est noté pour mémoire."
+  },
+  "marche_et_velo": {
+    "note": "Marche et vélo, pour des voyageurs au long cours (randonnée, voyage à vélo sur plusieurs jours). Source : OpenRouteService. Tous ces réglages sont à valider.",
+    "marche": {
+      "profil": "foot-walking",
+      "comment": "à pied",
+      "activite": "de marche",
+      "remarque_prix": null,
+      "plafond_vol_oiseau_km": 100,
+      "heures_par_jour": 6
+    },
+    "velo": {
+      "profil": "cycling-regular",
+      "comment": "à vélo",
+      "activite": "de vélo",
+      "remarque_prix": "Gratuit avec votre propre vélo : ni location ni entretien ne sont comptés.",
+      "plafond_vol_oiseau_km": 1500,
+      "heures_par_jour": 5
+    },
+    "textes_note": "« profil » : nom du mode de déplacement chez OpenRouteService. « comment » et « activite » : mots qui servent à écrire les phrases (« itinéraire à pied », « 98 h de marche »). « remarque_prix » : mise en garde affichée avec le prix, ou null.",
+    "plafond_note": "Au-delà du plafond (distance à vol d'oiseau entre les deux villes), le mode n'est pas proposé et OpenRouteService n'est pas interrogé. Plafonds demandés par l'équipe le 2026-12-09, à valider. Celui de la marche, d'abord fixé à 300 km, a été ramené à 100 km le même jour : Lyon-Turin (233 km à vol d'oiseau, 326 km et environ 11 jours à pied) n'est plus proposé.",
+    "heures_note": "Heures d'effort par jour qui servent à convertir le temps d'effort en jours d'étape (jours = temps d'effort ÷ heures par jour, arrondi). Conventions demandées par l'équipe le 2026-12-09 : NON VÉRIFIÉES. Ni les pauses, ni les nuits, ni le dénivelé ne sont comptés.",
+    "part_ferry_max": 0.1,
+    "ferry_note": "OpenRouteService fait prendre le ferry (ou une navette ferroviaire) aux piétons et aux cyclistes. CONSTATÉ le 2026-12-09 : Marseille-Ajaccio « à pied » = 348 km dont 343 km de ferry (98 %), en 24 h ; Paris-Londres = 120 km de ferry (30 % à pied, 27 % à vélo). La part de ferry est lue dans la réponse (extra_info « waytype », valeur 9). Au-delà de 10 % de la distance, le mode n'est pas proposé : ni le CO2 ni le prix du ferry ne sont comptés, et sa durée fausserait les jours d'étape. En dessous, l'option est proposée avec une remarque. Seuil choisi sans mesure : NON VÉRIFIÉ, à valider."
+  },
   "avion": {
     "distance_min_km": 300,
     "distance_min_note": "En dessous de 300 km à vol d'oiseau entre les deux villes, le site ne propose pas l'avion. NON VÉRIFIÉ : seuil demandé par l'équipe le 2026-12-09, à valider. Effet constaté : plus d'avion pour Paris-Bruxelles (264 km) ni Lyon-Turin.",

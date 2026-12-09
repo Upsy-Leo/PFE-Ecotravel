@@ -1,4 +1,4 @@
-"""Comparaison d'un voyage : pour chaque segment, les quatre options (avion, train, bus, voiture).
+"""Comparaison d'un voyage : pour chaque segment, une option par mode actif (liste dans donnees/modes.json).
 
     from backend.comparateur import comparer, comparer_voyage
 
@@ -19,15 +19,36 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date as Date
 
-from backend import reperes, voyage
+from backend import modes, reperes, voyage
 from backend.adaptateurs import aeroports, commun, ors, sncf, tim, transitous
-from backend.moteur_co2 import charger_niveaux, releve_des_facteurs
+from backend.moteur_co2 import charger_facteurs, charger_libelle_sans_emission, charger_niveaux, releve_des_facteurs
 
-AVERTISSEMENTS = [
-    "La date ne sert qu'à la durée en train et en car. Prix, CO2 et durées en voiture et en avion n'en dépendent pas.",
-    "Les prix sont indicatifs : ce sont des fourchettes, pas des tarifs à la date demandée.",
-    "Facteurs d'émission et barèmes sont provisoires (« à valider »).",
-]
+# Modes dont la durée vient des horaires du jour demandé (Transitous). Pour les autres, la date ne change rien.
+MODES_A_HORAIRES = ("train", "bus")
+
+
+def _enumerer(noms):
+    """["la voiture", "l'avion", "le vélo"] -> « la voiture, l'avion et le vélo »."""
+    return noms[0] if len(noms) == 1 else f"{', '.join(noms[:-1])} et {noms[-1]}"
+
+
+def avertissements():
+    """Mises en garde affichées sous les résultats. La première nomme les modes actifs (modes.json)."""
+    actifs = modes.identifiants_actifs()
+    avec_horaires = [modes.article(mode) for mode in actifs if mode in MODES_A_HORAIRES]
+    sans_horaires = [modes.article(mode) for mode in actifs if mode not in MODES_A_HORAIRES]
+    date = "La date ne change aucune valeur."
+    if avec_horaires:
+        date = f"La date ne sert qu'à la durée pour {_enumerer(avec_horaires)}."
+        if sans_horaires:
+            date += f" Les prix, le CO2 et les durées des autres modes ({_enumerer(sans_horaires)}) n'en dépendent pas."
+    return [
+        date,
+        "Les prix sont indicatifs : ce sont des fourchettes, pas des tarifs à la date demandée.",
+        "La marche et le vélo sont comptés en temps d'effort : ni les pauses, ni les nuits, ni le dénivelé, "
+        "ni l'hébergement ne sont comptés." if {"marche", "velo"} & set(actifs) else None,
+        "Facteurs d'émission et barèmes sont provisoires (« à valider »).",
+    ]
 
 
 # Le train est proposé sur la foi de la grille des tarifs SNCF, sans horaire trouvé.
@@ -112,10 +133,14 @@ def comparer_voyage(etapes, date, cles):
         "attente_entre_segments_min": voyage.charger_attente_min(),
         # Échelle A à E (lettre, libellé, seuil) et budget annuel, pour la légende de la page.
         "niveaux": charger_niveaux(),
+        # Libellé d'un total de 0 kg (voyage entier à pied ou à vélo), à la place de celui du niveau A.
+        "libelle_sans_emission": charger_libelle_sans_emission(),
         "budget_carbone": reperes.charger_budget(),
         # Source et date de récupération des facteurs d'émission ADEME, à afficher avec le CO2.
         "facteurs": releve_des_facteurs(),
-        "avertissements": AVERTISSEMENTS,
+        "avertissements": [texte for texte in avertissements() if texte],
+        # Liste centrale des modes (nom, article, ordre d'affichage, pictogramme) : la page n'a pas la sienne.
+        "modes": modes.modes_actifs(),
     }
 
 
@@ -139,10 +164,12 @@ def comparer(depart, arrivee, date, cles, point_depart=None, point_arrivee=None)
         "date": resultat["date"],
         "options": segment["options"],
         "niveaux": resultat["niveaux"],
+        "libelle_sans_emission": resultat["libelle_sans_emission"],
         "budget_carbone": resultat["budget_carbone"],
         "sans_option": segment["sans_option"],
         "facteurs": resultat["facteurs"],
         "avertissements": resultat["avertissements"],
+        "modes": resultat["modes"],
     }
 
 
@@ -170,9 +197,9 @@ def _comparer_segment(lieu_depart, lieu_arrivee, date, cles):
         recherche = transitous.chercher("bus", a, b, contact, date)
         return recherche.option, recherche.message
 
-    # Pour chaque mode : la fonction qui cherche l'option. Elle renvoie l'option (ou None
-    # s'il n'y en a pas) et la raison à afficher dans ce cas.
-    recherches = {
+    # Pour chaque mode que le site sait chercher : la fonction qui cherche l'option. Elle renvoie
+    # l'option (ou None s'il n'y en a pas) et la raison à afficher dans ce cas.
+    connues = {
         "avion": lambda: _option_avion(a, b, cles, date),
         "train": chercher_train,
         "bus": chercher_car,
@@ -180,18 +207,27 @@ def _comparer_segment(lieu_depart, lieu_arrivee, date, cles):
             ors.option_voiture(a, b, cles["ORS_API_Key"]),
             "Pas d'itinéraire routier proposé par OpenRouteService (mer à traverser ou trajet de plus de 6 000 km).",
         ),
+        # Marche et vélo : seulement sous le plafond du mode (100 et 1 500 km, disponibilites.json).
+        "velo": lambda: ors.option_marche_ou_velo("velo", a, b, cles["ORS_API_Key"]),
+        "marche": lambda: ors.option_marche_ou_velo("marche", a, b, cles["ORS_API_Key"]),
     }
+
+    # Seuls les modes actifs de la liste centrale (modes.json) sont cherchés. Un mode actif
+    # auquel il manque une recherche, un facteur ou un barème de prix arrête tout, avec un message clair.
+    modes.verifier(connues, charger_facteurs(), commun.modes_du_bareme_de_prix())
+    actifs = modes.identifiants_actifs()
+    recherches = {mode: chercher for mode, chercher in connues.items() if mode in actifs}
 
     def chercher_sans_planter(chercher):
         try:
             return chercher()
         except Exception:
-            # Une erreur imprévue sur un mode ne doit pas faire perdre les trois autres :
+            # Une erreur imprévue sur un mode ne doit pas faire perdre les autres :
             # le détail va dans la console du serveur, et le site dit que ce mode manque.
             traceback.print_exc()
             return None, "Ce mode n'a pas pu être calculé (erreur interne, détail dans la console du serveur)."
 
-    # Les quatre modes sont cherchés en même temps : chacun attend surtout la réponse
+    # Les modes sont cherchés en même temps : chacun attend surtout la réponse
     # d'une source différente, et les interroger l'un après l'autre additionnait les attentes.
     with ThreadPoolExecutor(max_workers=len(recherches)) as groupe:
         resultats = list(groupe.map(chercher_sans_planter, recherches.values()))

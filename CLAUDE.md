@@ -19,7 +19,9 @@ Comparateur web qui aide un voyageur à arbitrer entre **prix, durée et emprein
 - **Premier incrément : un seul segment (A → B) et quatre modes** : avion, train, bus, voiture. **Fait.**
 - Le **modèle de données est multi-segments** (Voyage → Segments → Options), et l'interface aussi depuis l'étape 12 : jusqu'à 5 étapes entre le départ et l'arrivée, soit 6 segments. `Option` est une classe ; le voyage et ses segments sont les dictionnaires renvoyés par `comparateur.comparer_voyage` (décrits dans `modeles.py`).
 - Tri des options par CO₂, durée ou prix : fait (étape 13, dans `app.js` ; le tri par prix compare le milieu des fourchettes).
-- Ferry, vélo, marche, filtres, pondération des critères : plus tard.
+- **Liste centrale des modes** : `backend/donnees/modes.json` (identifiant, nom, article, ordre d'affichage, actif ou non, précision sur la durée, pictogramme), lue par `backend/modes.py` et envoyée aux pages dans `/comparer` et `/reference` (clé `modes`). Ni le front, ni les scripts, ni la page Méthode n'ont de liste à eux. Un mode actif doit aussi avoir un facteur d'émission, un barème de prix et une fonction de recherche dans `comparateur.py` : sinon le serveur refuse de comparer et dit ce qui manque (chantier 3a, 9 décembre 2026).
+- **Valeurs nulles** : un prix de 0 à 0 s'affiche « Gratuit », 0 kg s'affiche « Aucune émission à l'usage », sans fourchette ; le libellé du niveau A devient alors « aucune émission à l'usage » (`libelle_sans_emission` dans `niveaux_co2.json`), y compris pour le total d'un voyage ; la phrase de comparaison d'une option à 0 kg est « N'émet pas de CO₂ à l'usage. » et les autres options se comparent entre elles. C'est le cas de la marche et du vélo. Une valeur entre 0 et 0,05 kg s'écrit « moins de 0,1 kg », jamais « 0 kg ».
+- **Marche et vélo : faits (chantier 3b, 9 décembre 2026)**, voir « Marche et vélo » plus bas. Bateau : abandonné. Filtres, pondération des critères : plus tard.
 - **Aucune dépendance** : bibliothèque standard de Python uniquement, y compris pour le serveur web (`http.server`). `pytest` sert seulement à lancer les tests.
 - **Interface d'après la direction artistique** du dossier `DA/` : une carte par mode, police Manrope hébergée sur le site. Le nom du site est encore « [NOM] ». Le mode `bus` s'affiche « Car ».
 
@@ -29,7 +31,7 @@ Chaque option de transport, quelle que soit sa source, contient :
 
 | Champ | Contenu |
 |---|---|
-| mode | avion, train, bus, voiture |
+| mode | identifiant d'un mode de `modes.json` : avion, train, bus, voiture, velo, marche |
 | distance_km | distance du segment |
 | duree_min | durée estimée |
 | prix_min, prix_max | fourchette en euros, jamais une valeur unique si le prix est indicatif |
@@ -45,6 +47,7 @@ Chaque option de transport, quelle que soit sa source, contient :
 | aeroports | avion : aéroports possibles de chaque ville (`depart`, `arrivee`), `paire_de_calcul`, `avec_estimation` (vide sinon) |
 | verification | avion : lien Google Flights de ville à ville (`nom`, `url`) |
 | reperes | repères de lecture du CO₂, ajoutés par `backend/reperes.py` quand les options d'un trajet sont réunies : `niveau_libelle` (le niveau en mots), `rang_co2` et `classement`, `comparaison` (phrase calculée), `part_budget_pct` (vide tant que le budget n'est pas fourni) |
+| effort | marche et vélo : temps d'effort traduit en jours d'étape (`jours`, `heures_par_jour`, `texte` : « 98 h de marche, soit environ 16 jours à 6 h par jour ») ; `jours` et `texte` vides si le trajet tient dans une journée d'effort ; vide pour les autres modes |
 
 Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre.
 
@@ -55,6 +58,8 @@ Voyage en plusieurs segments (étape 12, `backend/voyage.py`) :
 - le niveau A–E du voyage vient de l'intensité moyenne (CO₂ total ÷ distance totale) ;
 - trois raccourcis (« le moins émetteur », « le plus rapide », « le moins cher ») prennent la meilleure option de chaque segment ; « le moins cher » compare le milieu des fourchettes de prix (convention à valider) ;
 - une seule date pour tout le voyage ;
+- un segment à pied ou à vélo compte pour son **temps d'effort** (la seule durée mesurée ; aucun mode ne compte les nuits), dans le total comme pour « le plus rapide » ; le total donne à part `jours_d_etape` et l'écran rappelle que la durée totale n'est pas un nombre de jours de voyage ;
+- la marche et le vélo, gratuits et à 0 kg, gagnent toujours « le moins émetteur » et « le moins cher » là où ils sont proposés ;
 - route : `/comparer?depart=Paris&etape1=Barcelone&arrivee=Madrid&date=…` (étapes `etape1` à `etape5`, chacune avec son `_point` facultatif). La réponse contient toujours `etapes`, `segments` et `raccourcis`, même pour un trajet simple ;
 - les segments sont calculés trois à la fois (fils d'exécution), toutes les réponses passent par le cache.
 
@@ -81,7 +86,7 @@ Voyage en plusieurs segments (étape 12, `backend/voyage.py`) :
 |---|---|---|
 | CO₂ tous modes | API Impact CO2 (ADEME) ou facteurs embarqués en JSON | Facteurs embarqués en JSON, rafraîchis à la main par `scripts/actualiser_facteurs.py` (clé `IMPACT_API_Key`). L'API accepte n'importe quelle clé sans le dire : une réponse correcte ne prouve pas que la clé est valide |
 | CO₂ vols | Travel Impact Model (Google) | Branché (`adaptateurs/tim.py`). Clé : `TIM_API_Key` |
-| Géocodage, distance et durée voiture | OpenRouteService | Branché (`adaptateurs/ors.py`). Clé : `ORS_API_Key` |
+| Géocodage ; distance et durée en voiture, à pied et à vélo | OpenRouteService | Branché (`adaptateurs/ors.py`), profils `driving-car`, `foot-walking`, `cycling-regular`. Clé : `ORS_API_Key` |
 | Durée train et bus | Transitous (API MOTIS) | Branché (`adaptateurs/transitous.py`). Contact : `TRANSITOUS_CONTACT`, envoyé dans le User-Agent ; sans lui, la source n'est pas interrogée. **Ne fournit pas la distance** : elle est estimée par barème |
 | Prix train France | Jeu SNCF « Tarifs TGV INOUI et OUIGO » (CSV, licence ODbL) | Embarqué (`donnees/tarifs_sncf.csv`, version du 17 mars 2026), lu par `adaptateurs/sncf.py` |
 | Aéroports (position, IATA, longueur de piste) | OurAirports `airports.csv` et `runways.csv` (domaine public) | Embarqué, réduit à 3 244 aéroports (`donnees/aeroports.csv`, fichiers du 9 décembre 2026), lu par `adaptateurs/aeroports.py` |
@@ -109,13 +114,15 @@ Ce qui reste une estimation même quand toutes les sources répondent : tous les
 
 - **Adresse : `https://api.heigit.org`** (`/pelias/v1/search` et `/pelias/v1/autocomplete` pour les villes, `/openrouteservice/v2/directions/driving-car` pour la voiture). L'ancienne adresse `api.openrouteservice.org` a été fermée fin novembre 2026 (« 410 Gone ») ; la clé et les formats n'ont pas changé.
 - Plan gratuit : 2 000 itinéraires/jour, 3 000 géocodages/jour (en-têtes de quota relevés le 8 décembre 2026). Mettre les réponses en cache.
+- **Limite par minute** : non documentée et absente des en-têtes ; refus 429 constaté après environ 45 itinéraires en une minute. Le serveur compte ses demandes d'itinéraire sur 60 secondes et s'arrête à 40, dont 10 réservées à la voiture et aux accès aux aéroports : la marche et le vélo s'arrêtent à 30 (`disponibilites.json`, `openrouteservice`, « à valider »). Une demande non envoyée est traitée comme un quota atteint (cache ancien, sinon barème, et l'option le dit). Le compteur est en mémoire : il ne protège ni le quota du jour, ni plusieurs serveurs à la fois.
+- **Distance maximale d'un itinéraire : 6 000 km, pour tous les profils** (lu dans la documentation, page « hosted-api-restrictions », et constaté le 9 décembre 2026 : Lisbonne–Iekaterinbourg passe, Lisbonne–Novossibirsk est refusé, code 2004). La limite porte sur une distance approchée, pas sur la longueur réelle (un itinéraire de 7 410 km à vélo est passé).
 - Coordonnées dans l'ordre `[longitude, latitude]`.
 - Géocodage : on demande 10 villes (`layers=locality`, `lang=fr`). Presque toutes les grandes villes ont des homonymes (7 « Paris », 10 « Londres ») et le premier résultat n'est pas toujours le bon (« Brest » donnait la Biélorussie). **Le site ne garde donc jamais le premier résultat en silence** :
   - pendant la frappe, à partir de 3 lettres, un menu propose des villes avec leur région et leur pays (route `/lieux`, méthode `autocomplete` de la source) ;
   - si l'utilisateur tape un nom sans choisir dans le menu et que ce nom désigne plusieurs villes, le site pose la question avant de comparer ;
   - la ville choisie repart avec son nom complet et sa position (`depart_point`, `arrivee_point` au format « longitude,latitude »), ce qui évite un nouveau géocodage.
 - L'autocomplétion consomme le quota de géocodage : le site attend une pause dans la frappe et le serveur met les réponses en cache.
-- Itinéraire : les codes d'erreur 2004 (plus de 6 000 km), 2009 (aucune route) et 2010 (point loin de toute route) signifient « pas d'itinéraire », pas une panne : aucune option voiture n'est proposée.
+- Itinéraire : les codes d'erreur 2004 (plus de 6 000 km), 2009 (aucune route) et 2010 (point loin de toute route) signifient « pas d'itinéraire », pas une panne : aucune option n'est proposée pour ce mode (voiture, marche ou vélo).
 
 ### Transitous
 
@@ -154,7 +161,7 @@ Règle 3, en détail (testée en coupant chaque source à son tour) :
 Règle 5, en détail (`backend/donnees/trajets_reference.json`) :
 
 - « trajets » : trois vols, contrôlés avec une tolérance (2 % pour le calcul ADEME dans les tests). Pour le Travel Impact Model, `valider_sources.py` vérifie seulement la réponse et la plausibilité ;
-- « tous_modes » : dix-huit trajets courts, moyens et longs, quatre modes, avec et sans train, car, route ou avion (relevé du 9 décembre 2026 pour un voyage le 16). Parmi eux : Paris–Lyon à J+45 (au-delà de l'horizon), Barcelone–Madrid depuis deux points de Madrid distants de 3 km, Paris–Brest (aucune estimation du Travel Impact Model), La Rochelle–Dunkerque, Paris–Gap, Lyon–Turin. Le fichier garde ce que les sources ont répondu ; le test le rejoue sans Internet, en se plaçant au jour du relevé, et vérifie les modes proposés, la raison des modes absents, la distance, la durée, le prix, le CO₂, le niveau, la paire de calcul de l'avion, le début des remarques et le classement, à 2 % près ;
+- « tous_modes » : dix-neuf trajets courts, moyens et longs, six modes, avec et sans train, car, route, avion, marche ou vélo (relevé du 9 décembre 2026 pour un voyage le 16). Parmi eux : Paris–Versailles (marche et vélo en moins d'une journée), Paris–Londres et Marseille–Ajaccio (vélo écarté à cause du ferry), Paris–Lyon à J+45 (au-delà de l'horizon), Barcelone–Madrid depuis deux points de Madrid distants de 3 km, Paris–Brest (aucune estimation du Travel Impact Model), La Rochelle–Dunkerque, Paris–Gap, Lyon–Turin. Le fichier garde ce que les sources ont répondu ; le test le rejoue sans Internet, en se plaçant au jour du relevé, et vérifie les modes proposés, la raison des modes absents, la distance, la durée, le prix, le CO₂, le niveau, la paire de calcul de l'avion, les jours d'étape de la marche et du vélo, le début des remarques et le classement, à 2 % près ; il échoue aussi si un mode au-delà de son plafond est demandé à la source ;
 - ces valeurs sont produites par `scripts/relever_trajets_reference.py`, à relancer quand l'équipe change un facteur, un barème ou un réglage (le test échoue alors, c'est voulu). Elles disent ce que le site calcule, **pas que ce calcul est juste** : elles héritent des facteurs et barèmes « à valider ».
 
 ## Méthode retenue pour l'avion (décision du 24 novembre 2026)
@@ -191,13 +198,40 @@ Le site ne sait pas de quel aéroport partent les vols, ni s'il en existe. La ca
 - **Remarques** : « Vol direct non vérifié » par défaut ; « Peu de lignes depuis cet aéroport : vol à vérifier » si tous les aéroports possibles d'un côté sont moyens ; « Probablement avec escale » si la valeur du Travel Impact Model par km dépasse 2 fois le facteur ADEME sans traînées.
 - **Lien Google Flights** de ville à ville, tous aéroports possibles : `https://www.google.com/travel/flights/search?tfs=…&hl=fr`. Format **non documenté par Google**, vérifié dans Edge le 9 décembre 2026 sur quatre cas (jusqu'à 3 aéroports au départ et 4 à l'arrivée). Aucun changement de la politique de sécurité de contenu.
 
+## Marche et vélo (chantier 3b, décisions du 9 décembre 2026)
+
+Pour des voyageurs au long cours : randonnée, voyage à vélo sur plusieurs jours. Réglages dans `backend/donnees/disponibilites.json` (`marche_et_velo`), **tous « à valider »**. Fonction : `ors.option_marche_ou_velo`.
+
+- **Source** : OpenRouteService, profils `foot-walking` et `cycling-regular`, même traitement que la voiture (cache de 30 jours, repli sur le barème avec « Précision dégradée », « pas d'itinéraire »). Clés de cache `ors:marche:…` et `ors:velo:…`.
+- **Plafonds** à vol d'oiseau entre les deux villes : **100 km pour la marche** (d'abord 300, ramené à 100 le 9 décembre 2026), **1 500 km pour le vélo**. Au-delà, la source n'est pas interrogée et le mode est annoncé absent, avec le plafond. Conséquence : ni Paris–Lyon (393 km) ni Lyon–Turin (233 km) ne sont proposés à pied.
+- **Durée** : le temps d'effort d'OpenRouteService (`duree_min`), traduit aussi en jours d'étape quand il dépasse une journée d'effort (**6 h par jour à pied, 5 h à vélo**) : jours = temps d'effort ÷ heures par jour, arrondi. Ni les pauses, ni les nuits, ni le dénivelé ne sont comptés.
+- **CO₂** : facteurs Impact CO2, marche (identifiant 30) et vélo mécanique (identifiant 7), récupérés par `actualiser_facteurs.py` : **0 g** avec nos options (0,17 g pour le vélo si l'on comptait la construction). Niveau A, libellé « aucune émission à l'usage ».
+- **Prix** : gratuit (`bareme_prix.json`, 0 € par km, source « Aucun billet ni carburant à payer »). Remarques : « Gratuit avec votre propre vélo… » pour le vélo, « Trajet de plusieurs jours : prix hors hébergement et repas. » à partir de 2 jours d'étape.
+- **Ferry** : OpenRouteService fait prendre le ferry aux piétons et aux cyclistes (Marseille–Ajaccio « à pied » : 348 km dont 343 de ferry). La part de ferry est lue dans la réponse (`extra_info: ["waytype"]`, valeur 9). Au-delà de **10 % de la distance**, le mode n'est pas proposé (Paris–Londres à vélo : 27 %) ; en dessous, l'option porte une remarque. Seuil choisi sans mesure.
+- **Barème de repli** (`bareme.json`) : marche × 1,25 à 5 km/h, vélo × 1,4 à 17 km/h, calés sur trois itinéraires mesurés (Paris–Versailles, Paris–Lyon, Paris–Barcelone).
+- **Appels ajoutés** : au plus 2 itinéraires par segment (marche et vélo sous 100 km, vélo seul jusqu'à 1 500 km, aucun au-delà). Avec la voiture et les 2 accès aux aéroports (au-dessus de 300 km seulement), un segment demande **au plus 4 itinéraires**, un voyage de 6 segments au plus 24, sous la limite par minute.
+- **Pictogrammes** : dessinés pour le projet, dans `modes.json`, vérifiés à l'écran dans Edge.
+
+Faiblesses connues :
+
+- les plafonds et les heures par jour sont des conventions, pas des mesures ; le site ne sait rien du relief, de la saison ni de l'état des chemins ;
+- le dénivelé : la documentation d'OpenRouteService n'a pas été lue sur ce point, on ne sait pas si ses durées à vélo en tiennent compte ;
+- Paris–Barcelone à vélo ressort à 1 310 km (détour de 1,58), bien plus que la route : l'itinéraire n'a pas été examiné ;
+- la durée totale d'un voyage additionne des heures d'effort et des heures de train : elle ne dit pas combien de jours dure le voyage ;
+- gratuits et à 0 kg, ces deux modes prennent « le moins émetteur » et « le moins cher » partout où ils existent, et portent tous deux le badge « Le moins émetteur » (égalité exacte à 0 kg ; les autres badges restent réservés à une option strictement meilleure) quand ils sont à égalité ;
+- un petit ferry (moins de 10 %) reste compté dans le temps d'effort, sans CO₂ ni prix ;
+- la limite par minute est un compteur en mémoire : il repart de zéro au redémarrage et ne voit pas les autres serveurs ;
+- la voiture, elle, garde son défaut de ferry (aucun contrôle de la part de ferry).
+
 ## Où en est le projet (9 décembre 2026)
 
 Les étapes 1 à 8 de `PLAN_SUITE.md` sont faites, ainsi qu'une étape 8 bis de corrections (menu de villes et choix entre homonymes, durée de vie du cache pour les réponses « rien trouvé », serveur qui ne se bloque plus) , **l'étape 10** (méthode de l'avion) , **l'étape 11** (repères de lecture du CO₂, sauf le budget carbone annuel, en attente de la valeur de l'équipe), **l'étape 12** (voyage en plusieurs segments, vérifié sur Paris → Barcelone → Madrid) **l'étape 13** (robustesse, douze trajets de référence, tri des options par CO₂, durée ou prix ; faite le 9 décembre 2026) et **l'étape 14** (accessibilité et page « Méthode et limites » ; faite le 9 décembre 2026, sauf les essais avec un lecteur d'écran). **L'étape 15 (mise en ligne) est préparée mais pas terminée** : le site n'est pas en ligne, l'hébergeur reste à choisir par l'équipe (détail ci-dessous). **L'étape 9 est faite en version allégée** : un script récupère les facteurs sur l'API Impact CO2 et réécrit le fichier JSON ; le site continue de lire ce fichier (pas d'adaptateur `impact_co2.py`, pas d'appel à l'API pendant une recherche).
 
 **Chantier 1 (fiabilité des disponibilités), fait le 9 décembre 2026** : train et car (journée entière, horizon des horaires, second avis de la grille SNCF), avion de ville à ville, quatre modes interrogés en même temps (Paris–Lyon, cache vide : environ 5 s au lieu de 7 à 8 s), contrôles de `valider_sources.py`, dix-huit trajets de référence.
 
-Ce qui fonctionne : recherche d'un trajet, quatre modes, prix, durée, kg de CO₂e, niveau A–E, source de chaque valeur, page « Méthode et limites ».
+**Chantier 3 (nouveaux modes), fait le 9 décembre 2026** : liste centrale des modes (3a), puis marche et vélo (3b).
+
+Ce qui fonctionne : recherche d'un trajet, six modes (la marche et le vélo sous leur plafond), prix, durée, kg de CO₂e, niveau A–E, source de chaque valeur, page « Méthode et limites ».
 
 Ce qui manque par rapport aux « Must have » du portfolio :
 
@@ -230,11 +264,13 @@ Défauts connus, non corrigés :
 - **le site ne sait ni si un vol existe, ni de quel aéroport il part** : l'avion est proposé de ville à ville (voir « Avion de ville à ville » plus haut). Il peut être proposé entre deux villes qu'aucun vol ne relie (La Rochelle–Dunkerque) ; l'option le signale et donne un lien Google Flights ;
 - le trajet vers et depuis l'aéroport est une estimation : temps en voiture d'OpenRouteService jusqu'à l'aéroport de la paire de calcul, sans embouteillage ; forfait de 45 min (« à valider ») si la source ne trouve pas de route (cas de l'aéroport d'Istanbul) ;
 - le facteur du train est celui du TGV français, appliqué partout ;
-- les quatre modes d'un segment sont interrogés en même temps, mais rien ne protège les quotas (OpenRouteService : 429 constaté après environ 45 appels en une minute) ;
+- les modes d'un segment sont interrogés en même temps ; la limite par minute d'OpenRouteService est protégée par un compteur (voir plus haut), mais pas son quota du jour (2 000 itinéraires), ni les quotas des autres sources ;
 - aucun test du JavaScript de l'interface ;
 - la liste des jours fériés (`disponibilites.json`) a été écrite de mémoire : à relire par l'équipe ;
 - le classement « grand » ou « moyen » d'OurAirports est discutable (Figari est « grand », Ajaccio « moyen ») ;
-- Paris–Brest en car : Transitous retient un car qui arrive à Quimper (constaté le 9 décembre 2026, cause non cherchée).
+- Paris–Brest en car : Transitous retient un car qui arrive à Quimper (constaté le 9 décembre 2026, cause non cherchée) ;
+- marche et vélo : faiblesses listées dans « Marche et vélo » ci-dessous ;
+- l'audit d'accessibilité (axe) n'a pas été refait après l'ajout de la marche et du vélo.
 
 ## Secrets
 
@@ -248,32 +284,35 @@ Défauts connus, non corrigés :
 ```
 backend/
   moteur_co2.py        # calcul local : distance × facteur, niveau A–E, incertitude
+  modes.py             # liste centrale des modes (lit donnees/modes.json), envoyée aux pages
   modeles.py           # Option (format commun) ; forme d'un voyage et d'un segment
-  comparateur.py       # pour chaque segment d'un voyage, assemble les quatre options ; villes homonymes
+  comparateur.py       # pour chaque segment d'un voyage, assemble une option par mode actif ; villes homonymes
   reperes.py           # repères de lecture du CO2 : libellés, classement, phrase de comparaison, budget
   voyage.py            # voyage en plusieurs segments : totaux, attente, raccourcis
   serveur.py           # serveur web (local ou hébergé) : /comparer, /lieux, /reference et les fichiers du site
   adaptateurs/
     commun.py          # appel HTTP, cache, repli, barèmes, fabrication d'une Option
-    ors.py             # OpenRouteService : villes, distance et durée en voiture
+    ors.py             # OpenRouteService : villes ; distance et durée en voiture, à pied et à vélo ; limite par minute
     tim.py             # option avion ; Travel Impact Model pour la valeur indicative
     transitous.py      # Transitous : durée en train et en bus
     sncf.py            # fichier des tarifs SNCF
     aeroports.py       # fichier OurAirports : aéroports proches d'une ville
-  donnees/             # methode.json (choix de méthode de l'équipe), facteurs_emission.json,
+  donnees/             # modes.json (liste centrale des modes), methode.json (choix de méthode de l'équipe), facteurs_emission.json,
                        # niveaux_co2.json, budget_carbone.json, bareme.json, bareme_prix.json,
                        # trajets_reference.json, tarifs_sncf.csv, aeroports.csv,
-                       # disponibilites.json (réglages de Transitous et de l'avion, tous « à valider »)
+                       # disponibilites.json (réglages de Transitous, de l'avion, de la marche et du vélo, limite par minute
+                       # d'OpenRouteService, tous « à valider »)
   cache/               # réponses des sources (ignoré par Git)
-  tests/               # un fichier de tests par module, sources toujours simulées
+  tests/               # un fichier de tests par module, sources toujours simulées ; conftest.py coupe la limite par minute ;
+                       # test_marche_velo.py tourne avec les six modes, les tests plus anciens avec les quatre premiers
 frontend/
   index.html, app.js   # recherche et comparaison
   methode.html, methode.js  # page « Méthode et limites », tableaux lus dans /reference
   style.css, polices/  # styles de la DA, police Manrope (licence OFL)
 scripts/
-  valider_sources.py   # contrôle en réel Travel Impact Model, OpenRouteService, Impact CO2 et l'horizon de Transitous
+  valider_sources.py   # contrôle en réel Travel Impact Model, OpenRouteService (voiture, marche, vélo, distance maximale), Impact CO2 et l'horizon de Transitous
   actualiser_facteurs.py  # récupère les facteurs sur l'API Impact CO2 et réécrit le fichier JSON
-  relever_trajets_reference.py  # relève en réel les dix-huit trajets de référence et réécrit le fichier JSON
+  relever_trajets_reference.py  # relève en réel les dix-neuf trajets de référence et réécrit le fichier JSON
   preparer_aeroports.py  # réduit airports.csv d'OurAirports et y ajoute la longueur de piste (runways.csv)
 DA/                    # direction artistique (PDF)
 ```

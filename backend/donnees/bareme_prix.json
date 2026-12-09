@@ -35,6 +35,26 @@
         "NON VÉRIFIÉ : ordre de grandeur des cars longue distance en France, sans relevé. À remplacer par des prix relevés sur les trajets de référence."
       ]
     },
+    "velo": {
+      "source": "Aucun billet ni carburant à payer",
+      "tranches": [
+        { "jusqu_a_km": null, "prix_min_eur_km": 0, "prix_max_eur_km": 0 }
+      ],
+      "hypotheses": [
+        "Gratuit avec son propre vélo : ni location, ni achat, ni entretien ne sont comptés.",
+        "Sur plusieurs jours, l'hébergement et les repas ne sont pas comptés (le site ne compte l'hébergement pour aucun mode) : l'option le rappelle."
+      ]
+    },
+    "marche": {
+      "source": "Aucun billet ni carburant à payer",
+      "tranches": [
+        { "jusqu_a_km": null, "prix_min_eur_km": 0, "prix_max_eur_km": 0 }
+      ],
+      "hypotheses": [
+        "Aucun billet ni carburant. L'équipement (chaussures, sac) n'est pas compté.",
+        "Sur plusieurs jours, l'hébergement et les repas ne sont pas comptés : l'option le rappelle."
+      ]
+    },
     "avion": {
       "tranches": [
         { "jusqu_a_km": 1000, "prix_min_eur_km": 0.06, "prix_max_eur_km": 0.30 },

@@ -69,6 +69,12 @@ def charger_niveaux(chemin=FICHIER_NIVEAUX):
         return json.load(fichier)["niveaux"]
 
 
+def charger_libelle_sans_emission(chemin=FICHIER_NIVEAUX):
+    """Libellé d'une valeur de 0 kg (« aucune émission à l'usage »), à la place de celui du niveau A."""
+    with open(chemin, encoding="utf-8") as fichier:
+        return json.load(fichier)["libelle_sans_emission"]
+
+
 def trouver_niveau(intensite_g_pkm, niveaux):
     """Renvoie la lettre (A à E) qui correspond à une intensité en g CO2e/passager·km.
 
@@ -105,7 +111,7 @@ def charger_methode(chemin=FICHIER_METHODE):
 def calculer_co2(mode, distance_km, facteurs=None, niveaux=None, avec_trainees=None):
     """Calcule le CO2 d'un trajet pour un mode et une distance.
 
-    mode           « avion », « train », « bus » ou « voiture »
+    mode           identifiant d'un mode qui a un facteur d'émission (« avion », « train »...)
     distance_km    distance du segment, en kilomètres
     facteurs       facultatif : facteurs à utiliser à la place du fichier (utile pour les tests)
     niveaux        facultatif : niveaux à utiliser à la place du fichier (utile pour les tests)

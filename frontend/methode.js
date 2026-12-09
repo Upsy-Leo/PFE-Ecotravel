@@ -2,7 +2,10 @@
 // c'est-à-dire des fichiers de configuration que le calcul utilise vraiment
 // (facteurs d'émission, seuils des niveaux, barèmes). Rien n'est recopié ici.
 
-const NOMS_MODES = { train: "Train", bus: "Car", voiture: "Voiture", avion: "Avion" };
+// Nom affiché de chaque mode, dans l'ordre d'affichage. Rempli à partir de la liste centrale
+// des modes envoyée par le serveur (modes.json) : cette page n'a pas de liste à elle.
+let NOMS_MODES = {};
+const NOMBRES_EN_LETTRES = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"];
 
 function creer(balise, texte) {
   const element = document.createElement(balise);
@@ -50,10 +53,19 @@ function ecrireJour(date) {
 
 // 0,24 kg -> « 0,2 kg » ; 185,3 kg -> « 185 kg »
 function ecrireKg(kg) {
+  if (kg > 0 && kg < 0.05) return "Moins de 0,1 kg"; // « 0 kg » est réservé aux modes sans émission
   return `${kg.toLocaleString("fr-FR", { maximumFractionDigits: kg < 10 ? 1 : 0 })} kg`;
 }
 
 function afficher(reference) {
+  NOMS_MODES = {};
+  for (const mode of [...reference.modes].sort((a, b) => a.ordre - b.ordre)) NOMS_MODES[mode.id] = mode.nom;
+  // « quatre modes : train, car, voiture et avion »
+  const noms = Object.values(NOMS_MODES).map((nom) => nom.toLowerCase());
+  const liste = noms.length > 1 ? `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}` : noms[0];
+  document.getElementById("liste-modes").textContent =
+    `${NOMBRES_EN_LETTRES[noms.length] || noms.length} modes : ${liste}`;
+
   // Date de récupération des facteurs sur l'API Impact CO2
   const jour = ecrireJour(reference.facteurs_emission.releve.date);
   document.getElementById("date-facteurs").textContent = `Ils ont été récupérés le ${jour}.`;
@@ -71,7 +83,8 @@ function afficher(reference) {
         NOMS_MODES[mode],
         `${tranche.libelle} (${ecrireTranche(donnees.tranches, rang).toLowerCase()})`,
         nombre(tranche.facteur_g_pkm),
-        `${nombre(donnees.min_g_pkm)} à ${nombre(donnees.max_g_pkm)}`,
+        // Marche et vélo : facteur nul, donc pas de fourchette.
+        donnees.min_g_pkm === 0 && donnees.max_g_pkm === 0 ? "Pas de fourchette" : `${nombre(donnees.min_g_pkm)} à ${nombre(donnees.max_g_pkm)}`,
         donnees.source,
         donnees.statut,
       ]));
@@ -108,12 +121,19 @@ function afficher(reference) {
   // Trajets de contrôle, tous modes : CO2 et niveau de chaque mode, ou « pas d'option ».
   const controle = reference.trajets_reference.tous_modes;
   const categories = { court: "Court", moyen: "Moyen", long: "Long" };
+  // En-tête : une colonne par mode de la liste centrale.
+  remplir("entete-controle", ["Trajet", "Longueur", ...Object.values(NOMS_MODES)].map((texte) => {
+    const cellule = creer("th", texte);
+    cellule.scope = "col";
+    return cellule;
+  }));
   remplir("tableau-controle", controle.trajets.map((trajet) => ligne([
     trajet.nom.replace("-", " – "),
     categories[trajet.categorie] || trajet.categorie,
-    ...["train", "bus", "voiture", "avion"].map((mode) => {
+    ...Object.keys(NOMS_MODES).map((mode) => {
       const attendu = trajet.attendu[mode];
-      return attendu ? `${ecrireKg(attendu.co2_kg)} (niveau ${attendu.niveau})` : "Pas d'option";
+      if (!attendu) return "Pas d'option";
+      return attendu.co2_kg === 0 ? `Aucune émission à l'usage (niveau ${attendu.niveau})` : `${ecrireKg(attendu.co2_kg)} (niveau ${attendu.niveau})`;
     }),
   ])));
   const relevesLe = `relevé du ${ecrireJour(controle.releve_le)}, pour un voyage le ${ecrireJour(controle.date_du_voyage)}`;
@@ -131,6 +151,14 @@ function afficher(reference) {
     return ligne([niveau.lettre, niveau.libelle.charAt(0).toUpperCase() + niveau.libelle.slice(1), seuils]);
   }));
 
+  document.getElementById("libelle-sans-emission").textContent = `« ${reference.niveaux_co2.libelle_sans_emission} »`;
+
+  // Marche et vélo : plafonds et heures d'effort par jour, lus dans disponibilites.json.
+  const reglages = reference.disponibilites.marche_et_velo;
+  remplir("reglages-marche-velo", listeDe(Object.keys(NOMS_MODES).filter((mode) => reglages[mode] && reglages[mode].profil).map((mode) =>
+    `${NOMS_MODES[mode]} : proposé${mode === "marche" ? "e" : ""} jusqu'à ${nombre(reglages[mode].plafond_vol_oiseau_km)} km à vol d'oiseau entre les deux villes ; jours d'étape comptés à ${nombre(reglages[mode].heures_par_jour)} h d'effort par jour.`)));
+  document.getElementById("part-ferry").textContent = `${nombre(reglages.part_ferry_max * 100)} %`;
+
   // Attente comptée entre deux segments d'un voyage (bareme.json).
   const bareme = reference.bareme;
   document.getElementById("attente-segments").textContent =
@@ -144,7 +172,9 @@ function afficher(reference) {
       : "ce repère n'est pas encore affiché, parce que l'équipe n'a pas encore arrêté la valeur de référence et sa source.";
 
   // Barème de distance et de durée
-  remplir("tableau-bareme", ["voiture", "train", "bus"].map((mode) => ligne([
+  // Les modes dont la distance et la durée ont un repli par barème (détour et vitesse), dans l'ordre du fichier.
+  const avecBareme = Object.keys(bareme.modes).filter((mode) => NOMS_MODES[mode] && bareme.modes[mode].coefficient_detour !== undefined);
+  remplir("tableau-bareme", avecBareme.map((mode) => ligne([
     NOMS_MODES[mode],
     `× ${nombre(bareme.modes[mode].coefficient_detour)}`,
     `${nombre(bareme.modes[mode].vitesse_km_h)} km/h`,
@@ -164,8 +194,8 @@ function afficher(reference) {
       lignesPrix.push(ligne([
         NOMS_MODES[mode],
         ecrireTranche(prix[mode].tranches, rang),
-        `${nombre(tranche.prix_min_eur_km)} € par km`,
-        `${nombre(tranche.prix_max_eur_km)} € par km`,
+        tranche.prix_max_eur_km === 0 ? "Gratuit" : `${nombre(tranche.prix_min_eur_km)} € par km`,
+        tranche.prix_max_eur_km === 0 ? "Gratuit" : `${nombre(tranche.prix_max_eur_km)} € par km`,
       ]));
     });
     const liste = creer("ul");

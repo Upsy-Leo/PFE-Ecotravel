@@ -11,7 +11,7 @@ Lancement, depuis la racine du projet :
 Ce qu'il fait :
 1. lit la clé IMPACT_API_Key dans .env et les réglages de methode.json
    (construction des véhicules comptée ou non) ;
-2. demande à l'API les émissions de nos quatre modes, à une distance prise dans
+2. demande à l'API les émissions de tous nos modes, à une distance prise dans
    chaque tranche de l'avion ;
 3. demande une seconde fois sans les traînées de condensation, pour connaître leur
    part dans le facteur de l'avion ;
@@ -114,7 +114,8 @@ def actualiser(facteurs, mesurer, avec_construction, jour):
 
         # Les autres modes ne dépendent pas de la distance : la première réponse suffit.
         if rang == 0:
-            for mode in ("train", "bus", "voiture"):
+            # Tous les modes du fichier des facteurs, sauf l'avion traité plus haut.
+            for mode in (mode for mode in nouveaux["modes"] if mode != "avion"):
                 nom, facteur = lire(avec, mode, km)
                 tranche_unique = nouveaux["modes"][mode]["tranches"][0]
                 noter(mode, tranche_unique["facteur_g_pkm"], facteur)

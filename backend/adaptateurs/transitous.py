@@ -42,6 +42,7 @@ from dataclasses import dataclass
 from datetime import date as Date
 from datetime import datetime, timedelta
 
+from backend import modes
 from backend.adaptateurs import commun
 from backend.modeles import Option
 
@@ -61,7 +62,13 @@ MODES = {
         "principaux": {"COACH"},
     },
 }
-NOMS = {"train": "train", "bus": "car"}  # nom du mode dans les messages
+
+
+def _nom(mode):
+    """Nom du mode dans les messages, lu dans la liste centrale : « bus » -> « car »."""
+    return modes.nom(mode).lower()
+
+
 ARRETS = {"train": "gare", "bus": "arrêt"}
 
 # Les situations possibles d'une recherche.
@@ -321,17 +328,17 @@ def chercher(mode, depart, arrivee, contact, date=None):
         raison = "n'est pas interrogé (contact manquant dans .env)" if not contact else commun.decrire_panne(pannes[0])
         option.remarques.append(
             f"Précision dégradée : Transitous {raison}. La durée est une estimation par barème, "
-            f"et l'existence d'un trajet en {NOMS[mode]} n'est pas vérifiée."
+            f"et l'existence d'un trajet en {_nom(mode)} n'est pas vérifiée."
         )
         return Recherche(option, PANNE)
 
     if donnees["duree_min"] is None:
         if reference:
             return Recherche(None, HORAIRES_NON_PUBLIES, (
-                f"Horaires pas encore publiés pour le {ecrire_jour(date)}, et aucun trajet en {NOMS[mode]} "
+                f"Horaires pas encore publiés pour le {ecrire_jour(date)}, et aucun trajet en {_nom(mode)} "
                 f"trouvé par Transitous le {ecrire_jour(reference)} (même jour de la semaine)."
             ))
-        return Recherche(None, AUCUN_TRAJET, f"Aucun trajet en {NOMS[mode]} trouvé par Transitous ce jour-là.")
+        return Recherche(None, AUCUN_TRAJET, f"Aucun trajet en {_nom(mode)} trouvé par Transitous ce jour-là.")
 
     source_duree = commun.nommer_source("Transitous", date_cache)
     if reference:

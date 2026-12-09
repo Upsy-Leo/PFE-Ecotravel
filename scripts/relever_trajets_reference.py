@@ -11,6 +11,8 @@ valeurs attendues, en interrogeant les sources en réel (clés du fichier .env).
 Pour chaque trajet de la partie « tous_modes » du fichier, il enregistre :
 - « releve »  : ce que les sources ont répondu (distance et durée en voiture, durée en
                 train et en car ; null si la source dit qu'il n'y a pas de trajet).
+                Marche et vélo : distance, durée et kilomètres de ferry ; le mode est absent
+                du relevé quand la source n'est pas interrogée (au-delà du plafond du mode) ;
                 Pour l'avion : les paires d'aéroports que le Travel Impact Model connaît,
                 avec sa valeur en grammes, et le temps de trajet entre chaque ville et
                 l'aéroport de la paire de calcul ;
@@ -31,13 +33,15 @@ repli ne doit jamais devenir une valeur de référence.
 import json
 import re
 import sys
+import time
 from datetime import date as Date, timedelta
 from pathlib import Path
 
 RACINE = Path(__file__).parent.parent
 sys.path.insert(0, str(RACINE))
 
-from backend.adaptateurs import aeroports, tim, transitous  # noqa: E402
+from backend import modes  # noqa: E402
+from backend.adaptateurs import aeroports, commun, ors, tim, transitous  # noqa: E402
 from backend.comparateur import comparer  # noqa: E402
 from backend.serveur import lire_env  # noqa: E402
 
@@ -93,6 +97,39 @@ def relever_avion(trajet, option, cles):
     return releve
 
 
+def relever_marche_et_velo(trajet, a, b, cles):
+    """Ce qu'OpenRouteService a répondu à pied et à vélo (le site vient de le demander : c'est en cache).
+
+    Un mode au-delà de son plafond n'est pas interrogé : il n'apparaît pas dans le relevé.
+    null : la source dit qu'il n'y a pas d'itinéraire.
+    """
+    releve = {}
+    for mode, reglage in ors.charger_reglages()["marche_et_velo"].items():
+        if not isinstance(reglage, dict) or commun.distance_vol_oiseau_km(a, b) > reglage["plafond_vol_oiseau_km"]:
+            continue  # une note du fichier, ou un trajet trop long pour ce mode
+        cle_cache = f"ors:{mode}:{commun.cle_coordonnees(a)}:{commun.cle_coordonnees(b)}"
+        donnees, _ = ors._demander_itineraire(a, b, cles["ORS_API_Key"], cle_cache, profil=reglage["profil"], prioritaire=False)
+        if donnees is None:
+            raise SystemExit(f"{trajet['nom']} : OpenRouteService est en panne ({mode}). Rien n'est écrit.")
+        releve[mode] = None
+        if donnees.get("route", True):
+            releve[mode] = {cle: round(donnees[cle], 1) for cle in ("duree_min", "distance_km", "ferry_km")}
+    return releve
+
+
+def attendre_la_limite_par_minute():
+    """Attend, s'il le faut, que le serveur puisse de nouveau demander des itinéraires.
+
+    Un trajet demande jusqu'à 4 itinéraires à OpenRouteService, et le site s'interdit d'en
+    envoyer trop par minute (voir ors._prendre_un_tour) : sans cette pause, la marche et le
+    vélo des derniers trajets passeraient au barème.
+    """
+    limite = ors.charger_reglages()["limite"]
+    plafond = limite["itineraires_par_minute_max"] - limite["reserve_pour_voiture_et_aeroports"] - 4
+    while ors.itineraires_de_la_derniere_minute() > plafond:
+        time.sleep(5)
+
+
 def relever(trajet, date, cles):
     """Interroge les sources pour un trajet. Renvoie (releve, attendu, ordre_co2)."""
     depart, arrivee = trajet["depart"], trajet["arrivee"]
@@ -129,6 +166,7 @@ def relever(trajet, date, cles):
         if mode == "voiture":
             releve[mode]["distance_km"] = round(option["distance_km"], 1)
 
+    releve.update(relever_marche_et_velo(trajet, a, b, cles))
     releve["avion"] = relever_avion(trajet, options.get("avion"), cles)
 
     attendu = {
@@ -143,6 +181,9 @@ def relever(trajet, date, cles):
         }
         for mode, option in options.items()
     }
+    for mode, option in options.items():
+        if option["effort"] and option["effort"]["jours"]:
+            attendu[mode]["jours_d_etape"] = option["effort"]["jours"]
     if "avion" in options:
         attendu["avion"]["aeroports"] = "-".join(options["avion"]["aeroports"]["paire_de_calcul"])
     ordre = sorted(options, key=lambda mode: options[mode]["co2_kg"])
@@ -163,13 +204,15 @@ def main():
     for trajet in reference["trajets"]:
         date = (depart_du_releve + timedelta(days=trajet.get("jours_avant_le_depart", JOURS_PAR_DEFAUT))).isoformat()
         trajet["date"] = date
+        attendre_la_limite_par_minute()
         trajet["releve"], trajet["attendu"], trajet["ordre_co2"], trajet["sans_option"] = relever(trajet, date, cles)
         print(f"{trajet['nom']} ({trajet['categorie']}, voyage le {date})")
         for mode, valeurs in trajet["attendu"].items():
             print(f"  {mode:8} {valeurs['distance_km']:8.0f} km {valeurs['duree_min']:6d} min "
                   f"{valeurs['co2_kg']:9.1f} kg  niveau {valeurs['niveau']}"
+                  + (f"  {valeurs['jours_d_etape']} jours d'étape" if "jours_d_etape" in valeurs else "")
                   + (f"  {valeurs['aeroports']}" if "aeroports" in valeurs else ""))
-        absents = [mode for mode in ("avion", "train", "bus", "voiture") if mode not in trajet["attendu"]]
+        absents = [mode for mode in modes.identifiants_actifs() if mode not in trajet["attendu"]]
         for mode in absents:
             print(f"  sans {mode} : {trajet['sans_option'].get(mode)}")
         for mode, valeurs in trajet["attendu"].items():

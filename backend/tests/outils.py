@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
+from backend import modes
 from backend.adaptateurs import commun
 
 PARIS = [2.3522, 48.8566]
@@ -23,6 +24,17 @@ def ville_geocodee(identifiant, ville, region, pays, point):
         "geometry": {"coordinates": point},
         "properties": {"gid": identifiant, "name": ville, "region": region, "country": pays},
     }
+
+
+def couper_marche_et_velo(monkeypatch):
+    """Fait comme si la marche et le vélo étaient inactifs dans modes.json.
+
+    Les tests écrits pour les quatre premiers modes (avion, train, car, voiture) gardent
+    ainsi leurs valeurs attendues. La marche et le vélo ont leurs propres tests
+    (test_marche_velo.py), qui tournent avec les six modes.
+    """
+    liste = [{**mode, "actif": mode["actif"] and mode["id"] not in ("marche", "velo")} for mode in modes.charger_modes()]
+    monkeypatch.setattr(modes, "charger_modes", lambda: liste)
 
 
 class TestAdaptateur(unittest.TestCase):

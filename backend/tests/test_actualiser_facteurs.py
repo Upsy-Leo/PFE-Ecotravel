@@ -27,9 +27,10 @@ AVION = {1000: ("Avion trajet court", 224.2, 123.2), 2000: ("Avion trajet moyen"
 
 
 def fausse_api(km, sans_trainees):
-    """Ce que répond l'API pour nos quatre modes : {identifiant: (nom, g par km)}."""
+    """Ce que répond l'API pour nos six modes : {identifiant: (nom, g par km)}."""
     nom, avec, sans = AVION[km]
-    return {1: (nom, sans if sans_trainees else avec), 2: ("TGV", 2.3), 6: ("Autocar thermique", 33.14), 4: ("Voiture thermique", 110.56)}
+    return {1: (nom, sans if sans_trainees else avec), 2: ("TGV", 2.3), 6: ("Autocar thermique", 33.14), 4: ("Voiture thermique", 110.56),
+            7: ("Vélo mécanique", 0.0), 30: ("Marche", 0.0)}
 
 
 class TestActualiser(unittest.TestCase):
@@ -46,6 +47,8 @@ class TestActualiser(unittest.TestCase):
         self.assertEqual(nouveaux["modes"]["train"]["tranches"][0]["facteur_g_pkm"], 2.3)
         self.assertEqual(nouveaux["modes"]["bus"]["tranches"][0]["facteur_g_pkm"], 33.14)
         self.assertEqual(nouveaux["modes"]["voiture"]["tranches"][0]["facteur_g_pkm"], 110.56)
+        self.assertEqual(nouveaux["modes"]["velo"]["tranches"][0]["facteur_g_pkm"], 0.0)
+        self.assertEqual(nouveaux["modes"]["marche"]["tranches"][0]["facteur_g_pkm"], 0.0)
         # La date de récupération est écrite dans le relevé et dans la source de chaque mode.
         self.assertEqual(nouveaux["releve"]["date"], "2099-01-15")
         self.assertEqual(nouveaux["releve"]["source"], "API Impact CO2 (ADEME)")
@@ -128,13 +131,13 @@ class TestFichierLocal(unittest.TestCase):
 
     def test_la_date_est_dans_la_source_de_chaque_calcul(self):
         date = releve_des_facteurs()["date"]
-        for mode in ("avion", "train", "bus", "voiture"):
+        for mode in FACTEURS["modes"]:
             with self.subTest(mode=mode):
                 self.assertIn(f"récupéré le {date}", calculer_co2(mode, 430).source)
 
     def test_chaque_mode_a_son_identifiant_impact_co2(self):
         identifiants = {mode: infos["id_impact_co2"] for mode, infos in FACTEURS["modes"].items()}
-        self.assertEqual(identifiants, {"avion": 1, "train": 2, "bus": 6, "voiture": 4})
+        self.assertEqual(identifiants, {"avion": 1, "train": 2, "bus": 6, "voiture": 4, "velo": 7, "marche": 30})
 
 
 if __name__ == "__main__":

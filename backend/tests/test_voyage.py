@@ -3,10 +3,18 @@
 import json
 import unittest
 
+import pytest
+
 from backend import serveur, voyage
 from backend.comparateur import ErreurDemande, comparer_voyage
-from backend.tests.outils import LYON, PARIS, TestAdaptateur
+from backend.tests.outils import LYON, PARIS, TestAdaptateur, couper_marche_et_velo
 from backend.tests.test_comparateur import CLES, DATE, fausses_sources
+
+
+@pytest.fixture(autouse=True)
+def quatre_premiers_modes(monkeypatch):
+    """Ces tests portent sur l'avion, le train, le car et la voiture (voir outils.couper_marche_et_velo)."""
+    couper_marche_et_velo(monkeypatch)
 
 MARSEILLE = [5.3698, 43.2965]
 BUDGET_ESSAI = {"valeur_kg_par_an": 2000, "source": "Source d'essai"}
@@ -59,6 +67,23 @@ class TestTotaliser(unittest.TestCase):
         self.assertEqual((total["niveau"], total["niveau_libelle"]), ("B", "faible"))
         # 150 kg sur 970 km = 155 g/km : niveau D.
         self.assertEqual(voyage.totaliser([AVION_1, VOITURE_2], attente_min=60, budget=None)["niveau"], "D")
+
+    def test_distance_totale_nulle_pas_de_division_par_zero(self):
+        # Départ et arrivée au même endroit : avant la correction, ZeroDivisionError.
+        sur_place = {**TRAIN_1, "distance_km": 0, "co2_kg": 0.0, "incertitude": [0.0, 0.0], "duree_min": 0}
+        total = voyage.totaliser([sur_place], attente_min=60, budget=None)
+        self.assertEqual((total["distance_km"], total["co2_kg"], total["intensite_g_pkm"]), (0, 0.0, 0.0))
+        self.assertEqual(total["niveau"], "A")
+
+    def test_option_gratuite_et_sans_emission_dans_un_voyage(self):
+        gratuit = {**TRAIN_1, "prix_min": 0, "prix_max": 0, "co2_kg": 0.0, "intensite_g_pkm": 0.0, "incertitude": [0.0, 0.0]}
+        seul = voyage.totaliser([gratuit], attente_min=60, budget=BUDGET_ESSAI)
+        self.assertEqual((seul["prix_min"], seul["prix_max"], seul["co2_kg"], seul["niveau"]), (0, 0, 0.0, "A"))
+        self.assertEqual(seul["part_budget_pct"], 0.0)
+        # Avec un autre segment : les valeurs s'additionnent normalement.
+        total = voyage.totaliser([gratuit, BUS_2], attente_min=60, budget=None)
+        self.assertEqual((total["prix_min"], total["prix_max"]), (BUS_2["prix_min"], BUS_2["prix_max"]))
+        self.assertAlmostEqual(total["co2_kg"], BUS_2["co2_kg"])
 
     def test_pas_de_fourchette_si_un_segment_n_en_a_pas(self):
         sans = {**BUS_2, "incertitude": None}
