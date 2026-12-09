@@ -194,14 +194,14 @@
           <tbody id="tableau-controle"><tr><td colspan="6">Chargement…</td></tr></tbody>
         </table>
       </div>
-      <p>« Pas d'option » signifie que le site ne propose pas ce mode sur ce trajet : la source n'a trouvé aucun trajet ce jour-là, il n'y a pas de route, ou pas d'aéroport distinct à proximité des deux villes.</p>
+      <p>« Pas d'option » signifie que le site ne propose pas ce mode sur ce trajet : la source n'a trouvé aucun trajet ce jour-là, il n'y a pas de route, pas d'aéroport distinct à proximité des deux villes, ou aucun vol connu entre leurs aéroports.</p>
 
       <h2 id="exclusions">Ce qui n'est pas compté</h2>
       <p>Les traînées de condensation de l'avion, elles, <strong>sont comptées</strong> : voir <a href="#ecart">la méthode retenue pour l'avion</a>.</p>
       <ul class="liste">
         <li><strong>La fabrication</strong> des véhicules et la construction des infrastructures.</li>
         <li><strong>L'hébergement</strong> et les activités sur place.</li>
-        <li><strong>Les trajets d'approche</strong> : aller à l'aéroport ou en revenir est compté dans la durée de l'avion (un forfait), mais ni dans son prix ni dans son CO₂.</li>
+        <li><strong>Les trajets d'approche</strong> : aller à l'aéroport ou en revenir est compté dans la durée de l'avion (temps de trajet en voiture), mais ni dans son prix ni dans son CO₂.</li>
         <li><strong>Le retour</strong> : tout est calculé pour un aller simple.</li>
         <li><strong>Le covoiturage</strong> : la voiture est comptée avec une seule personne à bord, qui paie tout et porte toutes les émissions.</li>
         <li>Pour la voiture : l'usure, l'assurance, le stationnement. Pour l'avion : les bagages en soute.</li>
@@ -213,9 +213,9 @@
         <li><strong>Une seule date pour tout le voyage</strong>, et une attente forfaitaire entre deux segments.</li>
         <li><strong>La date</strong> ne sert qu'à la durée en train et en car. Les horaires ne sont publiés qu'environ 28 jours à l'avance (mesuré le 9 décembre 2026 sur Paris–Lyon). Pour une date plus lointaine, le site relève la durée sur le même jour de la semaine, à une date plus proche, et le dit sur l'option : « Horaires pas encore publiés ».</li>
         <li><strong>Train proposé d'après la grille SNCF.</strong> Quand la source des horaires ne trouve aucun train entre deux villes de France alors que la grille des tarifs SNCF contient cette liaison, le train est proposé avec une durée estimée par barème et la mention « Liaison existante selon la grille SNCF, horaires non trouvés ». La grille ne dit pas si un train circule ce jour-là.</li>
-        <li><strong>Vol direct non vérifié</strong> : aucune de nos sources ne dit si un vol direct relie deux aéroports. La durée et le prix de l'avion sont ceux d'un vol direct ; avec une escale, il faut compter davantage. La carte « Avion » le rappelle.</li>
-        <li><strong>Le choix des aéroports</strong> : le grand aéroport le plus proche de chaque ville, à moins de 100 km. Il ne sert qu'à mesurer la distance du vol.</li>
-        <li><strong>Le trajet vers l'aéroport</strong> est le même forfait pour tous les aéroports, qu'ils soient à 15 ou à 70 km de la ville.</li>
+        <li><strong>Vol direct non vérifié</strong> : aucune de nos sources ne dit si un vol direct relie deux aéroports. La durée et le prix de l'avion sont ceux d'un vol direct ; avec une escale, il faut compter davantage. La carte « Avion » le rappelle, nomme les deux aéroports et donne un lien vers Google Flights pour vérifier (le lien ouvre un autre site, dans un nouvel onglet). Quand l'un des aéroports est de taille moyenne, la carte dit « Peu de lignes depuis cet aéroport : vol à vérifier ». Quand la valeur du Travel Impact Model est très élevée pour la distance (plus du double du facteur ADEME sans traînées, seuil à valider), elle dit « Probablement avec escale ».</li>
+        <li><strong>Le choix des aéroports</strong> : jusqu'à trois aéroports, grands ou moyens, à moins de 100 km de chaque ville ; seulement les grands pour un vol de plus de 3 000 km (valeurs à valider). Le site écarte les paires d'aéroports pour lesquelles le Travel Impact Model n'a aucune estimation, puis garde celle qui est la plus proche des deux villes. S'il n'en reste aucune, l'avion n'est pas proposé. <strong>Limite :</strong> le Travel Impact Model répond aussi pour des aéroports voisins (à moins de 150 km) ; la paire retenue n'est donc pas toujours celle d'où partent réellement les vols (Paris–New York ressort avec Orly et LaGuardia). À l'inverse, un vol qui existe peut manquer si cette source ne le connaît pas.</li>
+        <li><strong>Le trajet vers l'aéroport</strong> est le temps en voiture donné par OpenRouteService entre le centre de la ville et l'aéroport, sans embouteillage ni stationnement. Si cette source ne répond pas, un forfait le remplace, le même pour tous les aéroports.</li>
         <li><strong>Le train hors de France</strong> : le facteur d'émission est celui d'un TGV français, et le prix vient du barème. Les deux peuvent être loin de la réalité à l'étranger.</li>
         <li><strong>Les barèmes</strong> de durée et de prix sont calés sur très peu de trajets (souvent le seul Paris–Lyon).</li>
         <li><strong>En cas de panne d'une source</strong>, le barème peut proposer un train ou un car là où il n'en existe pas : il ne sait pas si le trajet est réellement desservi.</li>

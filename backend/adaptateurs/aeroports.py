@@ -9,22 +9,32 @@ Source : OurAirports, airports.csv (domaine public), téléchargé le 2026-11-12
 réduit par scripts/preparer_aeroports.py aux grands et moyens aéroports ayant des
 vols réguliers et un code IATA.
 
-Hypothèses (à valider en équipe) :
+Règle (réglages dans donnees/disponibilites.json, « avion », à valider en équipe) :
 - un aéroport dessert une ville s'il est à moins de 100 km à vol d'oiseau ;
-- on préfère les grands aéroports ; les moyens ne servent que s'il n'y a aucun grand ;
-- on garde les 2 plus proches. Le fichier ne dit pas lequel a le plus de vols.
+- on garde les 3 plus proches, grands ou moyens : l'aéroport d'Ajaccio (moyen, à 5 km)
+  passe avant celui de Figari (grand, à 56 km) ;
+- pour un long vol (plus de 3 000 km), on ne garde que les grands : c'est le
+  comparateur qui le demande, avec « grands_seulement ».
+Le fichier ne dit ni quel aéroport a le plus de vols, ni vers où l'on peut voler :
+c'est le Travel Impact Model qui sert ensuite à écarter les paires sans vol connu.
 """
 
 import csv
 import functools
+import json
 
 from backend.adaptateurs import commun
 
 FICHIER_AEROPORTS = commun.DOSSIER_BACKEND / "donnees" / "aeroports.csv"
 SOURCE = "OurAirports (domaine public)"
 
-RAYON_KM = 100
-NOMBRE_MAX = 2
+FICHIER_REGLAGES = commun.DOSSIER_BACKEND / "donnees" / "disponibilites.json"
+
+
+def charger_reglages(chemin=FICHIER_REGLAGES):
+    """Lit les réglages de l'avion (donnees/disponibilites.json, « à valider »)."""
+    with open(chemin, encoding="utf-8") as fichier:
+        return json.load(fichier)["avion"]
 
 
 # functools.cache : le fichier n'est lu qu'une fois, puis gardé en mémoire.
@@ -42,17 +52,20 @@ def charger_aeroports(chemin=FICHIER_AEROPORTS):
         ]
 
 
-def aeroports_proches(point, chemin=FICHIER_AEROPORTS):
+def aeroports_proches(point, grands_seulement=False, chemin=FICHIER_AEROPORTS):
     """Renvoie les aéroports qui desservent un point [longitude, latitude], du plus proche au plus loin.
+
+    grands_seulement  ne garder que les grands aéroports (pour un long vol)
 
     Chaque aéroport est un dictionnaire {"iata", "nom", "grand", "point", "eloignement_km"}.
     La liste est vide s'il n'y a aucun aéroport à moins de 100 km.
     """
+    reglages = charger_reglages()
     proches = []
     for aeroport in charger_aeroports(chemin):
+        if grands_seulement and not aeroport["grand"]:
+            continue
         eloignement_km = commun.distance_vol_oiseau_km(point, aeroport["point"])
-        if eloignement_km <= RAYON_KM:
+        if eloignement_km <= reglages["rayon_km"]:
             proches.append({**aeroport, "eloignement_km": eloignement_km})
-    grands = [aeroport for aeroport in proches if aeroport["grand"]]
-    retenus = grands or proches
-    return sorted(retenus, key=lambda aeroport: aeroport["eloignement_km"])[:NOMBRE_MAX]
+    return sorted(proches, key=lambda aeroport: aeroport["eloignement_km"])[: reglages["nombre_max"]]

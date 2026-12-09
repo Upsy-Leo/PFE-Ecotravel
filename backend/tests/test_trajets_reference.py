@@ -70,6 +70,10 @@ def sources_du_releve(releve):
     """Sources simulées qui redonnent ce qu'elles ont répondu le jour du relevé."""
 
     def sources(url, corps=None, entetes=None):
+        if "directions" in url and "radiuses" in corps:
+            # Trajet entre une ville et son aéroport : le plus petit rayon est celui de la ville.
+            sens = "depart" if corps["radiuses"][0] < corps["radiuses"][1] else "arrivee"
+            return {"routes": [{"summary": {"distance": 0.0, "duration": releve["avion"]["acces_min"][sens] * 60}}]}
         if "directions" in url:
             if releve["voiture"] is None:  # vraie forme du refus « pas de route »
                 raise commun.ErreurSource("HTTP 404", corps='{"error":{"code":2009}}', code=404)
@@ -81,7 +85,12 @@ def sources_du_releve(releve):
                 return {"itineraries": []}
             return {"itineraries": [{"duration": releve[mode]["duree_min"] * 60, "legs": [{"mode": etape}]}]}
         if "travelimpactmodel" in url:
-            return {"typicalFlightEmissions": [{}]}  # valeur indicative : hors de ce contrôle
+            # Une réponse par paire demandée : avec une valeur si le relevé connaît ce vol.
+            connus = releve["avion"]["vols_connus_g"]
+            return {"typicalFlightEmissions": [
+                {"emissionsGramsPerPax": {"economy": connus[paire]}} if paire in connus else {}
+                for paire in (f"{trajet['origin']}-{trajet['destination']}" for trajet in corps["markets"])
+            ]}
         raise commun.ErreurSource("Appel inattendu : les villes ont déjà leur position.")
 
     return sources
@@ -122,6 +131,9 @@ class TestTrajetsTousModes(TestAdaptateur):
                 attendu = trajet["attendu"][option["mode"]]
                 with self.subTest(trajet=trajet["nom"], mode=option["mode"]):
                     self.assertEqual(option["niveau"], attendu["niveau"])
+                    if option["mode"] == "avion":
+                        retenus = "-".join(aeroport["iata"] for aeroport in option["aeroports"])
+                        self.assertEqual(retenus, attendu["aeroports"])
                     for champ in ("distance_km", "duree_min", "co2_kg", "prix_min", "prix_max"):
                         # Au moins 1 d'écart toléré : les valeurs du fichier sont arrondies.
                         marge = max(attendu[champ] * tolerance, 1)

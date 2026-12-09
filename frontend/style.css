@@ -266,6 +266,13 @@ h4 { color: var(--foret); font-weight: 800; font-size: 1.125rem; line-height: 1.
 .visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Sources : dépliables, pour ne pas noyer la carte. */
+/* Carte « Avion » : aéroports retenus et lien de vérification. */
+.aeroports { font-size: 0.875rem; margin: 0.75rem 0; }
+.aeroports-titre { font-weight: 700; margin: 0 0 0.25rem; }
+.aeroports ul { margin: 0; padding-left: 1.1rem; }
+.aeroports li { margin: 0.2rem 0; overflow-wrap: anywhere; }
+.aeroports p:last-child { margin: 0.5rem 0 0; }
+.aeroports a { display: inline-block; padding: 0.35rem 0; }
 .sources { margin-top: 1rem; border-top: 1px solid var(--filet); padding-top: 0.5rem; }
 .sources summary { cursor: pointer; font-weight: 700; color: var(--foret); padding: 0.6rem 0; min-height: 2.75rem; }
 .sources dl { margin: 0; font-size: 0.875rem; }

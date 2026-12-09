@@ -10,7 +10,9 @@ valeurs attendues, en interrogeant les sources en réel (clés du fichier .env).
 
 Pour chaque trajet de la partie « tous_modes » du fichier, il enregistre :
 - « releve »  : ce que les sources ont répondu (distance et durée en voiture, durée en
-                train et en car ; null si la source dit qu'il n'y a pas de trajet) ;
+                train et en car ; null si la source dit qu'il n'y a pas de trajet).
+                Pour l'avion : les paires d'aéroports que le Travel Impact Model connaît,
+                avec sa valeur en grammes, et le temps de trajet ville-aéroport ;
 - « attendu » : ce que le site en déduit pour chaque mode proposé (distance, durée,
                 prix, CO2, niveau) ;
 - « ordre_co2 » : les modes, du moins au plus émetteur.
@@ -30,12 +32,42 @@ from pathlib import Path
 RACINE = Path(__file__).parent.parent
 sys.path.insert(0, str(RACINE))
 
+from backend.adaptateurs import aeroports, tim  # noqa: E402
 from backend.comparateur import comparer  # noqa: E402
 from backend.serveur import lire_env  # noqa: E402
 
 FICHIER = RACINE / "backend" / "donnees" / "trajets_reference.json"
 # Pour chaque mode, la valeur qui vient d'une source en direct.
 VALEUR_RELEVEE = {"voiture": "distance", "train": "duree", "bus": "duree"}
+
+
+def relever_avion(trajet, option, cles):
+    """Ce que les sources ont répondu pour l'avion : vols connus et temps vers l'aéroport.
+
+    On interroge le Travel Impact Model sur toutes les paires d'aéroports proches des deux
+    villes (le site vient de le faire : presque tout sort du cache).
+    """
+    a = [trajet["depart"]["lon"], trajet["depart"]["lat"]]
+    b = [trajet["arrivee"]["lon"], trajet["arrivee"]["lat"]]
+    paires = [
+        (origine["iata"], destination["iata"])
+        for origine in aeroports.aeroports_proches(a) for destination in aeroports.aeroports_proches(b)
+        if origine["iata"] != destination["iata"]
+    ]
+    connus = {}
+    if paires:
+        for (origine, destination), (etat, grammes, _) in tim.emissions_des_paires(paires, cles.get("TIM_API_Key", "")).items():
+            if etat == "panne":
+                raise SystemExit(f"{trajet['nom']} : le Travel Impact Model est en panne. Rien n'est écrit.")
+            if etat == "connu":
+                connus[f"{origine}-{destination}"] = grammes
+    releve = {"vols_connus_g": connus, "acces_min": None}
+    if option is not None:
+        depart, arrivee = option["aeroports"]
+        if depart["acces_min"] is None or arrivee["acces_min"] is None:
+            raise SystemExit(f"{trajet['nom']} : pas de temps de trajet vers l'aéroport (OpenRouteService). Rien n'est écrit.")
+        releve["acces_min"] = {"depart": round(depart["acces_min"], 1), "arrivee": round(arrivee["acces_min"], 1)}
+    return releve
 
 
 def relever(trajet, date, cles):
@@ -59,6 +91,8 @@ def relever(trajet, date, cles):
         if mode == "voiture":
             releve[mode]["distance_km"] = round(option["distance_km"], 1)
 
+    releve["avion"] = relever_avion(trajet, options.get("avion"), cles)
+
     attendu = {
         mode: {
             "distance_km": round(option["distance_km"], 1),
@@ -70,6 +104,8 @@ def relever(trajet, date, cles):
         }
         for mode, option in options.items()
     }
+    if "avion" in options:
+        attendu["avion"]["aeroports"] = "-".join(aeroport["iata"] for aeroport in options["avion"]["aeroports"])
     ordre = sorted(options, key=lambda mode: options[mode]["co2_kg"])
     return releve, attendu, ordre
 
@@ -90,7 +126,8 @@ def main():
         print(f"{trajet['nom']} ({trajet['categorie']})")
         for mode, valeurs in trajet["attendu"].items():
             print(f"  {mode:8} {valeurs['distance_km']:8.0f} km {valeurs['duree_min']:6d} min "
-                  f"{valeurs['co2_kg']:9.1f} kg  niveau {valeurs['niveau']}")
+                  f"{valeurs['co2_kg']:9.1f} kg  niveau {valeurs['niveau']}"
+                  + (f"  {valeurs['aeroports']}" if "aeroports" in valeurs else ""))
         absents = [mode for mode in ("avion", "train", "bus", "voiture") if mode not in trajet["attendu"]]
         if absents:
             print(f"  sans option : {', '.join(absents)}")

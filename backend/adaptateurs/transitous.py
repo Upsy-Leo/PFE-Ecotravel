@@ -35,6 +35,8 @@ barème (vol d'oiseau × coefficient de détour).
 """
 
 import json
+import threading
+import time
 import urllib.parse
 from dataclasses import dataclass
 from datetime import date as Date
@@ -87,6 +89,25 @@ def charger_reglages(chemin=FICHIER_REGLAGES):
         return json.load(fichier)["transitous"]
 
 
+# Transitous refuse les demandes trop nombreuses en même temps (constaté le 2026-12-10 :
+# la quatrième demande simultanée reçoit « 429 Too Many Requests »). Tout le serveur
+# passe donc par ce guichet, qui n'en laisse partir que quelques-unes à la fois.
+_GUICHET = threading.BoundedSemaphore(charger_reglages()["appels_simultanes_max"])
+CODE_TROP_DE_DEMANDES = 429
+
+
+def _appeler(url, entetes, attente_s):
+    """Appelle Transitous en passant par le guichet. Après un refus 429, attend et réessaie une fois."""
+    with _GUICHET:
+        try:
+            return commun.appeler_json(url, entetes=entetes)
+        except commun.ErreurSource as erreur:
+            if erreur.code != CODE_TROP_DE_DEMANDES:
+                raise
+            time.sleep(attente_s)
+            return commun.appeler_json(url, entetes=entetes)
+
+
 def aujourdhui():
     """Date du jour. Dans une fonction à part pour que les tests puissent la fixer."""
     return Date.today()
@@ -103,6 +124,8 @@ def date_de_reference(date, reglages=None, jour_actuel=None):
 
     C'est le même jour de la semaine (un vendredi pour un vendredi), le plus lointain
     possible tout en restant à « marge_jours » de la fin de l'horizon.
+    Un jour férié a des horaires réduits : s'il tombe sur cette date, on recule encore
+    d'une semaine, tant qu'il reste une date à venir (liste « jours_feries » des réglages).
     Renvoie None si « date » est dans l'horizon : il n'y a rien à remplacer.
     """
     reglages = reglages or charger_reglages()
@@ -113,7 +136,15 @@ def date_de_reference(date, reglages=None, jour_actuel=None):
     limite = jour_actuel + timedelta(days=reglages["horizon_jours"] - reglages["marge_jours"])
     # On recule de semaine en semaine : (écart en jours) arrondi à la semaine supérieure.
     semaines = -(-(jour - limite).days // 7)
-    return (jour - timedelta(weeks=semaines)).isoformat()
+    premiere = jour - timedelta(weeks=semaines)
+    feries = set(reglages.get("jours_feries", []))
+    candidate = premiere
+    while candidate > jour_actuel:
+        if candidate.isoformat() not in feries:
+            return candidate.isoformat()
+        candidate -= timedelta(weeks=1)
+    # Toutes les dates possibles sont fériées : on garde la première, faute de mieux.
+    return premiere.isoformat()
 
 
 def option_train(depart, arrivee, contact, date=None):
@@ -225,8 +256,9 @@ def _interroger(mode, depart, arrivee, contact, date, reglages):
             "maxPreTransitTime": approche_s,
             "maxPostTransitTime": approche_s,
         })
-        reponse = commun.appeler_json(
-            f"{URL}?{parametres}", entetes={"User-Agent": f"comparateur-itineraires-pfe ({contact})"}
+        reponse = _appeler(
+            f"{URL}?{parametres}", {"User-Agent": f"comparateur-itineraires-pfe ({contact})"},
+            reglages["attente_apres_refus_s"],
         )
         try:
             return _lire_trajet(reponse, mode, date, reglages)

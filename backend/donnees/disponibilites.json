@@ -8,12 +8,35 @@
     "marge_note": "Au-delà de l'horizon, la durée est relevée sur le même jour de la semaine, à la date la plus lointaine qui reste à au moins « marge_jours » de la fin de l'horizon. NON VÉRIFIÉ : 3 jours est un choix de prudence, sans mesure.",
     "ecart_des_horaires_partiels": 0.05,
     "ecart_note": "Au-delà de l'horizon, Transitous a parfois une partie des horaires seulement (CONSTATÉ le 2026-12-09 : Paris-Lyon à J+30 en 2 h 51, sans les TGV, contre 2 h 21 à J+7). Si le jour demandé donne un trajet plus lent de plus de 5 % que la date de référence, c'est la date de référence qui est retenue. NON VÉRIFIÉ : 5 % est un choix sans mesure.",
+    "appels_simultanes_max": 2,
+    "attente_apres_refus_s": 2,
+    "appels_note": "Transitous refuse les demandes trop nombreuses en même temps. CONSTATÉ le 2026-12-10 : sur quatre demandes simultanées, la quatrième reçoit « 429 Too Many Requests ». Le serveur n'en envoie donc que 2 à la fois (lu au démarrage du serveur) ; après un refus, il attend 2 secondes et réessaie une fois. La limite exacte de Transitous n'est pas documentée : NON VÉRIFIÉE.",
     "debut_de_journee_utc": "00:00",
     "fenetre_heures": 24,
     "fenetre_note": "Départs regardés : toute la journée, de 0 h à 24 h en temps universel (soit 1 h à 1 h le lendemain, heure de Paris en hiver). Avant : 5 h à 17 h.",
     "approche_max_min": 45,
     "approche_note": "Temps maximum pour rejoindre le premier arrêt et pour quitter le dernier (paramètres maxPreTransitTime et maxPostTransitTime de l'API MOTIS v6, 15 min par défaut). ESSAI du 2026-12-09 : avec 15 min, aucun train depuis un point de Madrid situé à 19 min à pied du premier arrêt ; avec 45 min, le train est trouvé. Le serveur de Transitous plafonne cette valeur (plafond non connu).",
     "part_minimale_du_mode": 0.5,
-    "part_note": "Un itinéraire n'est appelé « train » (ou « car ») que si plus de cette part de son temps passé dans des véhicules l'est en train (ou en car). La marche et les attentes ne comptent pas. NON VÉRIFIÉ : seuil choisi sans mesure."
+    "part_note": "Un itinéraire n'est appelé « train » (ou « car ») que si plus de cette part de son temps passé dans des véhicules l'est en train (ou en car). La marche et les attentes ne comptent pas. NON VÉRIFIÉ : seuil choisi sans mesure.",
+    "jours_feries": [
+      "2026-12-25",
+      "2027-01-01", "2027-03-29", "2027-05-01", "2027-05-06", "2027-05-08", "2027-05-17",
+      "2027-07-14", "2027-08-15", "2027-11-01", "2027-11-11", "2027-12-25"
+    ],
+    "jours_feries_note": "Jours fériés de France métropolitaine, de décembre 2026 à décembre 2027 (lundi de Pâques le 29 mars, Ascension le 6 mai, lundi de Pentecôte le 17 mai 2027). Au-delà de l'horizon, la date de référence évite ces jours quand une autre date du même jour de la semaine existe. Liste ÉCRITE À LA MAIN, à vérifier et à prolonger chaque année ; les jours fériés des autres pays n'y sont pas."
+  },
+  "avion": {
+    "rayon_km": 100,
+    "rayon_note": "Un aéroport dessert une ville s'il est à moins de 100 km à vol d'oiseau. NON VÉRIFIÉ : convention de départ.",
+    "nombre_max": 3,
+    "nombre_note": "On regarde les 3 aéroports les plus proches de chaque ville, grands ou moyens (classement d'OurAirports).",
+    "grands_seulement_au_dela_km": 3000,
+    "grands_note": "Si les deux villes sont à plus de 3 000 km l'une de l'autre, seuls les grands aéroports sont regardés. NON VÉRIFIÉ : seuil choisi sans mesure.",
+    "rapport_escale": 2.0,
+    "rapport_note": "Si la valeur du Travel Impact Model, ramenée au kilomètre, dépasse 2 fois le facteur ADEME sans les traînées, le vol est dit « probablement avec escale ». CALÉ sur le relevé du 2026-12-09 : Lyon-Turin 3,5 ; Brest-Nice 2,0 ; Paris-Lyon 1,5 ; Paris-Barcelone 0,9 ; Paris-Bangkok 0,8. Seuil à valider.",
+    "rayon_route_ville_m": 350,
+    "rayon_route_aeroport_m": 2000,
+    "rayon_route_note": "Distance maximale à laquelle OpenRouteService cherche une route autour d'un point (paramètre « radiuses »). 350 m est sa valeur par défaut. Pour un aéroport, 2 000 m : sa position dans le fichier est souvent au milieu des pistes. ESSAI du 2026-12-10 : avec 350 m, refus pour Lyon, Marseille, Nice, Barcelone et LaGuardia ; avec 2 000 m, tous répondent.",
+    "acces_note": "Le trajet entre la ville et l'aéroport est celui d'OpenRouteService EN VOITURE, sans embouteillage, sans stationnement ni attente. Si OpenRouteService ne répond pas, le forfait de bareme.json (temps_acces_aeroport_min) le remplace."
   }
 }

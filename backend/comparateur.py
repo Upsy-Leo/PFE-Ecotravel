@@ -173,10 +173,7 @@ def _comparer_segment(lieu_depart, lieu_arrivee, date, cles):
     # Pour chaque mode : la fonction qui cherche l'option. Elle renvoie l'option (ou None
     # s'il n'y en a pas) et la raison à afficher dans ce cas.
     recherches = {
-        "avion": lambda: (
-            _option_avion(a, b, cles.get("TIM_API_Key", "")),
-            "Pas d'aéroport à moins de 100 km d'une des deux villes, ou même aéroport pour les deux.",
-        ),
+        "avion": lambda: _option_avion(a, b, cles, date),
         "train": chercher_train,
         "bus": chercher_car,
         "voiture": lambda: (
@@ -184,15 +181,21 @@ def _comparer_segment(lieu_depart, lieu_arrivee, date, cles):
             "Pas d'itinéraire routier proposé par OpenRouteService (mer à traverser ou trajet de plus de 6 000 km).",
         ),
     }
-    trouvees = {}
-    for mode, chercher in recherches.items():
+
+    def chercher_sans_planter(chercher):
         try:
-            trouvees[mode] = chercher()
+            return chercher()
         except Exception:
             # Une erreur imprévue sur un mode ne doit pas faire perdre les trois autres :
             # le détail va dans la console du serveur, et le site dit que ce mode manque.
             traceback.print_exc()
-            trouvees[mode] = (None, "Ce mode n'a pas pu être calculé (erreur interne, détail dans la console du serveur).")
+            return None, "Ce mode n'a pas pu être calculé (erreur interne, détail dans la console du serveur)."
+
+    # Les quatre modes sont cherchés en même temps : chacun attend surtout la réponse
+    # d'une source différente, et les interroger l'un après l'autre additionnait les attentes.
+    with ThreadPoolExecutor(max_workers=len(recherches)) as groupe:
+        resultats = list(groupe.map(chercher_sans_planter, recherches.values()))
+    trouvees = dict(zip(recherches, resultats))  # même ordre que « recherches »
     options = [dataclasses.asdict(option) for option, _ in trouvees.values() if option is not None]
     return {
         "depart": lieu_depart,
@@ -256,24 +259,65 @@ def _situer(ville, cle_ors, point):
     return None, lieux
 
 
-def _option_avion(a, b, cle_tim):
-    """Renvoie l'option avion, ou None s'il n'y a pas de vol à proposer (pas d'aéroport
-    à moins de 100 km d'une des deux villes, ou le même aéroport pour les deux).
+def _option_avion(a, b, cles, date):
+    """Cherche l'option avion entre deux points. Renvoie (option, raison) : l'option, ou None et pourquoi.
 
-    On retient l'aéroport le plus proche de chaque ville (Orly pour Paris). Ce choix
-    ne sert qu'à mesurer la distance du vol : aucune de nos sources ne dit entre quels
-    aéroports un vol direct existe, et l'option le signale (voir tim.REMARQUE_VOL_DIRECT).
+    1. Les aéroports proches de chaque ville (jusqu'à 3 ; les grands seulement pour un long vol).
+    2. Parmi toutes les paires, on écarte celles pour lesquelles le Travel Impact Model
+       répond qu'il n'a aucune estimation : c'est l'indice qu'aucun vol ne les relie.
+    3. On garde la paire dont les aéroports sont les plus proches des deux villes.
+    4. Pour cette paire seulement, on demande à OpenRouteService le temps de trajet
+       entre chaque ville et son aéroport.
+    Aucune de nos sources ne dit si un vol DIRECT existe : l'option le signale.
     """
-    paires = [
-        (origine, destination)
-        for origine in aeroports.aeroports_proches(a)
-        for destination in aeroports.aeroports_proches(b)
-        if origine["iata"] != destination["iata"]
-    ]
+    reglages = aeroports.charger_reglages()
+    long_vol = commun.distance_vol_oiseau_km(a, b) > reglages["grands_seulement_au_dela_km"]
+    departs = aeroports.aeroports_proches(a, grands_seulement=long_vol)
+    arrivees = aeroports.aeroports_proches(b, grands_seulement=long_vol)
+    sorte = "grand aéroport" if long_vol else "aéroport"
+    if not departs or not arrivees:
+        return None, f"Pas d'{sorte} à moins de {reglages['rayon_km']} km d'une des deux villes."
+    paires = [(origine, destination) for origine in departs for destination in arrivees if origine["iata"] != destination["iata"]]
     if not paires:
-        return None
-    origine, destination = min(
-        paires, key=lambda paire: paire[0]["eloignement_km"] + paire[1]["eloignement_km"]
+        return None, "Les deux villes ont le même aéroport."
+    # Les plus proches des villes d'abord.
+    paires.sort(key=lambda paire: paire[0]["eloignement_km"] + paire[1]["eloignement_km"])
+
+    emissions = tim.emissions_des_paires([(origine["iata"], destination["iata"]) for origine, destination in paires], cles.get("TIM_API_Key", ""))
+    possibles = [paire for paire in paires if emissions[(paire[0]["iata"], paire[1]["iata"])][0] != "inconnu"]
+    if not possibles:
+        codes = lambda liste: ", ".join(aeroport["iata"] for aeroport in liste)  # noqa: E731
+        return None, (
+            f"Aucun vol connu du Travel Impact Model entre les aéroports proches de ces deux villes "
+            f"({codes(departs)} au départ ; {codes(arrivees)} à l'arrivée)."
+        )
+    origine, destination = possibles[0]
+    _, grammes, source_tim = emissions[(origine["iata"], destination["iata"])]
+
+    # Temps de trajet réel entre chaque ville et son aéroport, en voiture (gardé en cache
+    # par couple ville-aéroport). Sans réponse, le forfait du barème le remplace.
+    cle_ors = cles.get("ORS_API_Key")
+    rayon_ville, rayon_aeroport = reglages["rayon_route_ville_m"], reglages["rayon_route_aeroport_m"]
+    vers = ors.duree_en_voiture(
+        a, origine["point"], cle_ors, f"acces:{commun.cle_coordonnees(a)}>{origine['iata']}", [rayon_ville, rayon_aeroport]
     )
+    depuis = ors.duree_en_voiture(
+        destination["point"], b, cle_ors, f"acces:{destination['iata']}>{commun.cle_coordonnees(b)}", [rayon_aeroport, rayon_ville]
+    )
+    retenus = [
+        {
+            "iata": aeroport["iata"],
+            "nom": aeroport["nom"],
+            "type": "grand" if aeroport["grand"] else "moyen",
+            "distance_ville_km": aeroport["eloignement_km"],
+            "acces_min": minutes,
+            "acces_source": source or "Forfait du barème (à valider), OpenRouteService indisponible",
+        }
+        for aeroport, (minutes, source) in ((origine, vers), (destination, depuis))
+    ]
     distance_km = commun.distance_vol_oiseau_km(origine["point"], destination["point"])
-    return tim.option_vol(origine["iata"], destination["iata"], distance_km, cle_tim)
+    option = tim.option_vol(
+        origine["iata"], destination["iata"], distance_km, cles.get("TIM_API_Key", ""),
+        emissions=(grammes, source_tim), details={"aeroports": retenus, "date": date},
+    )
+    return option, None

@@ -161,12 +161,22 @@ class TestHorizon(TestAdaptateur):
         remplacement.start()
         self.addCleanup(remplacement.stop)
 
+    def test_la_date_de_reference_evite_les_jours_feries(self):
+        # Vendredi 8 janvier 2027 : le 1er janvier puis le 25 décembre sont fériés, on recule au 18 décembre.
+        self.assertEqual(transitous.date_de_reference("2027-01-08"), "2026-12-18")
+        # Sans liste de jours fériés, on garde la date la plus lointaine.
+        reglages = dict(transitous.charger_reglages(), jours_feries=[])
+        self.assertEqual(transitous.date_de_reference("2027-01-08", reglages), "2027-01-01")
+        # Si toutes les dates à venir sont fériées, on garde la première plutôt que rien.
+        reglages["jours_feries"] = ["2027-01-01", "2026-12-25", "2026-12-18", "2026-12-11"]
+        self.assertEqual(transitous.date_de_reference("2027-01-08", reglages), "2027-01-01")
+
     def test_date_de_reference(self):
         # Horizon 28 jours, marge 3 : on ne regarde pas plus loin que le 3 janvier 2027.
         self.assertIsNone(transitous.date_de_reference("2026-12-16"))  # J+7 : dans l'horizon
         self.assertIsNone(transitous.date_de_reference("2027-01-06"))  # J+28 : encore dedans
         self.assertEqual(transitous.date_de_reference("2027-01-07"), "2026-12-31")  # jeudi -> jeudi
-        self.assertEqual(transitous.date_de_reference("2027-01-08"), "2027-01-01")  # vendredi -> vendredi
+        self.assertEqual(transitous.date_de_reference("2027-01-15"), "2026-12-18")  # vendredi -> vendredi
         self.assertEqual(transitous.date_de_reference("2027-01-23"), "2027-01-02")  # J+45, samedi
         self.assertEqual(transitous.date_de_reference("2027-06-07"), "2026-12-28")  # J+180, lundi
         for jour in ("2027-01-07", "2027-01-23", "2027-06-07", "2099-01-15"):
@@ -176,7 +186,7 @@ class TestHorizon(TestAdaptateur):
             self.assertGreater((reference - self.AUJOURDHUI).days, 18)
 
     def sans_horaires_apres_l_horizon(self, url, corps=None, entetes=None):
-        return REPONSE_TRAIN if "time=2027-01-01" in url else {"itineraries": []}
+        return REPONSE_TRAIN if "time=2026-12-18" in url else {"itineraries": []}
 
     def test_relance_sur_le_meme_jour_de_la_semaine(self):
         faux_appel = self.simuler_sources(self.sans_horaires_apres_l_horizon)
@@ -186,7 +196,7 @@ class TestHorizon(TestAdaptateur):
         self.assertAlmostEqual(recherche.option.duree_min, 140.0)
         self.assertEqual(
             recherche.option.remarques,
-            ["Horaires pas encore publiés pour le 8 janvier 2027. Durée relevée le 1er janvier 2027, même jour de la semaine."],
+            ["Horaires pas encore publiés pour le 8 janvier 2027. Durée relevée le 18 décembre 2026, même jour de la semaine."],
         )
         self.assertEqual(faux_appel.call_count, 2)
         # Dans la foulée, les deux réponses viennent du cache.
@@ -208,12 +218,12 @@ class TestHorizon(TestAdaptateur):
         self.assertEqual(
             recherche.message,
             "Horaires pas encore publiés pour le 8 janvier 2027, et aucun trajet en car trouvé par Transitous "
-            "le 1er janvier 2027 (même jour de la semaine).",
+            "le 18 décembre 2026 (même jour de la semaine).",
         )
 
     def test_panne_pendant_la_relance(self):
         def sources(url, corps=None, entetes=None):
-            if "time=2027-01-01" in url:
+            if "time=2026-12-18" in url:
                 raise transitous.commun.ErreurSource("panne simulée")
             return {"itineraries": []}
 
@@ -235,14 +245,14 @@ class TestHorizon(TestAdaptateur):
     def test_horaires_publies_en_partie(self):
         # Cas réel du 2026-12-09 : à J+30, Paris-Lyon en 171 min (sans les TGV) ; à la date de référence, 141 min.
         def sources(url, corps=None, entetes=None):
-            duree_min = 141 if "time=2027-01-01" in url else 171
+            duree_min = 141 if "time=2026-12-18" in url else 171
             return {"itineraries": [itineraire(duree_min * 60, ["WALK", "HIGHSPEED_RAIL", "WALK"])]}
 
         self.simuler_sources(sources)
         recherche = transitous.chercher("train", PARIS, LYON, "contact@exemple.fr", "2027-01-08")
         self.assertEqual(recherche.situation, transitous.HORAIRES_NON_PUBLIES)
         self.assertAlmostEqual(recherche.option.duree_min, 141.0)
-        self.assertIn("Durée relevée le 1er janvier 2027", recherche.option.remarques[0])
+        self.assertIn("Durée relevée le 18 décembre 2026", recherche.option.remarques[0])
 
     def test_un_depart_d_un_autre_jour_est_ecarte(self):
         # Cas réel du 2026-12-09 : pour le 23 janvier, Transitous renvoyait un car parti le 26.

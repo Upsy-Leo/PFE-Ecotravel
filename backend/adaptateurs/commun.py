@@ -216,8 +216,11 @@ def estimer_duree_min(mode, distance_km):
     return distance_km / charger_bareme()[mode]["vitesse_km_h"] * 60
 
 
-def estimer_duree_avion_min(distance_km):
+def estimer_duree_avion_min(distance_km, acces_depart_min=None, acces_arrivee_min=None):
     """Durée estimée d'un vol direct, temps d'aéroport compris.
+
+    acces_depart_min, acces_arrivee_min  temps de trajet réel entre la ville et l'aéroport,
+    s'il est connu. Sinon, le forfait du barème (« temps_acces_aeroport_min ») le remplace.
 
     durée = trajet ville → aéroport + temps d'aéroport
             + part fixe du vol (roulage, montée, descente) + distance ÷ vitesse de croisière
@@ -228,7 +231,8 @@ def estimer_duree_avion_min(distance_km):
     """
     avion = charger_bareme()["avion"]
     temps_de_vol = avion["temps_decollage_atterrissage_min"] + distance_km / avion["vitesse_km_h"] * 60
-    return 2 * avion["temps_acces_aeroport_min"] + avion["temps_aeroport_min"] + temps_de_vol
+    acces = sum(avion["temps_acces_aeroport_min"] if duree is None else duree for duree in (acces_depart_min, acces_arrivee_min))
+    return acces + avion["temps_aeroport_min"] + temps_de_vol
 
 
 def estimer_prix(mode, distance_km, chemin=FICHIER_BAREME_PRIX):

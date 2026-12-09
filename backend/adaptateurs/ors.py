@@ -165,19 +165,22 @@ def _est_un_refus_sans_route(erreur):
         return False
 
 
-def option_voiture(depart, arrivee, cle):
-    """Renvoie l'Option « voiture » entre deux points [longitude, latitude].
+def _demander_itineraire(depart, arrivee, cle, cle_cache, pannes=None, rayons=None):
+    """Demande un itinéraire en voiture. Renvoie (donnees, date_du_cache), comme commun.avec_repli.
 
-    Renvoie None si OpenRouteService répond qu'il n'y a pas d'itinéraire routier
-    (océan à traverser, ou trajet de plus de 6 000 km). En cas de panne, en
-    revanche, la distance et la durée sont estimées avec le barème.
+    rayons  facultatif : pour chacun des deux points, la distance maximale (en mètres) à
+            laquelle chercher une route. Par défaut, OpenRouteService s'arrête à 350 m.
+
+    donnees  {"route": True, "distance_km", "duree_min"}, ou {"route": False} si
+             OpenRouteService répond qu'il n'y a pas d'itinéraire, ou None en cas de panne.
     """
 
     def appel_direct():
         try:
-            reponse = commun.appeler_json(
-                URL_ITINERAIRE, corps={"coordinates": [depart, arrivee]}, entetes={"Authorization": cle}
-            )
+            corps = {"coordinates": [depart, arrivee]}
+            if rayons:
+                corps["radiuses"] = rayons
+            reponse = commun.appeler_json(URL_ITINERAIRE, corps=corps, entetes={"Authorization": cle})
         except commun.ErreurSource as erreur:
             if _est_un_refus_sans_route(erreur):
                 return {"route": False}  # mis en cache, mais pour peu de temps (voir commun.avec_repli)
@@ -189,12 +192,41 @@ def option_voiture(depart, arrivee, cle):
         except (KeyError, IndexError, TypeError) as erreur:
             raise commun.ErreurSource(f"Réponse d'itinéraire inattendue : {reponse}") from erreur
 
-    cle_cache = f"ors:voiture:{commun.cle_coordonnees(depart)}:{commun.cle_coordonnees(arrivee)}"
     # « get » : les réponses mises en cache avant l'ajout de « route » n'ont pas ce champ.
-    pannes = []
-    donnees, date_cache = commun.avec_repli(
+    return commun.avec_repli(
         cle_cache, appel_direct, est_absence=lambda donnees: not donnees.get("route", True), pannes=pannes
     )
+
+
+def duree_en_voiture(depart, arrivee, cle, nom_cache, rayons=None):
+    """Temps de trajet en voiture entre deux points, par exemple d'une ville à son aéroport.
+
+    nom_cache  texte qui identifie ce trajet dans le cache (« acces:2.34,48.86>ORY »)
+    rayons     voir _demander_itineraire. Utile pour un aéroport : sa position dans le
+               fichier est souvent au milieu des pistes, à plus de 350 m de toute route
+               (constaté le 2026-12-10 pour Lyon, Marseille, Nice, Barcelone, LaGuardia).
+
+    Renvoie (minutes, source), ou (None, None) si OpenRouteService ne répond pas ou ne
+    trouve pas de route : à l'appelant d'utiliser son forfait.
+    """
+    if not cle:
+        return None, None
+    donnees, date_cache = _demander_itineraire(depart, arrivee, cle, f"ors:{nom_cache}", rayons=rayons)
+    if donnees is None or not donnees.get("route", True):
+        return None, None
+    return donnees["duree_min"], commun.nommer_source("OpenRouteService", date_cache)
+
+
+def option_voiture(depart, arrivee, cle):
+    """Renvoie l'Option « voiture » entre deux points [longitude, latitude].
+
+    Renvoie None si OpenRouteService répond qu'il n'y a pas d'itinéraire routier
+    (océan à traverser, ou trajet de plus de 6 000 km). En cas de panne, en
+    revanche, la distance et la durée sont estimées avec le barème.
+    """
+    pannes = []
+    cle_cache = f"ors:voiture:{commun.cle_coordonnees(depart)}:{commun.cle_coordonnees(arrivee)}"
+    donnees, date_cache = _demander_itineraire(depart, arrivee, cle, cle_cache, pannes)
 
     if donnees is not None and not donnees.get("route", True):
         return None

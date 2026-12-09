@@ -7,7 +7,7 @@ from unittest import mock
 
 from backend import serveur
 from backend.adaptateurs import aeroports, commun, sncf, transitous
-from backend.comparateur import ErreurDemande, comparer
+from backend.comparateur import ErreurDemande, _option_avion, comparer
 from backend.moteur_co2 import releve_des_facteurs
 from backend.tests.outils import LYON, PARIS, TestAdaptateur, ville_geocodee
 
@@ -25,6 +25,10 @@ VILLES = {
 }
 
 
+# Paires d'aéroports pour lesquelles le faux Travel Impact Model répond « aucune estimation ».
+VOLS_INCONNUS = set()
+
+
 def fausses_sources(url, corps=None, entetes=None):
     """Joue le rôle des quatre services, d'après l'adresse appelée."""
     if "pelias" in url:
@@ -33,16 +37,21 @@ def fausses_sources(url, corps=None, entetes=None):
                 return {"features": resultats}
         return {"features": []}
     if "directions" in url:
+        if "radiuses" in corps:  # trajet entre une ville et son aéroport : 25 minutes
+            return {"routes": [{"summary": {"distance": 20000.0, "duration": 1500.0}}]}
         return {"routes": [{"summary": {"distance": 465000.0, "duration": 16380.0}}]}
     if "transitous" in url:
         if "COACH" in url:
             return {"itineraries": [{"duration": 23280, "legs": [{"mode": "COACH"}]}]}
         return {"itineraries": [{"duration": 8400, "legs": [{"mode": "HIGHSPEED_RAIL"}]}]}
     if "travelimpactmodel" in url:
-        trajet = corps["markets"][0]
-        if trajet == {"origin": "ORY", "destination": "LYS"}:
-            return {"typicalFlightEmissions": [{"market": trajet, "emissionsGramsPerPax": {"economy": 60000}}]}
-        return {"typicalFlightEmissions": [{"market": trajet}]}
+        # Une réponse par paire d'aéroports demandée, dans le même ordre. Par défaut, la
+        # source connaît toutes les paires (60 kg), sauf celles de VOLS_INCONNUS.
+        return {"typicalFlightEmissions": [
+            {"market": trajet} if (trajet["origin"], trajet["destination"]) in VOLS_INCONNUS
+            else {"market": trajet, "emissionsGramsPerPax": {"economy": 60000}}
+            for trajet in corps["markets"]
+        ]}
     raise commun.ErreurSource(f"Adresse inattendue dans le test : {url.split('?')[0]}")
 
 
@@ -115,6 +124,19 @@ class TestComparer(TestAdaptateur):
         self.assertAlmostEqual(avion["co2_indicatif"]["co2_kg"], 60.0)
         self.assertIn("Travel Impact Model", avion["co2_indicatif"]["source"])
         self.assertIn("Vol direct non vérifié", avion["remarques"][0])
+        # Les deux aéroports retenus, leur distance à la ville et le temps pour s'y rendre.
+        orly, saint_exupery = avion["aeroports"]
+        self.assertEqual((orly["iata"], orly["type"]), ("ORY", "grand"))
+        self.assertIn("Orly", orly["nom"])
+        self.assertAlmostEqual(orly["distance_ville_km"], 14, delta=2)
+        self.assertAlmostEqual(orly["acces_min"], 25.0)
+        self.assertEqual(saint_exupery["acces_source"], "OpenRouteService")
+        # Durée : 25 min pour chaque trajet vers l'aéroport au lieu du forfait de 45 min.
+        self.assertAlmostEqual(avion["duree_min"], commun.estimer_duree_avion_min(avion["distance_km"]) - 2 * 45 + 2 * 25)
+        self.assertIn("OpenRouteService", avion["source"]["duree"])
+        # Lien de vérification, avec les deux aéroports et la date.
+        self.assertEqual(avion["verification"]["nom"], "Google Flights")
+        self.assertTrue(avion["verification"]["url"].startswith("https://www.google.com/travel/flights/search?tfs="))
 
     def test_l_avion_est_le_mode_le_plus_emetteur(self):
         # Avec la méthode homogène, l'avion ne passe plus sous la voiture.
@@ -435,12 +457,105 @@ class TestRoute(TestAdaptateur):
         self.assertIn("erreur", reponse)
 
 
+AJACCIO = [8.735367, 41.926997]
+BANGKOK = [100.644533, 13.881591]
+GAP = [6.044383, 44.518465]
+
+
 class TestAeroports(unittest.TestCase):
     def test_paris(self):
-        self.assertEqual([aeroport["iata"] for aeroport in aeroports.aeroports_proches(PARIS)], ["ORY", "CDG"])
+        # Les trois plus proches, du plus près au plus loin.
+        self.assertEqual([aeroport["iata"] for aeroport in aeroports.aeroports_proches(PARIS)], ["ORY", "CDG", "BVA"])
 
     def test_plein_ocean(self):
         self.assertEqual(aeroports.aeroports_proches([-30.0, 40.0]), [])
+
+    def test_ajaccio_retient_son_aeroport_meme_s_il_est_moyen(self):
+        proches = aeroports.aeroports_proches(AJACCIO)
+        self.assertEqual(proches[0]["iata"], "AJA")
+        self.assertFalse(proches[0]["grand"])
+        self.assertLess(proches[0]["eloignement_km"], 10)
+
+    def test_grands_seulement(self):
+        self.assertTrue(all(aeroport["grand"] for aeroport in aeroports.aeroports_proches(AJACCIO, grands_seulement=True)))
+        self.assertNotIn("AJA", [aeroport["iata"] for aeroport in aeroports.aeroports_proches(AJACCIO, grands_seulement=True)])
+
+
+class TestChoixDesAeroports(TestAdaptateur):
+    """Quelle paire d'aéroports le site retient, et quand il ne propose pas l'avion."""
+
+    def setUp(self):
+        super().setUp()
+        VOLS_INCONNUS.clear()
+        self.addCleanup(VOLS_INCONNUS.clear)
+
+    def avion(self, a, b, sources=fausses_sources):
+        self.faux_appel = self.simuler_sources(sources)
+        return _option_avion(a, b, CLES, "2026-12-16")
+
+    def test_la_paire_la_plus_proche_des_villes(self):
+        option, raison = self.avion(PARIS, LYON)
+        self.assertEqual([aeroport["iata"] for aeroport in option.aeroports], ["ORY", "LYS"])
+        self.assertIsNone(raison)
+
+    def test_un_seul_appel_au_travel_impact_model_pour_toutes_les_paires(self):
+        self.avion(PARIS, LYON)
+        appels = [appel for appel in self.faux_appel.call_args_list if "travelimpactmodel" in appel.args[0]]
+        self.assertEqual(len(appels), 1)
+        self.assertEqual(len(appels[0].kwargs["corps"]["markets"]), 9)  # 3 aéroports × 3 aéroports
+
+    def test_une_paire_sans_vol_connu_est_ecartee(self):
+        # Le Travel Impact Model ne connaît aucun vol Orly-Lyon : on passe à Roissy, plus loin de Paris.
+        VOLS_INCONNUS.add(("ORY", "LYS"))
+        option, _ = self.avion(PARIS, LYON)
+        self.assertEqual([aeroport["iata"] for aeroport in option.aeroports], ["CDG", "LYS"])
+
+    def test_aucune_paire_connue_pas_d_avion(self):
+        VOLS_INCONNUS.update((depart, arrivee) for depart in ("ORY", "CDG", "BVA") for arrivee in ("LYS", "GNB", "CMF"))
+        option, raison = self.avion(PARIS, LYON)
+        self.assertIsNone(option)
+        self.assertIn("Aucun vol connu du Travel Impact Model", raison)
+        self.assertIn("ORY, CDG, BVA", raison)
+
+    def test_pas_d_aeroport(self):
+        option, raison = self.avion(PARIS, GAP)
+        self.assertIsNone(option)
+        self.assertEqual(raison, "Pas d'aéroport à moins de 100 km d'une des deux villes.")
+        self.faux_appel.assert_not_called()
+
+    def test_long_vol_seulement_les_grands_aeroports(self):
+        option, _ = self.avion(AJACCIO, BANGKOK)
+        self.assertTrue(all(aeroport["type"] == "grand" for aeroport in option.aeroports))
+        self.assertIn("Vol direct non vérifié", option.remarques[0])
+
+    def test_aeroport_moyen_peu_de_lignes(self):
+        option, _ = self.avion(LYON, AJACCIO)
+        self.assertEqual(option.aeroports[1]["iata"], "AJA")
+        self.assertIn("Peu de lignes depuis cet aéroport : vol à vérifier", option.remarques[0])
+        self.assertFalse(any("Vol direct non vérifié" in remarque for remarque in option.remarques))
+
+    def test_travel_impact_model_en_panne_on_garde_la_paire_la_plus_proche(self):
+        # Sans réponse, on ne sait pas quelles paires écarter : on ne retire pas l'avion pour autant.
+        option, _ = self.avion(PARIS, LYON, sauf("travelimpactmodel"))
+        self.assertEqual([aeroport["iata"] for aeroport in option.aeroports], ["ORY", "LYS"])
+        self.assertIn("Travel Impact Model indisponible", " ".join(option.remarques))
+
+    def test_openrouteservice_en_panne_forfait_pour_l_acces(self):
+        option, _ = self.avion(PARIS, LYON, sauf("directions"))
+        self.assertIsNone(option.aeroports[0]["acces_min"])
+        self.assertIn("Forfait", option.aeroports[0]["acces_source"])
+        self.assertAlmostEqual(option.duree_min, commun.estimer_duree_avion_min(option.distance_km))
+        self.assertIn("forfait", option.source["duree"])
+
+    def test_acces_demande_une_fois_par_couple_ville_aeroport(self):
+        self.avion(PARIS, LYON)
+        acces = [appel for appel in self.faux_appel.call_args_list if "directions" in appel.args[0]]
+        self.assertEqual(len(acces), 2)  # Paris-Orly et Saint-Exupéry-Lyon
+        # L'aéroport est cherché jusqu'à 2 000 m d'une route : sa position est souvent au milieu des pistes.
+        self.assertEqual(acces[0].kwargs["corps"]["radiuses"], [350, 2000])
+        self.assertEqual(acces[1].kwargs["corps"]["radiuses"], [2000, 350])
+        _option_avion(PARIS, LYON, CLES, "2026-12-20")  # autre date, mêmes aéroports : tout vient du cache
+        self.assertEqual(len([appel for appel in self.faux_appel.call_args_list if "directions" in appel.args[0]]), 2)
 
 
 class TestDisponibilites(TestAdaptateur):

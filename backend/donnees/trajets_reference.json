@@ -41,7 +41,7 @@
   "tous_modes": {
     "explication": "Douze trajets courts, moyens et longs, avec et sans train, car ou route. « releve » : ce que les sources ont répondu le jour du relevé (null = la source dit qu'il n'y a pas de trajet). « attendu » : ce que le site en déduit ; un mode absent de « attendu » ne doit pas être proposé. Le test rejoue « releve » sans Internet et compare à « attendu ». Ces valeurs sont produites par scripts/relever_trajets_reference.py : ne pas les modifier à la main.",
     "releve_le": "2026-12-09",
-    "date_du_voyage": "2026-12-15",
+    "date_du_voyage": "2026-12-16",
     "tolerance": 0.02,
     "explication_tolerance": "2 % : les réponses des sources sont rejouées telles quelles, seul le calcul du site peut faire bouger le résultat. Si l'équipe change un facteur ou un barème, le test échoue : relancer le script.",
     "trajets": [
@@ -67,7 +67,11 @@
             "duree_min": 116.0
           },
           "bus": {
-            "duree_min": 119.0
+            "duree_min": 117.0
+          },
+          "avion": {
+            "vols_connus_g": {},
+            "acces_min": null
           }
         },
         "attendu": {
@@ -81,7 +85,7 @@
           },
           "bus": {
             "distance_km": 112.3,
-            "duree_min": 119,
+            "duree_min": 117,
             "prix_min": 2,
             "prix_max": 9,
             "co2_kg": 3.72,
@@ -121,24 +125,42 @@
             "distance_km": 465.0
           },
           "train": {
-            "duree_min": 143.0
+            "duree_min": 141.0
           },
           "bus": {
             "duree_min": 378.0
+          },
+          "avion": {
+            "vols_connus_g": {
+              "ORY-LYS": 62456,
+              "ORY-GNB": 73277,
+              "ORY-CMF": 73277,
+              "CDG-LYS": 72949,
+              "CDG-GNB": 73277,
+              "CDG-CMF": 73277,
+              "BVA-LYS": 73277,
+              "BVA-GNB": 73277,
+              "BVA-CMF": 73277
+            },
+            "acces_min": {
+              "depart": 26.9,
+              "arrivee": 27.4
+            }
           }
         },
         "attendu": {
           "avion": {
             "distance_km": 392.5,
-            "duree_min": 307,
+            "duree_min": 271,
             "prix_min": 24,
             "prix_max": 118,
             "co2_kg": 87.99,
-            "niveau": "E"
+            "niveau": "E",
+            "aeroports": "ORY-LYS"
           },
           "train": {
             "distance_km": 432.7,
-            "duree_min": 143,
+            "duree_min": 141,
             "prix_min": 16.0,
             "prix_max": 115.0,
             "co2_kg": 1.0,
@@ -191,16 +213,30 @@
           },
           "bus": {
             "duree_min": 271.0
+          },
+          "avion": {
+            "vols_connus_g": {
+              "ORY-ANR": 59840,
+              "CDG-ANR": 59840,
+              "CDG-CRL": 52601,
+              "BVA-ANR": 59840,
+              "BVA-CRL": 52601
+            },
+            "acces_min": {
+              "depart": 26.9,
+              "arrivee": 45.2
+            }
           }
         },
         "attendu": {
           "avion": {
-            "distance_km": 285.6,
-            "duree_min": 299,
-            "prix_min": 17,
-            "prix_max": 86,
-            "co2_kg": 64.03,
-            "niveau": "E"
+            "distance_km": 312.3,
+            "duree_min": 283,
+            "prix_min": 19,
+            "prix_max": 94,
+            "co2_kg": 70.02,
+            "niveau": "E",
+            "aeroports": "ORY-ANR"
           },
           "train": {
             "distance_km": 290.7,
@@ -256,17 +292,35 @@
             "duree_min": 183.0
           },
           "bus": {
-            "duree_min": 564.0
+            "duree_min": 530.0
+          },
+          "avion": {
+            "vols_connus_g": {
+              "ORY-LCY": 63692,
+              "ORY-LHR": 63692,
+              "ORY-LGW": 63692,
+              "CDG-LCY": 63692,
+              "CDG-LHR": 63692,
+              "CDG-LGW": 63692,
+              "BVA-LCY": 63692,
+              "BVA-LHR": 63692,
+              "BVA-LGW": 63692
+            },
+            "acces_min": {
+              "depart": 26.9,
+              "arrivee": 33.8
+            }
           }
         },
         "attendu": {
           "avion": {
-            "distance_km": 365.1,
-            "duree_min": 305,
-            "prix_min": 22,
-            "prix_max": 110,
-            "co2_kg": 81.85,
-            "niveau": "E"
+            "distance_km": 349.6,
+            "duree_min": 274,
+            "prix_min": 21,
+            "prix_max": 105,
+            "co2_kg": 78.38,
+            "niveau": "E",
+            "aeroports": "ORY-LCY"
           },
           "train": {
             "distance_km": 376.4,
@@ -278,7 +332,7 @@
           },
           "bus": {
             "distance_km": 410.6,
-            "duree_min": 564,
+            "duree_min": 530,
             "prix_min": 8,
             "prix_max": 33,
             "co2_kg": 13.61,
@@ -322,18 +376,14 @@
             "duree_min": 252.0
           },
           "bus": {
-            "duree_min": 951.0
+            "duree_min": 602.0
+          },
+          "avion": {
+            "vols_connus_g": {},
+            "acces_min": null
           }
         },
         "attendu": {
-          "avion": {
-            "distance_km": 499.3,
-            "duree_min": 314,
-            "prix_min": 30,
-            "prix_max": 150,
-            "co2_kg": 111.95,
-            "niveau": "E"
-          },
           "train": {
             "distance_km": 554.5,
             "duree_min": 252,
@@ -344,7 +394,7 @@
           },
           "bus": {
             "distance_km": 605.0,
-            "duree_min": 951,
+            "duree_min": 602,
             "prix_min": 12,
             "prix_max": 48,
             "co2_kg": 20.05,
@@ -362,8 +412,7 @@
         "ordre_co2": [
           "train",
           "bus",
-          "voiture",
-          "avion"
+          "voiture"
         ]
       },
       {
@@ -385,16 +434,31 @@
             "distance_km": 745.3
           },
           "train": null,
-          "bus": null
+          "bus": null,
+          "avion": {
+            "vols_connus_g": {
+              "MRS-AJA": 53390,
+              "MRS-FSC": 53390,
+              "MRS-CLY": 53390,
+              "TLN-AJA": 47721,
+              "TLN-FSC": 47721,
+              "TLN-CLY": 47721
+            },
+            "acces_min": {
+              "depart": 32.7,
+              "arrivee": 15.3
+            }
+          }
         },
         "attendu": {
           "avion": {
-            "distance_km": 384.5,
-            "duree_min": 306,
-            "prix_min": 23,
-            "prix_max": 115,
-            "co2_kg": 86.2,
-            "niveau": "E"
+            "distance_km": 338.3,
+            "duree_min": 261,
+            "prix_min": 20,
+            "prix_max": 101,
+            "co2_kg": 75.85,
+            "niveau": "E",
+            "aeroports": "MRS-AJA"
           },
           "voiture": {
             "distance_km": 745.3,
@@ -406,8 +470,8 @@
           }
         },
         "ordre_co2": [
-          "voiture",
-          "avion"
+          "avion",
+          "voiture"
         ]
       },
       {
@@ -431,16 +495,29 @@
           "train": {
             "duree_min": 752.0
           },
-          "bus": null
+          "bus": {
+            "duree_min": 568.0
+          },
+          "avion": {
+            "vols_connus_g": {
+              "MAD-LIS": 78687,
+              "MAD-CAT": 78687
+            },
+            "acces_min": {
+              "depart": 32.3,
+              "arrivee": 15.8
+            }
+          }
         },
         "attendu": {
           "avion": {
             "distance_km": 512.9,
-            "duree_min": 315,
+            "duree_min": 273,
             "prix_min": 31,
             "prix_max": 154,
             "co2_kg": 115.0,
-            "niveau": "E"
+            "niveau": "E",
+            "aeroports": "MAD-LIS"
           },
           "train": {
             "distance_km": 551.5,
@@ -449,6 +526,14 @@
             "prix_max": 149,
             "co2_kg": 1.27,
             "niveau": "A"
+          },
+          "bus": {
+            "distance_km": 601.6,
+            "duree_min": 568,
+            "prix_min": 12,
+            "prix_max": 48,
+            "co2_kg": 19.94,
+            "niveau": "B"
           },
           "voiture": {
             "distance_km": 629.3,
@@ -461,6 +546,7 @@
         },
         "ordre_co2": [
           "train",
+          "bus",
           "voiture",
           "avion"
         ]
@@ -487,17 +573,35 @@
             "duree_min": 449.0
           },
           "bus": {
-            "duree_min": 855.0
+            "duree_min": 833.0
+          },
+          "avion": {
+            "vols_connus_g": {
+              "ORY-BCN": 84851,
+              "ORY-GRO": 90128,
+              "ORY-REU": 90128,
+              "CDG-BCN": 90128,
+              "CDG-GRO": 90128,
+              "CDG-REU": 90128,
+              "BVA-BCN": 90128,
+              "BVA-GRO": 90128,
+              "BVA-REU": 90128
+            },
+            "acces_min": {
+              "depart": 26.9,
+              "arrivee": 25.5
+            }
           }
         },
         "attendu": {
           "avion": {
             "distance_km": 826.7,
-            "duree_min": 336,
+            "duree_min": 299,
             "prix_min": 50,
             "prix_max": 248,
             "co2_kg": 185.35,
-            "niveau": "E"
+            "niveau": "E",
+            "aeroports": "ORY-BCN"
           },
           "train": {
             "distance_km": 912.4,
@@ -509,7 +613,7 @@
           },
           "bus": {
             "distance_km": 995.3,
-            "duree_min": 855,
+            "duree_min": 833,
             "prix_min": 20,
             "prix_max": 80,
             "co2_kg": 32.99,
@@ -554,16 +658,28 @@
           },
           "bus": {
             "duree_min": 813.0
+          },
+          "avion": {
+            "vols_connus_g": {
+              "ORY-BER": 134775,
+              "CDG-BER": 134775,
+              "BVA-BER": 134775
+            },
+            "acces_min": {
+              "depart": 26.9,
+              "arrivee": 37.6
+            }
           }
         },
         "attendu": {
           "avion": {
             "distance_km": 883.6,
-            "duree_min": 340,
+            "duree_min": 315,
             "prix_min": 53,
             "prix_max": 265,
             "co2_kg": 198.11,
-            "niveau": "E"
+            "niveau": "E",
+            "aeroports": "ORY-BER"
           },
           "train": {
             "distance_km": 966.1,
@@ -616,16 +732,34 @@
             "distance_km": 2726.7
           },
           "train": null,
-          "bus": null
+          "bus": null,
+          "avion": {
+            "vols_connus_g": {
+              "ORY-SAW": 240186,
+              "ORY-IST": 240186,
+              "ORY-TEQ": 240186,
+              "CDG-SAW": 240186,
+              "CDG-IST": 240186,
+              "CDG-TEQ": 240186,
+              "BVA-SAW": 240186,
+              "BVA-IST": 240186,
+              "BVA-TEQ": 240186
+            },
+            "acces_min": {
+              "depart": 26.9,
+              "arrivee": 41.6
+            }
+          }
         },
         "attendu": {
           "avion": {
             "distance_km": 2282.1,
-            "duree_min": 436,
+            "duree_min": 414,
             "prix_min": 91,
             "prix_max": 342,
             "co2_kg": 379.97,
-            "niveau": "D"
+            "niveau": "D",
+            "aeroports": "ORY-SAW"
           },
           "voiture": {
             "distance_km": 2726.7,
@@ -657,16 +791,34 @@
         "releve": {
           "voiture": null,
           "train": null,
-          "bus": null
+          "bus": null,
+          "avion": {
+            "vols_connus_g": {
+              "ORY-LGA": 485688,
+              "ORY-EWR": 485688,
+              "ORY-JFK": 485688,
+              "CDG-LGA": 485688,
+              "CDG-EWR": 485688,
+              "CDG-JFK": 485688,
+              "BVA-LGA": 485688,
+              "BVA-EWR": 485688,
+              "BVA-JFK": 485688
+            },
+            "acces_min": {
+              "depart": 26.9,
+              "arrivee": 18.1
+            }
+          }
         },
         "attendu": {
           "avion": {
             "distance_km": 5829.7,
-            "duree_min": 677,
+            "duree_min": 632,
             "prix_min": 175,
             "prix_max": 583,
             "co2_kg": 1035.35,
-            "niveau": "D"
+            "niveau": "D",
+            "aeroports": "ORY-LGA"
           }
         },
         "ordre_co2": [
@@ -689,16 +841,31 @@
         "releve": {
           "voiture": null,
           "train": null,
-          "bus": null
+          "bus": null,
+          "avion": {
+            "vols_connus_g": {
+              "ORY-DMK": 667196,
+              "ORY-BKK": 768389,
+              "CDG-DMK": 768389,
+              "CDG-BKK": 667196,
+              "BVA-DMK": 768389,
+              "BVA-BKK": 768389
+            },
+            "acces_min": {
+              "depart": 26.9,
+              "arrivee": 22.1
+            }
+          }
         },
         "attendu": {
           "avion": {
             "distance_km": 9440.6,
-            "duree_min": 924,
+            "duree_min": 883,
             "prix_min": 283,
             "prix_max": 944,
             "co2_kg": 1676.66,
-            "niveau": "D"
+            "niveau": "D",
+            "aeroports": "ORY-DMK"
           }
         },
         "ordre_co2": [

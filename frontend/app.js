@@ -564,8 +564,41 @@ function construireOption(option, badges, reponse, choix) {
     bloc.append(creer("strong", "", "À savoir : "), remarque);
     carte.append(bloc);
   }
+  const aeroports = construireAeroports(option);
+  if (aeroports) carte.append(aeroports);
   carte.append(valeurs, sources);
   return carte;
+}
+
+// Carte « Avion » : les deux aéroports retenus, leur distance à la ville, le temps pour
+// s'y rendre, et un lien pour vérifier soi-même que le vol existe.
+function construireAeroports(option) {
+  if (!option.aeroports || option.aeroports.length !== 2) return null;
+  const bloc = creer("div", "aeroports");
+  bloc.append(creer("p", "aeroports-titre", "Aéroports retenus"));
+  const liste = creer("ul");
+  option.aeroports.forEach((aeroport, rang) => {
+    const morceaux = [`à ${nombre(aeroport.distance_ville_km)} km ${rang === 0 ? "du départ" : "de l'arrivée"}`];
+    morceaux.push(aeroport.acces_min !== null && aeroport.acces_min !== undefined
+      ? `${ecrireDuree(aeroport.acces_min)} en voiture (${sourceCourte(aeroport.acces_source)})`
+      : "temps de trajet non connu, forfait utilisé");
+    const ligne = creer("li");
+    ligne.append(creer("strong", "", `${rang === 0 ? "Départ" : "Arrivée"} : `), `${aeroport.nom} (${aeroport.iata}), ${morceaux.join(", ")}`);
+    liste.append(ligne);
+  });
+  bloc.append(liste);
+  if (option.verification && option.verification.url) {
+    // Lien vers un autre site : nouvel onglet, annoncé dans le texte du lien lui-même.
+    const [depart, arrivee] = option.aeroports;
+    const lien = creer("a", "", `Vérifier ce vol sur ${option.verification.nom} (${depart.iata} → ${arrivee.iata}, nouvel onglet)`);
+    lien.href = option.verification.url;
+    lien.target = "_blank";
+    lien.rel = "noopener noreferrer";
+    const paragraphe = creer("p");
+    paragraphe.append(lien);
+    bloc.append(paragraphe);
+  }
+  return bloc;
 }
 
 // Badges : seulement quand une option est strictement la meilleure sur un critère.

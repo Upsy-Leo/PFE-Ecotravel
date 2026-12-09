@@ -47,3 +47,9 @@ class Option:
     #  "date_des_horaires": jour dont les horaires ont servi, "arret": « gare » ou « arrêt »}.
     # None s'il n'y en a pas.
     trajet: dict | None = None
+    # Avion : les deux aéroports retenus, celui du départ puis celui de l'arrivée. Pour chacun :
+    # {"iata", "nom", "type": « grand » ou « moyen », "distance_ville_km",
+    #  "acces_min": temps de trajet ville-aéroport, "acces_source": d'où il vient}.
+    aeroports: list | None = None
+    # Lien pour vérifier l'option chez un tiers : {"nom": "Google Flights", "url": ...}. None s'il n'y en a pas.
+    verification: dict | None = None

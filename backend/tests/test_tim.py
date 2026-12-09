@@ -146,5 +146,30 @@ class TestDureePrixEtVolDirect(TestAdaptateur):
             tim.option_vol("CDG", "BKK", 0, "fausse-cle")
 
 
+class TestRemarquesEtLien(TestAdaptateur):
+    def test_valeur_tres_elevee_pour_la_distance_probablement_avec_escale(self):
+        # Lyon-Turin, relevé du 2026-12-09 : 90,7 kg pour 208 km, soit 3,5 fois le facteur ADEME sans traînées.
+        self.simuler_reponse({"typicalFlightEmissions": [{"emissionsGramsPerPax": {"economy": 90700}}]})
+        option = tim.option_vol("LYS", "TRN", 208, "fausse-cle")
+        self.assertTrue(any(remarque.startswith("Probablement avec escale") for remarque in option.remarques))
+
+    def test_valeur_normale_pas_de_remarque_d_escale(self):
+        # Paris-Lyon : 72,9 kg pour 392 km, 1,5 fois le facteur sans traînées.
+        self.simuler_reponse({"typicalFlightEmissions": [{"emissionsGramsPerPax": {"economy": 72900}}]})
+        option = tim.option_vol("ORY", "LYS", 392, "fausse-cle")
+        self.assertFalse(any("escale" in remarque.split(":")[0] for remarque in option.remarques))
+
+    def test_lien_google_flights(self):
+        # Adresse vérifiée à la main le 2026-12-10 : elle ouvre « Paris ORY – Lyon LYS, 16 déc., aller simple ».
+        self.assertEqual(
+            tim.lien_google_flights("ORY", "LYS", "2026-12-16"),
+            "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjYtMTItMTZqBRIDT1JZcgUSA0xZU0ABSAGYAQI&hl=fr",
+        )
+
+    def test_sans_date_pas_de_lien(self):
+        self.simuler_reponse(REPONSE_TRAJET_INCONNU)
+        self.assertIsNone(tim.option_vol("CDG", "XXX", 1000, "fausse-cle").verification)
+
+
 if __name__ == "__main__":
     unittest.main()

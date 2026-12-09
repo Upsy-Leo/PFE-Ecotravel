@@ -151,7 +151,7 @@ function afficher(reference) {
   ])));
   const avion = bareme.modes.avion;
   remplir("hypotheses-avion", listeDe([
-    `Valeurs utilisées : ${nombre(avion.temps_acces_aeroport_min)} min pour aller à l'aéroport et autant pour en revenir, ${nombre(avion.temps_aeroport_min)} min d'aéroport, ${nombre(avion.temps_decollage_atterrissage_min)} min de décollage et d'atterrissage, ${nombre(avion.vitesse_km_h)} km/h en vol.`,
+    `Valeurs utilisées : le temps en voiture entre la ville et l'aéroport (OpenRouteService ; à défaut ${nombre(avion.temps_acces_aeroport_min)} min par trajet), ${nombre(avion.temps_aeroport_min)} min d'aéroport, ${nombre(avion.temps_decollage_atterrissage_min)} min de décollage et d'atterrissage, ${nombre(avion.vitesse_km_h)} km/h en vol.`,
     ...bareme.duree_avion.hypotheses,
   ]));
 
