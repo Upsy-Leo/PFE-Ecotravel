@@ -39,6 +39,14 @@ class TestServeur(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertIn("niveaux_co2", json.loads(corps))
 
+    def test_fond_de_carte_servi_par_notre_site(self):
+        # La carte (chantier 2) ne doit rien demander à un autre site : le fond est un fichier du site.
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/donnees/fond_de_carte.json", timeout=5) as reponse:
+            self.assertEqual(reponse.status, 200)
+            self.assertIn("json", reponse.headers["Content-Type"])
+            self.assertEqual(reponse.headers["Content-Security-Policy"], "default-src 'self'")
+            self.assertEqual(json.loads(reponse.read())["type"], "FeatureCollection")
+
     def test_le_navigateur_ne_garde_pas_une_vieille_copie(self):
         # Fichiers du site comme réponses JSON : le navigateur doit revérifier à chaque fois.
         for chemin in ("/app.js", "/index.html", "/reference"):

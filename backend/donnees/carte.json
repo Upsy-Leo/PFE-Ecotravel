@@ -1,0 +1,20 @@
+{
+  "statut": "à valider",
+  "explication": "Réglages de la carte (chantier 2). Les changer ici suffit : aucun code à modifier. Toutes ces valeurs sont des choix de départ, à valider par l'équipe.",
+  "traces": {
+    "tolerance_relative": 0.001,
+    "tolerance_min_m": 20,
+    "tolerance_note": "Un tracé reçu d'une source est simplifié avant d'être gardé : un point est retiré s'il s'écarte de moins d'un millième de la longueur du tracé (465 m pour Paris-Lyon en voiture, 20 m au minimum) de la ligne qui relie ses voisins. À VALIDER à l'écran, quand la carte sera affichée (sous-étape 2b).",
+    "decimales": 4,
+    "decimales_note": "Coordonnées arrondies à 4 décimales, soit environ 11 m.",
+    "points_d_un_arc": 33,
+    "arc_note": "Nombre de points de l'arc dessiné entre les deux aéroports de la paire de calcul (avion)."
+  },
+  "fond": {
+    "source": "Natural Earth, pays à l'échelle 1:50 000 000 (ne_50m_admin_0_countries)",
+    "tolerance_degres": 0.05,
+    "decimales": 2,
+    "surface_min_degres_carres": 0.02,
+    "note": "Réglages de scripts/preparer_fond_de_carte.py. Voir le script."
+  }
+}

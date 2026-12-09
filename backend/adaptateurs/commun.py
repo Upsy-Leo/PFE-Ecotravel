@@ -264,6 +264,24 @@ def source_du_prix(mode, chemin=FICHIER_BAREME_PRIX):
         return json.load(fichier)["modes"][mode].get("source", SOURCE_PRIX_BAREME)
 
 
+# --- Tracés pour la carte ---
+
+
+def trace_itineraire(points, source):
+    """Tracé reçu d'une source (déjà simplifié), au format du champ « trace » d'une option."""
+    return {"points": points, "nature": "itineraire", "approximatif": False, "source": source}
+
+
+def trace_ligne_droite(depart, arrivee):
+    """Faute de tracé (repli par barème, ancienne réponse en cache) : une ligne droite, dite approximative."""
+    return {
+        "points": [[round(depart[0], 4), round(depart[1], 4)], [round(arrivee[0], 4), round(arrivee[1], 4)]],
+        "nature": "ligne_droite",
+        "approximatif": True,
+        "source": "Ligne droite entre les deux villes : aucun tracé disponible",
+    }
+
+
 # --- Format commun ---
 
 

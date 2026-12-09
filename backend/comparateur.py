@@ -19,7 +19,7 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date as Date
 
-from backend import modes, reperes, voyage
+from backend import geometrie, modes, reperes, voyage
 from backend.adaptateurs import aeroports, commun, ors, sncf, tim, transitous
 from backend.moteur_co2 import charger_facteurs, charger_libelle_sans_emission, charger_niveaux, releve_des_facteurs
 
@@ -232,6 +232,11 @@ def _comparer_segment(lieu_depart, lieu_arrivee, date, cles):
     with ThreadPoolExecutor(max_workers=len(recherches)) as groupe:
         resultats = list(groupe.map(chercher_sans_planter, recherches.values()))
     trouvees = dict(zip(recherches, resultats))  # même ordre que « recherches »
+    for option, _ in trouvees.values():
+        # Pour la carte : toute option a un tracé. Sans tracé reçu d'une source (repli par
+        # barème), c'est une ligne droite entre les deux villes, dite approximative.
+        if option is not None and option.trace is None:
+            option.trace = commun.trace_ligne_droite(a, b)
     options = [dataclasses.asdict(option) for option, _ in trouvees.values() if option is not None]
     return {
         "depart": lieu_depart,
@@ -403,4 +408,16 @@ def _option_avion(a, b, cles, date):
             "date": date,
         },
     )
+    # Pour la carte : un arc entre les deux aéroports de la paire de calcul, et leur position.
+    option.trace = {
+        "points": geometrie.arc(origine["point"], destination["point"]),
+        "nature": "arc",
+        "approximatif": False,
+        "source": f"Arc entre les deux aéroports de la paire de calcul ({origine['iata']} et {destination['iata']}) : ce n'est pas la route réelle d'un vol",
+    }
+    option.positions = [
+        {"role": role, "sorte": "aéroport", "nom": f"{aeroport['nom']} ({aeroport['iata']})",
+         "lon": round(aeroport["point"][0], 5), "lat": round(aeroport["point"][1], 5)}
+        for role, aeroport in (("depart", origine), ("arrivee", destination))
+    ]
     return option, None

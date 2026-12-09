@@ -42,7 +42,7 @@ from dataclasses import dataclass
 from datetime import date as Date
 from datetime import datetime, timedelta
 
-from backend import modes
+from backend import geometrie, modes
 from backend.adaptateurs import commun
 from backend.modeles import Option
 
@@ -201,6 +201,26 @@ def _part_le_bon_jour(etape, debut, fin):
     return debut <= datetime.fromisoformat(heure.replace("Z", "+00:00")) < fin
 
 
+def _points_d_une_etape(etape):
+    """Points du tracé d'une étape d'un itinéraire ([] si la réponse n'en donne pas de lisibles).
+
+    Transitous envoie une « polyligne encodée » et dit lui-même sa précision (champ
+    « precision » : 6 pour l'API v2 à v6, 7 pour la v1), différente de celle d'OpenRouteService (5).
+    """
+    geometrie_de_l_etape = etape.get("legGeometry") or {}
+    try:
+        return geometrie.decoder_polyligne(geometrie_de_l_etape.get("points") or "", geometrie_de_l_etape["precision"])
+    except (KeyError, TypeError, ValueError):
+        return []
+
+
+def _lire_position(lieu):
+    """{"nom", "lon", "lat"} d'un arrêt de la réponse, ou None si sa position manque."""
+    if not lieu or lieu.get("lon") is None or lieu.get("lat") is None:
+        return None
+    return {"nom": lieu.get("name"), "lon": round(lieu["lon"], 5), "lat": round(lieu["lat"], 5)}
+
+
 def _lire_trajet(reponse, mode, date, reglages):
     """Garde, dans la réponse de Transitous, le trajet le plus rapide qui est bien « un train » (ou « un car »).
 
@@ -229,8 +249,23 @@ def _lire_trajet(reponse, mode, date, reglages):
     autres_s = sum(
         etape.get("duration") or 0 for etape in itineraire["legs"] if etape["mode"] != "WALK" and etape["mode"] not in principaux
     )
+    # Tracé de tout l'itinéraire, de centre à centre (marche et métro compris), pour la carte.
+    points, longueur_mode_km = [], 0.0
+    for etape in itineraire["legs"]:
+        points_de_l_etape = _points_d_une_etape(etape)
+        points.extend(points_de_l_etape)
+        if etape["mode"] in principaux:
+            longueur_mode_km += geometrie.longueur_km(points_de_l_etape)
     return {
         "duree_min": duree_s / 60,
+        # Tracé simplifié (None si la source n'en donne pas), et deux longueurs mesurées sur
+        # le tracé complet, avant simplification : tout l'itinéraire, et la seule partie en
+        # train (ou en car). Elles ne servent PAS au calcul : la distance reste celle du barème.
+        "trace": geometrie.alleger(points) if len(points) >= 2 else None,
+        "longueur_trace_km": round(geometrie.longueur_km(points), 1) if points else None,
+        "longueur_mode_km": round(longueur_mode_km, 1) if longueur_mode_km else None,
+        "position_depart": _lire_position(etapes[0].get("from")),
+        "position_arrivee": _lire_position(etapes[-1].get("to")),
         # Première gare où l'on monte dans un train, dernière gare où l'on en descend.
         "depart": (etapes[0].get("from") or {}).get("name"),
         "arrivee": (etapes[-1].get("to") or {}).get("name"),
@@ -275,9 +310,9 @@ def _interroger(mode, depart, arrivee, contact, date, reglages):
     # La clé contient la date (les horaires changent d'un jour à l'autre) et les réglages
     # qui changent la réponse : si l'équipe les modifie, l'ancien cache ne sert plus.
     cle_cache = (
-        f"transitous:v2:{mode}:{commun.cle_coordonnees(depart)}:{commun.cle_coordonnees(arrivee)}:{date}"
+        f"transitous:v3:{mode}:{commun.cle_coordonnees(depart)}:{commun.cle_coordonnees(arrivee)}:{date}"
         f":{reglages['debut_de_journee_utc']}+{reglages['fenetre_heures']}h:{reglages['approche_max_min']}min"
-        f":{reglages['part_minimale_du_mode']}"  # « v2 » : format des données gardées
+        f":{reglages['part_minimale_du_mode']}"  # « v3 » : format des données gardées (avec le tracé depuis la carte)
     )
     pannes = []
     # Une réponse « rien trouvé » n'est gardée que 24 heures (voir commun.avec_repli) :
@@ -354,7 +389,18 @@ def chercher(mode, depart, arrivee, contact, date=None):
         "autres_transports_min": donnees.get("autres_transports_min"),
         "date_des_horaires": date_des_horaires,
         "arret": ARRETS[mode],
+        # Longueur du tracé de Transitous, pour information (voir _lire_trajet) : tout
+        # l'itinéraire, puis la seule partie en train ou en car.
+        "longueur_trace_km": donnees.get("longueur_trace_km"),
+        "longueur_mode_km": donnees.get("longueur_mode_km"),
     }
+    if donnees.get("trace"):
+        option.trace = commun.trace_itineraire(donnees["trace"], commun.nommer_source("Transitous", date_cache))
+    option.positions = [
+        {"role": role, "sorte": ARRETS[mode], **position}
+        for role, position in (("depart", donnees.get("position_depart")), ("arrivee", donnees.get("position_arrivee")))
+        if position
+    ]
     if reference:
         option.remarques.append(
             f"Horaires pas encore publiés pour le {ecrire_jour(date)}. "

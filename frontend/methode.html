@@ -235,6 +235,8 @@
         <li><strong>Le train hors de France</strong> : le facteur d'émission est celui d'un TGV français, et le prix vient du barème. Les deux peuvent être loin de la réalité à l'étranger.</li>
         <li><strong>Les barèmes</strong> de durée et de prix sont calés sur très peu de trajets (souvent le seul Paris–Lyon).</li>
         <li><strong>En cas de panne d'une source</strong>, le barème peut proposer un train ou un car là où il n'en existe pas : il ne sait pas si le trajet est réellement desservi.</li>
+        <li><strong>Les tracés</strong> (préparés pour la future carte, pas encore affichés) : chaque option garde le tracé de son itinéraire, allégé pour rester léger. Ce tracé allégé coupe les virages : il est plus court que l'itinéraire réel et ne sert à mesurer aucune distance. Pour l'avion, c'est un arc entre les deux aéroports de la paire de calcul, pas la route réellement suivie par un vol. Quand aucune source ne donne de tracé (estimation par barème), c'est une ligne droite entre les deux villes, signalée comme approximative.</li>
+        <li><strong>Distance du train et du car</strong> : elle reste estimée par barème. Le tracé donné par la source des horaires suit bien la voie ; sur deux trajets mesurés le 9 décembre 2026, le barème tombe juste sur Paris–Lyon en train (433 km contre 436 km mesurés) mais reste environ 18 % en dessous sur Lyon–Turin (256 km contre 311 km). L'équipe n'a pas encore décidé de remplacer le barème par cette mesure.</li>
         <li><strong>Voiture</strong> : aucun itinéraire n'est proposé au-delà de 6 000 km (limite d'OpenRouteService, la même à pied et à vélo).</li>
         <li><strong>« Le moins émetteur » peut s'afficher sur deux options.</strong> La marche et le vélo sont à égalité, à 0 kg : quand les deux sont proposés, les deux portent ce badge.</li>
         <li><strong>Marche et vélo : des plafonds, pas un avis.</strong> Le site ne propose la marche et le vélo qu'en dessous d'une distance à vol d'oiseau (voir <a href="#durees">Les durées</a>). Il ne sait rien du relief, de la saison, de l'état des chemins ni de la forme du voyageur.</li>
@@ -292,6 +294,8 @@
         <li><strong>Durées en train et en car</strong> : Transitous, service libre pour un usage non commercial.</li>
         <li><strong>Prix des trains</strong> : SNCF Voyageurs, « Tarifs TGV INOUI et OUIGO », licence ODbL (version du 17 mars 2026).</li>
         <li><strong>Aéroports</strong> : OurAirports, domaine public.</li>
+        <li><strong>Fond de carte</strong> (contours des pays, préparé pour la future carte) : Natural Earth, domaine public. Contours simplifiés par nos soins ; les frontières sont celles que Natural Earth retient par défaut (frontières « de fait ») et ne valent pas prise de position.</li>
+        <li><strong>Tracés des itinéraires</strong> : OpenRouteService (voiture, marche, vélo) et Transitous (train, car), d'après les données © les contributeurs d'OpenStreetMap et les horaires publiés par les transporteurs.</li>
         <li><strong>Prix des carburants</strong> : données ouvertes « Prix des carburants en France », ministère de l'Économie (relevé du 12 novembre 2026).</li>
         <li><strong>Police</strong> : Manrope, licence SIL Open Font License.</li>
       </ul>

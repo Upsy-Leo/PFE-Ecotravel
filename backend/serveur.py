@@ -175,7 +175,10 @@ class Gestionnaire(SimpleHTTPRequestHandler):
         else:
             return super().do_GET()  # fichiers du site
 
-        corps = json.dumps(reponse, ensure_ascii=False, indent=1).encode("utf-8")
+        # Sans retours à la ligne ni espaces : avec les tracés de la carte, une réponse mise en
+        # forme pèserait presque le double (un point par ligne). Les outils du navigateur
+        # (F12, onglet Réseau) la remettent en forme pour la lire.
+        corps = json.dumps(reponse, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(corps)))

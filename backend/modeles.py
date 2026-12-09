@@ -64,3 +64,13 @@ class Option:
     # « jours » et « texte » valent None si le trajet tient dans une journée d'effort.
     # Ni les pauses, ni les nuits, ni le dénivelé ne sont comptés. None pour les autres modes.
     effort: dict | None = None
+    # Tracé à dessiner sur la carte :
+    # {"points": [[longitude, latitude], …], "nature": « itineraire », « arc » ou « ligne_droite »,
+    #  "approximatif": True si ce n'est qu'une ligne droite faute de tracé, "source": d'où il vient}.
+    # « itineraire » : tracé reçu d'une source, simplifié. « arc » : arc entre les deux aéroports
+    # de la paire de calcul (avion). « ligne_droite » : aucun tracé (repli par barème).
+    trace: dict | None = None
+    # Lieux utiles à placer sur la carte : gares de départ et d'arrivée (train, car), aéroports de la
+    # paire de calcul (avion). [{"role": « depart » ou « arrivee », "sorte": « gare », « arrêt » ou
+    # « aéroport », "nom", "lon", "lat"}]. Liste vide s'il n'y en a pas.
+    positions: list = field(default_factory=list)

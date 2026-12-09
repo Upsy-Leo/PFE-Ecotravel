@@ -20,7 +20,7 @@ import threading
 import time
 import urllib.parse
 
-from backend import modes
+from backend import geometrie, modes
 from backend.adaptateurs import commun
 
 # Adresses du service. L'ancienne adresse, api.openrouteservice.org, a été fermée fin
@@ -240,7 +240,33 @@ def _distance_en_ferry_km(route):
     return sum(portion["distance"] for portion in portions if portion["value"] == TYPE_DE_VOIE_FERRY) / 1000
 
 
-def _demander_itineraire(depart, arrivee, cle, cle_cache, pannes=None, rayons=None, profil=PROFIL_VOITURE, prioritaire=True):
+def cle_cache_itineraire(mode, depart, arrivee):
+    """Clé de cache de l'itinéraire d'un mode (voiture, marche, velo) entre deux points.
+
+    « v2 » : depuis le chantier de la carte, la réponse gardée contient aussi le tracé.
+    Les réponses gardées avant, sans tracé, ne sont plus relues.
+    """
+    return f"ors:v2:{mode}:{commun.cle_coordonnees(depart)}:{commun.cle_coordonnees(arrivee)}"
+
+
+def _lire_trace(route):
+    """Tracé d'un itinéraire, allégé pour la carte. None si la réponse n'en contient pas de lisible.
+
+    OpenRouteService l'envoie sous forme de « polyligne encodée », précision 5 (constaté sur
+    les réponses réelles ; 3 162 points pour Paris-Lyon en voiture).
+    """
+    texte = route.get("geometry")
+    if not isinstance(texte, str) or not texte:
+        return None
+    try:
+        points = geometrie.decoder_polyligne(texte)
+    except ValueError:
+        return None
+    return geometrie.alleger(points) if len(points) >= 2 else None
+
+
+def _demander_itineraire(depart, arrivee, cle, cle_cache, pannes=None, rayons=None, profil=PROFIL_VOITURE, prioritaire=True,
+                         avec_trace=False):
     """Demande un itinéraire (en voiture par défaut). Renvoie (donnees, date_du_cache), comme commun.avec_repli.
 
     rayons  facultatif : pour chacun des deux points, la distance maximale (en mètres) à
@@ -251,6 +277,8 @@ def _demander_itineraire(depart, arrivee, cle, cle_cache, pannes=None, rayons=No
     donnees  {"route": True, "distance_km", "duree_min"}, ou {"route": False} si
              OpenRouteService répond qu'il n'y a pas d'itinéraire, ou None en cas de panne.
              À pied et à vélo, s'y ajoute "ferry_km" : la distance faite en ferry.
+             Avec « avec_trace », s'y ajoute "trace" : les points du tracé, simplifiés
+             (None si la réponse n'en contient pas).
     """
 
     def appel_direct():
@@ -273,6 +301,8 @@ def _demander_itineraire(depart, arrivee, cle, cle_cache, pannes=None, rayons=No
             donnees = {"route": True, "distance_km": resume["distance"] / 1000, "duree_min": resume["duration"] / 60}
             if profil != PROFIL_VOITURE:
                 donnees["ferry_km"] = _distance_en_ferry_km(route)
+            if avec_trace:
+                donnees["trace"] = _lire_trace(route)
             return donnees
         except (KeyError, IndexError, TypeError) as erreur:
             raise commun.ErreurSource(f"Réponse d'itinéraire inattendue : {str(reponse)[:500]}") from erreur
@@ -310,8 +340,8 @@ def option_voiture(depart, arrivee, cle):
     revanche, la distance et la durée sont estimées avec le barème.
     """
     pannes = []
-    cle_cache = f"ors:voiture:{commun.cle_coordonnees(depart)}:{commun.cle_coordonnees(arrivee)}"
-    donnees, date_cache = _demander_itineraire(depart, arrivee, cle, cle_cache, pannes)
+    cle_cache = cle_cache_itineraire("voiture", depart, arrivee)
+    donnees, date_cache = _demander_itineraire(depart, arrivee, cle, cle_cache, pannes, avec_trace=True)
 
     if donnees is not None and not donnees.get("route", True):
         return None
@@ -329,7 +359,10 @@ def option_voiture(depart, arrivee, cle):
         return option
 
     source = commun.nommer_source("OpenRouteService", date_cache)
-    return commun.construire_option("voiture", donnees["distance_km"], donnees["duree_min"], source, source)
+    option = commun.construire_option("voiture", donnees["distance_km"], donnees["duree_min"], source, source)
+    if donnees.get("trace"):
+        option.trace = commun.trace_itineraire(donnees["trace"], source)
+    return option
 
 
 # --- Marche et vélo ---
@@ -384,14 +417,14 @@ def option_marche_ou_velo(mode, depart, arrivee, cle):
         )
 
     pannes = []
-    cle_cache = f"ors:{mode}:{commun.cle_coordonnees(depart)}:{commun.cle_coordonnees(arrivee)}"
+    cle_cache = cle_cache_itineraire(mode, depart, arrivee)
     donnees, date_cache = _demander_itineraire(
-        depart, arrivee, cle, cle_cache, pannes, profil=reglage["profil"], prioritaire=False
+        depart, arrivee, cle, cle_cache, pannes, profil=reglage["profil"], prioritaire=False, avec_trace=True
     )
     if donnees is not None and not donnees.get("route", True):
         return None, SANS_ITINERAIRE.format(comment=comment)
 
-    remarques = []
+    remarques, trace = [], None
     if donnees is None:
         # Ni source ni cache : on estime avec le barème, et on le dit.
         distance_km = commun.estimer_distance_km(mode, depart, arrivee)
@@ -404,6 +437,8 @@ def option_marche_ou_velo(mode, depart, arrivee, cle):
     else:
         distance_km, duree_min = donnees["distance_km"], donnees["duree_min"]
         source = commun.nommer_source("OpenRouteService", date_cache)
+        if donnees.get("trace"):
+            trace = commun.trace_itineraire(donnees["trace"], source)
         ferry_km = donnees.get("ferry_km", 0)
         part_ferry = ferry_km / distance_km if distance_km else 0
         if part_ferry > reglages["part_ferry_max"]:
@@ -420,6 +455,7 @@ def option_marche_ou_velo(mode, depart, arrivee, cle):
 
     option = commun.construire_option(mode, distance_km, duree_min, source, source)
     option.effort = decrire_effort(duree_min, reglage)
+    option.trace = trace
     if reglage.get("remarque_prix"):
         option.remarques.append(reglage["remarque_prix"])
     if (option.effort["jours"] or 0) > 1:

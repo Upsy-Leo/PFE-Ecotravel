@@ -107,8 +107,9 @@ def relever_marche_et_velo(trajet, a, b, cles):
     for mode, reglage in ors.charger_reglages()["marche_et_velo"].items():
         if not isinstance(reglage, dict) or commun.distance_vol_oiseau_km(a, b) > reglage["plafond_vol_oiseau_km"]:
             continue  # une note du fichier, ou un trajet trop long pour ce mode
-        cle_cache = f"ors:{mode}:{commun.cle_coordonnees(a)}:{commun.cle_coordonnees(b)}"
-        donnees, _ = ors._demander_itineraire(a, b, cles["ORS_API_Key"], cle_cache, profil=reglage["profil"], prioritaire=False)
+        donnees, _ = ors._demander_itineraire(
+            a, b, cles["ORS_API_Key"], ors.cle_cache_itineraire(mode, a, b), profil=reglage["profil"], prioritaire=False, avec_trace=True
+        )
         if donnees is None:
             raise SystemExit(f"{trajet['nom']} : OpenRouteService est en panne ({mode}). Rien n'est écrit.")
         releve[mode] = None
