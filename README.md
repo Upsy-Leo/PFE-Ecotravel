@@ -1,10 +1,10 @@
-# Comparateur d'itinéraires (PFE ECE, PFE27-P-3523)
+# Ecotravel — comparateur d'itinéraires (PFE ECE, PFE27-P-3523)
 
-Un site web qui compare, pour un trajet ou un voyage en plusieurs étapes, le **prix**, la **durée** et l'**empreinte carbone** de six modes de transport : train, car, voiture, avion, vélo et marche (ces deux derniers pour les voyageurs au long cours, sous un plafond de distance).
+Ecotravel est un site web qui compare, pour un trajet ou un voyage en plusieurs étapes, le **prix**, la **durée** et l'**empreinte carbone** de six modes de transport : train, car, voiture, avion, vélo et marche (ces deux derniers pour les voyageurs au long cours, sous un plafond de distance).
 
 Le site ne vend rien, ne crée pas de compte et n'enregistre aucune donnée personnelle. Les chiffres sont des ordres de grandeur ; la page « Méthode et limites » du site explique d'où ils viennent.
 
-> Le site s'appelle **Ecotravel**. Les facteurs d'émission viennent de l'ADEME ; les seuils A à E, les barèmes et les autres réglages sont des conventions du projet, listées dans `HYPOTHESES.md`.
+Les facteurs d'émission viennent de l'ADEME ; les seuils A à E, les barèmes et les autres réglages sont des conventions du projet, listées dans `HYPOTHESES.md`.
 
 ## Ce qu'il faut
 
@@ -34,7 +34,7 @@ TRANSITOUS_CONTACT=...
 
 | Variable | À quoi elle sert | Sans elle |
 |---|---|---|
-| `ORS_API_Key` | OpenRouteService : situer les villes, distance et durée en voiture | Aucune recherche possible |
+| `ORS_API_Key` | OpenRouteService : situer les villes, distance et durée en voiture, à pied et à vélo | Aucune recherche possible |
 | `TRANSITOUS_CONTACT` | Adresse de contact de l'équipe, demandée par Transitous (durées en train et en car) | Durées estimées par barème, et le site le signale |
 | `TIM_API_Key` | Travel Impact Model : seconde estimation du CO₂ des vols, à titre indicatif | La valeur indicative manque, le calcul retenu ne change pas |
 | `IMPACT_API_Key` | Impact CO2 (ADEME) : sert seulement au script qui actualise les facteurs | Le site fonctionne, le script non |
@@ -69,23 +69,49 @@ python scripts/valider_sources.py
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `python scripts/valider_sources.py` | Vérifie en réel que les trois sources à clé répondent comme prévu |
+| `python scripts/valider_sources.py` | Vérifie en réel que les sources répondent comme prévu, et mesure l'horizon des horaires de Transitous |
 | `python scripts/actualiser_facteurs.py` | Récupère les facteurs d'émission ADEME et réécrit le fichier du site (`--essai` : sans écrire) |
-| `python scripts/relever_trajets_reference.py` | Refait les valeurs des douze trajets de contrôle (`--essai` : sans écrire) |
-| `python scripts/preparer_aeroports.py` | Réduit le fichier d'aéroports d'OurAirports |
+| `python scripts/relever_trajets_reference.py` | Refait les valeurs des dix-neuf trajets de référence (`--essai` : sans écrire) |
+| `python scripts/preparer_aeroports.py` | Réduit les fichiers d'aéroports et de pistes d'OurAirports |
+| `python scripts/preparer_fond_de_carte.py` | Réduit les contours de pays de Natural Earth en fond de carte léger |
 
 ## Où sont les choses
 
 ```
-backend/     le serveur, le calcul du CO₂, un adaptateur par source, les fichiers de configuration, les tests
-frontend/    les deux pages du site, leur JavaScript, les styles, la police
-scripts/     les outils ci-dessus
-DA/          la direction artistique
+backend/
+  serveur.py           le serveur web : /comparer, /lieux, /reference et les fichiers du site
+  comparateur.py       assemble une option par mode pour chaque segment
+  moteur_co2.py        distance × facteur d'émission, niveau A à E
+  reperes.py, voyage.py, groupe.py   repères de lecture, voyage à étapes, nombre de voyageurs
+  geometrie.py         tracés de la carte
+  adaptateurs/         un fichier par source (OpenRouteService, Transitous, Travel Impact Model, SNCF, OurAirports)
+  donnees/             les fichiers de configuration (JSON) et les données embarquées (CSV)
+  tests/               les tests, sources toujours simulées
+frontend/              les pages du site (comparaison, Méthode, Professionnels, Accessibilité),
+                       leur JavaScript, les styles, la police, la carte (Leaflet) et son fond
+scripts/               les outils ci-dessus
+docs/DA/               la direction artistique
+docs/historique/       anciens bilans et ancien plan du projet, datés
 ```
 
-`CLAUDE.md` décrit le projet en détail (décisions, sources, état réel, défauts connus). `PLAN_SUITE.md` liste les étapes. `ETAT_DES_LIEUX.md` est un bilan daté du 23 novembre 2026.
+- `HYPOTHESES.md` : toutes les conventions du projet, leur origine, et si elles s'appuient sur une source.
+- `CLAUDE.md` : description détaillée du site (décisions, sources, format des données, limites connues).
 
-Les valeurs que l'équipe peut changer sont dans `backend/donnees/` (fichiers JSON), jamais dans le code.
+Les valeurs que l'équipe peut changer sont dans `backend/donnees/` (fichiers JSON), jamais dans le code. Après un changement, relancez `python scripts/relever_trajets_reference.py` : le test des trajets de référence échoue sinon, c'est voulu.
+
+## Les sources
+
+| Donnée | Source |
+|---|---|
+| Facteurs d'émission | Impact CO2 (ADEME), gardés dans `backend/donnees/facteurs_emission.json` |
+| Villes ; distance et durée en voiture, à pied, à vélo | OpenRouteService |
+| Durée et distance en train et en car | Transitous |
+| Prix des trains TGV INOUI et OUIGO | Grille des tarifs SNCF, embarquée |
+| Aéroports | OurAirports, embarqué |
+| Seconde estimation du CO₂ des vols, indicative | Travel Impact Model (Google) |
+| Autres prix, durée de l'avion | Barèmes du projet (estimations) |
+
+Quand une source ne répond pas, le site utilise sa dernière réponse gardée en cache, sinon un barème, et l'écrit sur l'option.
 
 ## Mise en ligne
 
@@ -122,7 +148,7 @@ Au démarrage, le serveur écrit dans son journal le nom des variables manquante
 
 ### Avant d'ouvrir le site au public
 
-- **Le dépôt.** S'il est public ou le devient, retirez d'abord le PDF du portfolio : il contient des noms et des comptes rendus d'entretiens.
+- **Le dépôt.** Le PDF du portfolio (noms, comptes rendus d'entretiens) n'est plus suivi par Git, mais il reste dans l'historique : si le dépôt devient public, il faut d'abord l'en retirer ou publier un dépôt neuf.
 - **Les quotas.** N'importe quel visiteur consomme les quotas gratuits d'OpenRouteService (3 000 recherches de villes et 2 000 itinéraires par jour). Le cache limite la dépense, mais rien n'empêche un abus. En cas de dépassement, le site continue de répondre avec des estimations et le signale.
 - **La charge.** Le serveur web est celui fourni avec Python : il suffit pour des tests utilisateurs et une soutenance, pas pour un site très fréquenté.
 
@@ -132,11 +158,11 @@ Au démarrage, le serveur écrit dans son journal le nom des variables manquante
 
 1. la page d'accueil s'affiche, avec sa police ;
 2. taper « gren » propose Grenoble ;
-3. Paris → Lyon donne cinq options (train, car, voiture, avion, vélo ; la marche est annoncée « au-delà de 100 km »), sans mention « Précision dégradée » ;
+3. Paris → Lyon donne cinq options (train, car, voiture, avion, vélo ; la marche n'est pas proposée au-delà de 100 km), sans mention « Précision dégradée » ;
 4. un voyage avec une étape affiche un total ;
 5. la page « Méthode et limites » remplit tous ses tableaux.
 
-L'étape est terminée quand une personne extérieure à l'équipe a fait une recherche depuis son téléphone.
+Faites aussi faire une recherche à une personne extérieure à l'équipe, depuis son téléphone.
 
 ## Vie privée
 

@@ -125,7 +125,7 @@ SECOURS_CACHE_JOURS = 90
 # Débuts de clés que le code n'écrit plus (anciens formats) : ces entrées ne seraient jamais
 # relues. Les clés actuelles : « ors:v2: », « transitous:v4: ».
 CLES_ABANDONNEES = (
-    "ors:voiture:", "ors:marche:", "ors:velo:",
+    "ors:voiture:", "ors:marche:", "ors:velo:", "ors:geocodage:",
     "transitous:train:", "transitous:bus:", "transitous:v2:", "transitous:v3:",
 )
 
