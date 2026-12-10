@@ -26,7 +26,7 @@ FACTEURS_TEST = {
         "min_g_pkm": 2,
         "max_g_pkm": 30,
         "source": "Source de test",
-        "statut": "à valider",
+        "statut": "donnée de source",
     },
     "avion": {
         "tranches": [
@@ -36,7 +36,7 @@ FACTEURS_TEST = {
         "min_g_pkm": 100,
         "max_g_pkm": 300,
         "source": "Source de test",
-        "statut": "validé",
+        "statut": "convention du projet",
     },
 }
 
@@ -79,8 +79,8 @@ class TestCalcul(unittest.TestCase):
 
     def test_source_et_statut_suivent_le_fichier(self):
         self.assertEqual(calculer("train", 100).source, "Source de test : Train de test")
-        self.assertEqual(calculer("train", 100).statut, "à valider")
-        self.assertEqual(calculer("avion", 100).statut, "validé")
+        self.assertEqual(calculer("train", 100).statut, "donnée de source")
+        self.assertEqual(calculer("avion", 100).statut, "convention du projet")
 
     def test_avion_change_de_facteur_selon_la_distance(self):
         court = calculer("avion", 1000)  # pile sur la limite : encore un vol court
@@ -148,7 +148,7 @@ class TestFichiersReels(unittest.TestCase):
     def test_chaque_facteur_est_coherent(self):
         for mode, infos in self.facteurs.items():
             with self.subTest(mode=mode):
-                self.assertIn(infos["statut"], {"à valider", "validé"})
+                self.assertEqual(infos["statut"], "donnée de source")
                 self.assertTrue(infos["source"])
                 self.assertGreaterEqual(infos["min_g_pkm"], 0)  # 0 pour la marche et le vélo
                 for tranche in infos["tranches"]:
@@ -172,7 +172,7 @@ class TestFichiersReels(unittest.TestCase):
         self.assertEqual(seuils[:-1], sorted(seuils[:-1]))
 
     def test_calcul_avec_les_vrais_fichiers(self):
-        # Aucun chiffre attendu ici (les facteurs sont provisoires) : on vérifie
+        # Aucun chiffre attendu ici (les facteurs sont actualisés de temps en temps) : on vérifie
         # seulement que le moteur répond pour chaque mode, à courte et longue distance.
         for mode in self.facteurs:
             for distance_km in (300, 9450):

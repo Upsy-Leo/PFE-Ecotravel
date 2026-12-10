@@ -11,7 +11,7 @@
       40,
       300
     ],
-    "explication_tim_plausible": "Contrôle de scripts/valider_sources.py : la valeur du Travel Impact Model, divisée par la distance du vol, doit tomber entre 40 et 300 g par passager·km. RELEVÉ du 2026-12-09 : Paris-Bangkok 70, Paris-Barcelone 103, Paris-Lyon 186. Bornes choisies larges autour de ces trois valeurs, À VALIDER. Le script ne compare plus à une valeur attendue : celle-ci change d'un jour à l'autre et ne sert qu'à titre indicatif sur le site. « co2_tim_kg » reste dans le fichier comme trace du relevé du 2026-11-24.",
+    "explication_tim_plausible": "Contrôle de scripts/valider_sources.py : la valeur du Travel Impact Model, divisée par la distance du vol, doit tomber entre 40 et 300 g par passager·km. Relevé du 2026-12-09 : Paris-Bangkok 70, Paris-Barcelone 103, Paris-Lyon 186. Bornes choisies larges autour de ces trois valeurs : convention du projet. Le script ne compare plus à une valeur attendue : celle-ci change d'un jour à l'autre et ne sert qu'à titre indicatif sur le site. « co2_tim_kg » reste dans le fichier comme trace du relevé du 2026-11-24.",
     "vitesse_plausible_km_h": {
       "marche": [
         3,
@@ -22,7 +22,7 @@
         25
       ]
     },
-    "explication_vitesse_plausible": "Contrôle de scripts/valider_sources.py : sur Paris-Lyon, la vitesse moyenne de l'itinéraire d'OpenRouteService (distance ÷ temps d'effort) doit tomber entre ces bornes, en km/h. RELEVÉ du 2026-12-09 : 5,0 km/h à pied, 17,0 km/h à vélo. Bornes choisies larges autour de ces deux valeurs, à VALIDER."
+    "explication_vitesse_plausible": "Contrôle de scripts/valider_sources.py : sur Paris-Lyon, la vitesse moyenne de l'itinéraire d'OpenRouteService (distance ÷ temps d'effort) doit tomber entre ces bornes, en km/h. Relevé du 2026-12-09 : 5,0 km/h à pied, 17,0 km/h à vélo. Bornes choisies larges autour de ces deux valeurs (convention du projet)."
   },
   "trajets": [
     {
@@ -148,7 +148,7 @@
           "voiture"
         ],
         "sans_option": {
-          "avion": "Les deux villes sont à 17 km à vol d'oiseau : le site ne propose pas l'avion en dessous de 300 km (seuil à valider).",
+          "avion": "Les deux villes sont à 17 km à vol d'oiseau : le site ne propose pas l'avion en dessous de 300 km.",
           "bus": "Aucun trajet en car trouvé par Transitous ce jour-là."
         }
       },
@@ -255,7 +255,7 @@
         ],
         "date": "2026-12-16",
         "sans_option": {
-          "avion": "Les deux villes sont à 94 km à vol d'oiseau : le site ne propose pas l'avion en dessous de 300 km (seuil à valider)."
+          "avion": "Les deux villes sont à 94 km à vol d'oiseau : le site ne propose pas l'avion en dessous de 300 km."
         }
       },
       {
@@ -370,7 +370,7 @@
         ],
         "date": "2026-12-16",
         "sans_option": {
-          "marche": "Les deux villes sont à 393 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "marche": "Les deux villes sont à 393 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -471,8 +471,8 @@
         ],
         "date": "2026-12-16",
         "sans_option": {
-          "avion": "Les deux villes sont à 264 km à vol d'oiseau : le site ne propose pas l'avion en dessous de 300 km (seuil à valider).",
-          "marche": "Les deux villes sont à 264 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "avion": "Les deux villes sont à 264 km à vol d'oiseau : le site ne propose pas l'avion en dessous de 300 km.",
+          "marche": "Les deux villes sont à 264 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -580,7 +580,7 @@
         "date": "2026-12-16",
         "sans_option": {
           "velo": "L'itinéraire à vélo d'OpenRouteService passe par un ferry sur 120 km (27 % du trajet) : le site ne propose pas le vélo dans ce cas, car il ne compte ni le CO₂ ni le prix du ferry.",
-          "marche": "Les deux villes sont à 342 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "marche": "Les deux villes sont à 342 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -685,7 +685,7 @@
         ],
         "date": "2026-12-16",
         "sans_option": {
-          "marche": "Les deux villes sont à 504 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "marche": "Les deux villes sont à 504 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -766,7 +766,7 @@
           "train": "Aucun trajet en train trouvé par Transitous ce jour-là.",
           "bus": "Aucun trajet en car trouvé par Transitous ce jour-là.",
           "velo": "L'itinéraire à vélo d'OpenRouteService passe par un ferry sur 284 km (81 % du trajet) : le site ne propose pas le vélo dans ce cas, car il ne compte ni le CO₂ ni le prix du ferry.",
-          "marche": "Les deux villes sont à 312 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "marche": "Les deux villes sont à 312 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -874,7 +874,7 @@
         ],
         "date": "2026-12-16",
         "sans_option": {
-          "marche": "Les deux villes sont à 501 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "marche": "Les deux villes sont à 501 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -989,7 +989,7 @@
         ],
         "date": "2026-12-16",
         "sans_option": {
-          "marche": "Les deux villes sont à 829 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "marche": "Les deux villes sont à 829 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -1098,7 +1098,7 @@
         ],
         "date": "2026-12-16",
         "sans_option": {
-          "marche": "Les deux villes sont à 878 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "marche": "Les deux villes sont à 878 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -1173,8 +1173,8 @@
         "sans_option": {
           "train": "Aucun trajet en train trouvé par Transitous ce jour-là.",
           "bus": "Aucun trajet en car trouvé par Transitous ce jour-là.",
-          "velo": "Les deux villes sont à 2256 km à vol d'oiseau : le site ne propose pas le vélo au-delà de 1500 km (plafond à valider).",
-          "marche": "Les deux villes sont à 2256 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "velo": "Les deux villes sont à 2256 km à vol d'oiseau : le site ne propose pas le vélo au-delà de 1500 km.",
+          "marche": "Les deux villes sont à 2256 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -1240,8 +1240,8 @@
           "train": "Aucun trajet en train trouvé par Transitous ce jour-là.",
           "bus": "Aucun trajet en car trouvé par Transitous ce jour-là.",
           "voiture": "Pas d'itinéraire routier proposé par OpenRouteService (mer à traverser ou trajet de plus de 6 000 km).",
-          "velo": "Les deux villes sont à 5836 km à vol d'oiseau : le site ne propose pas le vélo au-delà de 1500 km (plafond à valider).",
-          "marche": "Les deux villes sont à 5836 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "velo": "Les deux villes sont à 5836 km à vol d'oiseau : le site ne propose pas le vélo au-delà de 1500 km.",
+          "marche": "Les deux villes sont à 5836 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -1298,8 +1298,8 @@
           "train": "Aucun trajet en train trouvé par Transitous ce jour-là.",
           "bus": "Aucun trajet en car trouvé par Transitous ce jour-là.",
           "voiture": "Pas d'itinéraire routier proposé par OpenRouteService (mer à traverser ou trajet de plus de 6 000 km).",
-          "velo": "Les deux villes sont à 9443 km à vol d'oiseau : le site ne propose pas le vélo au-delà de 1500 km (plafond à valider).",
-          "marche": "Les deux villes sont à 9443 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "velo": "Les deux villes sont à 9443 km à vol d'oiseau : le site ne propose pas le vélo au-delà de 1500 km.",
+          "marche": "Les deux villes sont à 9443 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -1408,7 +1408,7 @@
           "avion"
         ],
         "sans_option": {
-          "marche": "Les deux villes sont à 600 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "marche": "Les deux villes sont à 600 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -1538,7 +1538,7 @@
           "avion"
         ],
         "sans_option": {
-          "marche": "Les deux villes sont à 393 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "marche": "Les deux villes sont à 393 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -1629,7 +1629,7 @@
         ],
         "sans_option": {
           "avion": "Pas d'aéroport à moins de 100 km d'une des deux villes.",
-          "marche": "Les deux villes sont à 559 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "marche": "Les deux villes sont à 559 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -1726,8 +1726,8 @@
           "voiture"
         ],
         "sans_option": {
-          "avion": "Les deux villes sont à 233 km à vol d'oiseau : le site ne propose pas l'avion en dessous de 300 km (seuil à valider).",
-          "marche": "Les deux villes sont à 233 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "avion": "Les deux villes sont à 233 km à vol d'oiseau : le site ne propose pas l'avion en dessous de 300 km.",
+          "marche": "Les deux villes sont à 233 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -1837,7 +1837,7 @@
           "avion"
         ],
         "sans_option": {
-          "marche": "Les deux villes sont à 505 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "marche": "Les deux villes sont à 505 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       },
       {
@@ -1947,7 +1947,7 @@
           "avion"
         ],
         "sans_option": {
-          "marche": "Les deux villes sont à 501 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km (plafond à valider)."
+          "marche": "Les deux villes sont à 501 km à vol d'oiseau : le site ne propose pas la marche au-delà de 100 km."
         }
       }
     ]

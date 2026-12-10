@@ -120,7 +120,7 @@ _VERROU_CACHE = threading.RLock()
 _MEMOIRE = {"fichier": None, "etat": None, "entrees": {}, "menage": None}
 
 # Une vraie réponse trop vieille pour être réutilisée sert encore de secours quand la source
-# est en panne. Au-delà de cette durée, elle est retirée du fichier. Convention « à valider ».
+# est en panne. Au-delà de cette durée, elle est retirée du fichier. Convention du projet.
 SECOURS_CACHE_JOURS = 90
 # Débuts de clés que le code n'écrit plus (anciens formats) : ces entrées ne seraient jamais
 # relues. Les clés actuelles : « ors:v2: », « transitous:v4: ».
@@ -334,7 +334,7 @@ def estimer_duree_avion_min(distance_km, acces_depart_min=None, acces_arrivee_mi
             + trajet aéroport → ville
     Le trajet vers et depuis l'aéroport rend l'avion comparable au train et au car,
     comptés de centre à centre. Les hypothèses sont détaillées dans bareme.json
-    (« duree_avion »), toutes « à valider ».
+    (« duree_avion »), toutes des conventions du projet.
     """
     avion = charger_bareme()["avion"]
     temps_de_vol = avion["temps_decollage_atterrissage_min"] + distance_km / avion["vitesse_km_h"] * 60
@@ -351,7 +351,7 @@ def modes_du_bareme_de_prix(chemin=FICHIER_BAREME_PRIX):
 def estimer_prix(mode, distance_km, chemin=FICHIER_BAREME_PRIX):
     """Fourchette de prix indicative : renvoie (prix_min, prix_max) en euros, arrondis à l'euro.
 
-    prix = distance × prix au km du barème (bareme_prix.json, « à valider »).
+    prix = distance × prix au km du barème (bareme_prix.json, convention du projet).
     """
     with open(chemin, encoding="utf-8") as fichier:
         tranches = json.load(fichier)["modes"][mode]["tranches"]
@@ -359,7 +359,7 @@ def estimer_prix(mode, distance_km, chemin=FICHIER_BAREME_PRIX):
     return round(distance_km * tranche["prix_min_eur_km"]), round(distance_km * tranche["prix_max_eur_km"])
 
 
-SOURCE_PRIX_BAREME = "Barème de prix au km (à valider)"
+SOURCE_PRIX_BAREME = "Barème de prix au km (estimation)"
 
 
 def source_du_prix(mode, chemin=FICHIER_BAREME_PRIX):
@@ -410,6 +410,6 @@ def construire_option(mode, distance_km, duree_min, source_distance, source_dure
             "distance": source_distance,
             "duree": source_duree,
             "prix": source_du_prix(mode),
-            "co2": f"{co2.source} ({co2.statut})",
+            "co2": co2.source,
         },
     )

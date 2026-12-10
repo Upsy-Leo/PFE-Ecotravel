@@ -9,7 +9,7 @@ Source : OurAirports, airports.csv (domaine public), téléchargé le 2026-12-09
 réduit par scripts/preparer_aeroports.py aux grands et moyens aéroports ayant des
 vols réguliers et un code IATA.
 
-Règle (réglages dans donnees/disponibilites.json, « avion », à valider en équipe) :
+Règle (réglages dans donnees/disponibilites.json, « avion », conventions du projet) :
 - un aéroport dessert une ville s'il est à moins de 100 km à vol d'oiseau ;
 - on garde les 5 plus proches, grands ou moyens : l'aéroport d'Ajaccio (moyen, à 5 km)
   passe avant celui de Figari (grand, à 56 km) ;
@@ -38,7 +38,7 @@ FICHIER_REGLAGES = commun.DOSSIER_BACKEND / "donnees" / "disponibilites.json"
 
 
 def charger_reglages(chemin=FICHIER_REGLAGES):
-    """Lit les réglages de l'avion (donnees/disponibilites.json, « à valider »)."""
+    """Lit les réglages de l'avion (donnees/disponibilites.json, conventions du projet)."""
     with open(chemin, encoding="utf-8") as fichier:
         return json.load(fichier)["avion"]
 

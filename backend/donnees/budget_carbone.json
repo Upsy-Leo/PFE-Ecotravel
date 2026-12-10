@@ -1,8 +1,8 @@
 {
-  "statut": "à fournir par l'équipe",
-  "explication": "Budget carbone annuel par personne. Il sert à afficher, sur chaque option, la part de ce budget que le trajet représente (par exemple « 5 % du budget carbone annuel »). Tant que « valeur_kg_par_an » vaut null, le site n'affiche pas ce repère : aucune valeur n'est inventée.",
+  "statut": "non fourni : repère désactivé",
+  "decision": "2026-12-10",
+  "explication": "Budget carbone annuel par personne. Il servirait à afficher, sur chaque option, la part de ce budget que le trajet représente. Décision du 2026-12-10 : aucune valeur n'est fournie, le repère reste désactivé et le site n'en parle pas. Tant que « valeur_kg_par_an » vaut null, rien n'est affiché.",
   "valeur_kg_par_an": null,
   "source": null,
-  "comment_remplir": "Mettre la valeur en kg de CO2e par personne et par an (un nombre, par exemple 2000 pour 2 tonnes) et, dans « source », la référence exacte : organisme, document, année, lien. Sans source, le repère reste masqué.",
-  "piste_non_verifiee": "La maquette de la direction artistique affiche « 5,2 % du budget carbone annuel » pour 104 kg, ce qui correspond à 2 000 kg par an. Ce chiffre de la maquette n'est pas sourcé : à l'équipe de choisir la valeur et de citer sa source."
+  "comment_remplir": "Pour l'activer : mettre la valeur en kg de CO2e par personne et par an (un nombre) et, dans « source », la référence exacte : organisme, document, année, lien. Sans source, le repère reste masqué."
 }

@@ -14,7 +14,7 @@ Pour la rafraîchir : exporter le jeu en CSV (séparateur « ; ») et remplacer 
 Chaque ligne du fichier donne, pour un trajet de gare à gare, un transporteur,
 une classe et un profil tarifaire, un prix minimum et un prix maximum.
 
-Hypothèses (à valider en équipe) :
+Hypothèses du projet :
 - on garde la 2de classe et le « Tarif Normal » (adulte sans carte de réduction) ;
 - on mélange TGV INOUI et OUIGO : du moins cher des minimums au plus cher des maximums ;
 - une ville regroupe toutes ses gares (« Lyon » = Part-Dieu, Perrache, Saint-Exupéry…) ;

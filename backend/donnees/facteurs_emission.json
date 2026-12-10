@@ -1,7 +1,8 @@
 {
-  "statut": "à valider",
+  "statut": "convention du projet",
+  "decision": "2026-12-10",
   "unite": "g CO2e par passager·km",
-  "avertissement": "Valeurs PROVISOIRES. Elles servent à faire tourner le moteur et ses tests. Elles doivent être vérifiées dans la Base Empreinte ADEME et validées par l'équipe avant d'être affichées comme définitives. Quand un facteur est validé, passer son « statut » à « validé ».",
+  "explication": "Facteurs d'émission récupérés sur l'API Impact CO2 (ADEME) par scripts/actualiser_facteurs.py. La valeur de chaque facteur est une donnée de source. Les fourchettes (min, max), le choix du TGV pour tous les trains et les réglages du calcul (methode.json) sont des conventions du projet, adoptées le 2026-12-10 : voir HYPOTHESES.md.",
   "releve": {
     "source": "API Impact CO2 (ADEME)",
     "url": "https://impactco2.fr/api/v1/transport",
@@ -42,12 +43,11 @@
       "min_g_pkm": 145,
       "max_g_pkm": 290,
       "source": "Impact CO2 (ADEME), récupéré le 2026-12-09",
-      "statut": "à valider",
-      "a_verifier": [
-        "RÉPONSE TROUVÉE le 2026-11-24 : OUI, ces facteurs incluent les traînées de condensation (101 g sur 224,2 pour un vol court, soit 45 %). Le projet annonçait les exclure : à trancher en équipe. Le réglage est dans methode.json (« trainees_de_condensation »).",
+      "statut": "donnée de source",
+      "notes": [
+        "Ces facteurs incluent les traînées de condensation (101 g sur 224,2 pour un vol court, soit 45 %). Le projet a décidé le 2026-12-10 de les compter (methode.json, « trainees_de_condensation »).",
         "Le facteur change d'un coup à 1 000, 2 000 et 5 000 km : un vol de 1 001 km ressort avec moins de CO2 qu'un vol de 1 000 km. C'est un effet connu des facteurs par tranche.",
-        "Fourchette 145 à 290 : ordre de grandeur du Portfolio, pas une incertitude officielle ADEME.",
-        "Fourchette 145 à 290 : elle n'a de sens qu'avec les traînées. Sans elles, les facteurs (91,5 à 123,2) sont sous la borne basse : dans ce cas, aucune fourchette n'est affichée pour l'avion."
+        "Fourchette 145 à 290 : ordre de grandeur repris du portfolio du projet, pas une incertitude publiée par l'ADEME. Elle n'a de sens qu'avec les traînées : sans elles, aucune fourchette n'est affichée pour l'avion."
       ]
     },
     "train": {
@@ -62,10 +62,10 @@
       "min_g_pkm": 2,
       "max_g_pkm": 30,
       "source": "Impact CO2 (ADEME), récupéré le 2026-12-09",
-      "statut": "à valider",
-      "a_verifier": [
+      "statut": "donnée de source",
+      "notes": [
         "Valeur centrale = TGV (identifiant 2). L'API distingue quatre trains (relevé du 2026-11-24) : TGV 2,3 ; Intercités 5,8 (identifiant 3) ; RER ou Transilien 6,6 (identifiant 14) ; TER 22,9 (identifiant 15). La fourchette 2 à 30 couvre du TGV au TER.",
-        "Faut-il distinguer TGV, Intercités et TER dans l'outil ? À trancher en équipe.",
+        "Choix du projet : le facteur du TGV est appliqué à tous les trains.",
         "Facteurs valables pour la France (électricité peu carbonée). Un train à l'étranger peut émettre nettement plus."
       ]
     },
@@ -81,9 +81,9 @@
       "min_g_pkm": 33.1,
       "max_g_pkm": 37.6,
       "source": "Impact CO2 (ADEME), récupéré le 2026-12-09",
-      "statut": "à valider",
-      "a_verifier": [
-        "Le Portfolio ne donne pas d'ordre de grandeur pour le bus. La fourchette est donc faute de mieux l'écart entre « sans construction » (33,1) et « avec construction » (37,6) : c'est un choix de périmètre, pas une vraie incertitude.",
+      "statut": "donnée de source",
+      "notes": [
+        "La fourchette est l'écart entre « sans construction » (33,1) et « avec construction » (37,6) : c'est un choix de périmètre du projet, pas une incertitude mesurée.",
         "Il s'agit de l'autocar longue distance, pas du bus urbain (113,5 dans le même relevé)."
       ]
     },
@@ -99,9 +99,9 @@
       "min_g_pkm": 100,
       "max_g_pkm": 220,
       "source": "Impact CO2 (ADEME), récupéré le 2026-12-09",
-      "statut": "à valider",
-      "a_verifier": [
-        "Valeur pour UNE personne dans la voiture. C'est donc le facteur du véhicule entier. À plusieurs, le site compte par véhicule et partage entre les voyageurs (voir « Voyager à plusieurs ») : à deux dans une voiture, 55,3 par personne.",
+      "statut": "donnée de source",
+      "notes": [
+        "Valeur pour une seule personne dans la voiture : c'est donc le facteur du véhicule entier. À plusieurs, le site compte par véhicule et partage entre les voyageurs (voir « Voyager à plusieurs ») : à deux dans une voiture, 55,3 par personne.",
         "Avec la construction du véhicule, le même relevé donne 142,3.",
         "Voiture thermique uniquement (électrique : 12,1 dans le même relevé)."
       ]
@@ -118,8 +118,8 @@
       "min_g_pkm": 0,
       "max_g_pkm": 0,
       "source": "Impact CO2 (ADEME), récupéré le 2026-12-09",
-      "statut": "à valider",
-      "a_verifier": [
+      "statut": "donnée de source",
+      "notes": [
         "0 g à l'usage, parce que la construction des véhicules n'est pas comptée (réglage de methode.json, le même pour tous les modes). Avec la construction, le relevé du 2026-12-09 donne 0,17 g par km.",
         "Vélo mécanique seulement. Le vélo à assistance électrique a un autre identifiant dans l'API et n'est pas proposé.",
         "L'alimentation du cycliste n'est pas comptée.",
@@ -138,8 +138,8 @@
       "min_g_pkm": 0,
       "max_g_pkm": 0,
       "source": "Impact CO2 (ADEME), récupéré le 2026-12-09",
-      "statut": "à valider",
-      "a_verifier": [
+      "statut": "donnée de source",
+      "notes": [
         "0 g : valeur donnée par l'API Impact CO2, avec ou sans la construction (relevé du 2026-12-09).",
         "L'alimentation du marcheur et son équipement ne sont pas comptés.",
         "Pas de fourchette : minimum et maximum valent 0, comme le facteur."

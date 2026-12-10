@@ -1,10 +1,11 @@
 {
-  "statut": "à valider",
+  "statut": "convention du projet",
+  "decision": "2026-12-10",
   "unite": "g CO2e par passager·km",
   "regle": "La liste se lit dans l'ordre. Le niveau retenu est le premier dont l'intensité est strictement inférieure à « en_dessous_de ». Le dernier niveau (null) prend tout le reste. Une valeur pile sur un seuil passe donc au niveau le plus émetteur (10 donne B, 200 donne E).",
-  "libelles": "Chaque niveau porte une lettre ET un libellé en mots : le site n'utilise jamais la couleur seule. « très faible » et « très élevé » viennent de la direction artistique ; les trois libellés du milieu sont une proposition, à valider.",
+  "libelles": "Chaque niveau porte une lettre ET un libellé en mots : le site n'utilise jamais la couleur seule. « très faible » et « très élevé » viennent de la direction artistique ; les trois libellés du milieu sont un choix du projet.",
   "libelle_sans_emission": "aucune émission à l'usage",
-  "libelle_sans_emission_note": "Libellé qui remplace celui du niveau A quand le CO2 calculé vaut exactement 0 kg (marche, vélo) : « très faible » serait inexact. La lettre reste A. Libellé demandé par l'équipe le 2026-12-09.",
+  "libelle_sans_emission_note": "Libellé qui remplace celui du niveau A quand le CO2 calculé vaut exactement 0 kg (marche, vélo) : « très faible » serait inexact. La lettre reste A. Libellé choisi par l'équipe le 2026-12-09.",
   "niveaux": [
     { "lettre": "A", "libelle": "très faible", "en_dessous_de": 10 },
     { "lettre": "B", "libelle": "faible", "en_dessous_de": 50 },

@@ -75,7 +75,7 @@ function afficher(reference) {
   // Facteurs d'émission
   const facteurs = reference.facteurs_emission.modes;
   const lignesFacteurs = [];
-  const aVerifier = [];
+  const notes = [];
   for (const mode of Object.keys(NOMS_MODES)) {
     const donnees = facteurs[mode];
     donnees.tranches.forEach((tranche, rang) => {
@@ -86,13 +86,13 @@ function afficher(reference) {
         // Marche et vélo : facteur nul, donc pas de fourchette.
         donnees.min_g_pkm === 0 && donnees.max_g_pkm === 0 ? "Pas de fourchette" : `${nombre(donnees.min_g_pkm)} à ${nombre(donnees.max_g_pkm)}`,
         donnees.source,
-        donnees.statut,
+        donnees.statut.charAt(0).toUpperCase() + donnees.statut.slice(1),
       ]));
     });
-    (donnees.a_verifier || []).forEach((texte) => aVerifier.push(`${NOMS_MODES[mode]} : ${texte}`));
+    (donnees.notes || []).forEach((texte) => notes.push(`${NOMS_MODES[mode]} : ${texte}`));
   }
   remplir("tableau-facteurs", lignesFacteurs);
-  remplir("facteurs-a-verifier", listeDe(aVerifier));
+  remplir("facteurs-notes", listeDe(notes));
 
   // Réglages actifs du calcul ADEME et méthode de l'avion : lus dans methode.json.
   const methode = reference.methode;
@@ -163,17 +163,18 @@ function afficher(reference) {
   const bareme = reference.bareme;
   document.getElementById("attente-segments").textContent =
     `${nombre(bareme.voyage.attente_entre_segments_min)} minutes par changement de segment`;
-  // Voyage à plusieurs : plafond du formulaire et places par véhicule (bareme.json, « à valider »).
+  // Voyage à plusieurs : plafond du formulaire et places par véhicule (bareme.json, conventions du projet).
   document.getElementById("voyageurs-max").textContent = nombre(bareme.groupe.voyageurs_max);
   document.getElementById("places-par-vehicule").textContent = Object.entries(bareme.groupe.places_par_vehicule)
     .map(([mode, places]) => `${nombre(places)} places par ${(NOMS_MODES[mode] || mode).toLowerCase()}, conducteur compris`).join(" ; ");
 
-  // Budget carbone annuel : affiché seulement si l'équipe a fourni la valeur et sa source.
+  // Budget carbone annuel : la ligne n'apparaît que si la configuration donne la valeur et sa source.
   const budget = reference.budget_carbone;
-  document.getElementById("budget-carbone").textContent =
-    typeof budget.valeur_kg_par_an === "number" && budget.source
-      ? `le trajet est rapporté à un budget de ${nombre(budget.valeur_kg_par_an)} kg de CO₂e par personne et par an. Source : ${budget.source}`
-      : "ce repère n'est pas encore affiché, parce que l'équipe n'a pas encore arrêté la valeur de référence et sa source.";
+  if (typeof budget.valeur_kg_par_an === "number" && budget.source) {
+    document.getElementById("budget-carbone").textContent =
+      `le trajet est rapporté à un budget de ${nombre(budget.valeur_kg_par_an)} kg de CO₂e par personne et par an. Source : ${budget.source}`;
+    document.getElementById("ligne-budget").hidden = false;
+  }
 
   // Barème de distance et de durée
   // Les modes dont la distance et la durée ont un repli par barème (détour et vitesse), dans l'ordre du fichier.
@@ -188,6 +189,110 @@ function afficher(reference) {
     `Valeurs utilisées : le temps en voiture entre la ville et l'aéroport (OpenRouteService ; à défaut ${nombre(avion.temps_acces_aeroport_min)} min par trajet), ${nombre(avion.temps_aeroport_min)} min d'aéroport, ${nombre(avion.temps_decollage_atterrissage_min)} min de décollage et d'atterrissage, ${nombre(avion.vitesse_km_h)} km/h en vol.`,
     ...bareme.duree_avion.hypotheses,
   ]));
+
+  // Hypothèses du projet : la valeur est lue dans la configuration, la raison et l'appui sont écrits ici.
+  // Colonnes : hypothèse, valeur utilisée, raison du choix, appui (« Sans source » quand il n'y en a pas).
+  const dispo = reference.disponibilites;
+  const seuils = reference.niveaux_co2.niveaux.filter((niveau) => niveau.en_dessous_de !== null)
+    .map((niveau) => nombre(niveau.en_dessous_de)).join(", ");
+  const trains = facteurs.train.tranches.map((tranche) => `${tranche.libelle}, ${nombre(tranche.facteur_g_pkm)} g`).join(" ; ");
+  const plafonds = Object.keys(NOMS_MODES).filter((mode) => reglages[mode] && reglages[mode].profil);
+  remplir("tableau-hypotheses", [
+    ["CO₂ de l'avion calculé comme les autres modes",
+      methode.co2_avion.methode === "ademe" ? "Distance × facteur ADEME" : "Valeur du Travel Impact Model",
+      "Une comparaison homogène : la même formule et la même source de facteurs pour tous les modes.",
+      "Décision de l'équipe du 24 novembre 2026. Facteur : ADEME."],
+    ["Traînées de condensation de l'avion",
+      options.trainees_de_condensation ? "Comptées" : "Non comptées",
+      "C'est le réglage par défaut du facteur de l'ADEME.",
+      "Décision de l'équipe du 10 décembre 2026. Facteur : ADEME."],
+    ["Fabrication des véhicules",
+      options.construction_des_vehicules ? "Comptée" : "Non comptée",
+      "Le même périmètre pour tous les modes : les émissions du trajet seulement.",
+      "Réglage du service Impact CO2 (ADEME)."],
+    ["Un seul facteur pour tous les trains",
+      trains,
+      "Le site ne sait pas quel train circule sur un trajet : il applique partout le même facteur.",
+      "Facteur : ADEME. Choix du train : sans source."],
+    ["Fourchette autour du CO₂",
+      "Bornes du tableau des facteurs",
+      "Rappeler que la valeur est une estimation.",
+      "Ordres de grandeur de l'ADEME repris du dossier du projet ; pour le car, écart avec et sans fabrication."],
+    ["Seuils des niveaux A à E",
+      `${seuils} g par passager et par km`,
+      "Séparer les ordres de grandeur des modes comparés.",
+      "Sans source."],
+    ["Phrase de comparaison",
+      "« N fois moins » à partir du double ; « à peu près autant » sous 5 % d'écart",
+      "Une phrase courte, qui n'exagère pas un petit écart.",
+      "Sans source."],
+    ["Avion non proposé sur un trajet court",
+      `En dessous de ${nombre(dispo.avion.distance_min_km)} km à vol d'oiseau`,
+      "Ne pas proposer un vol là où il n'en existe en général pas.",
+      "Sans source."],
+    ["Aéroports d'une ville",
+      `Jusqu'à ${nombre(dispo.avion.nombre_max)}, à moins de ${nombre(dispo.avion.rayon_km)} km ; seulement les grands au-delà de ${nombre(dispo.avion.grands_seulement_au_dela_km)} km de vol`,
+      "Le site ne sait pas de quel aéroport partent les vols : il liste ceux qui sont plausibles.",
+      "Essais sur Londres et New York. Classement des aéroports : OurAirports."],
+    ["Paire de calcul de l'avion",
+      `La plus longue piste parmi les aéroports à ${nombre(dispo.avion.paire_de_calcul_ecart_km)} km de plus, au maximum, que le plus proche`,
+      "La longueur de piste est un indice de l'aéroport principal, pas une mesure du trafic.",
+      "Pistes : OurAirports. Règle : sans source."],
+    ["« Probablement avec escale »",
+      `Valeur du Travel Impact Model supérieure à ${nombre(dispo.avion.rapport_escale)} fois le facteur ADEME sans traînées`,
+      "Une valeur très élevée pour la distance fait penser à un détour.",
+      "Calé sur cinq trajets relevés le 9 décembre 2026."],
+    ["Durée de l'avion",
+      `${nombre(avion.temps_aeroport_min)} min d'aéroport, ${nombre(avion.temps_decollage_atterrissage_min)} min de décollage et d'atterrissage, ${nombre(avion.vitesse_km_h)} km/h en vol`,
+      "Aucune source d'horaires de vols : la durée est une estimation, pour un vol direct.",
+      "Calé sur deux durées de vol citées de mémoire. Sans source."],
+    ["Temps pour rejoindre la gare ou l'arrêt",
+      `${nombre(dispo.transitous.approche_max_min)} min au plus`,
+      "Avec moins, un train pouvait manquer selon le point de départ dans la ville.",
+      "Essai du 9 décembre 2026 sur Madrid."],
+    ["Trajet appelé « train » ou « car »",
+      `Plus de ${nombre(dispo.transitous.part_minimale_du_mode * 100)} % du temps passé dans des véhicules`,
+      "Nommer le trajet d'après son mode principal.",
+      "Sans source."],
+    ["Horaires publiés à l'avance",
+      `${nombre(dispo.transitous.horizon_jours)} jours`,
+      "Au-delà, les horaires sont incomplets : le site prend le même jour de la semaine, à une date plus proche.",
+      "Mesuré le 9 décembre 2026 sur Paris–Lyon, en train."],
+    ...plafonds.map((mode) => [
+      `${NOMS_MODES[mode]} : distance maximale`,
+      `${nombre(reglages[mode].plafond_vol_oiseau_km)} km à vol d'oiseau`,
+      "Garder ce mode pour les trajets qu'un voyageur au long cours peut envisager.",
+      "Sans source."]),
+    ...plafonds.map((mode) => [
+      `${NOMS_MODES[mode]} : jours d'étape`,
+      `${nombre(reglages[mode].heures_par_jour)} h d'effort par jour`,
+      "Traduire un temps d'effort en journées ; ni les pauses, ni les nuits, ni le relief ne sont comptés.",
+      "Sans source."]),
+    ["Marche et vélo : part de ferry",
+      `${nombre(reglages.part_ferry_max * 100)} % de la distance au plus`,
+      "Le site ne compte ni le CO₂ ni le prix du ferry.",
+      "Sans source."],
+    ["Attente entre deux segments d'un voyage",
+      `${nombre(bareme.voyage.attente_entre_segments_min)} min`,
+      "Une seule valeur, pour rester simple.",
+      "Sans source."],
+    ["Places par voiture, conducteur compris",
+      Object.values(bareme.groupe.places_par_vehicule).map((places) => nombre(places)).join(", "),
+      "Répartir le prix et le CO₂ d'une voiture entre les voyageurs.",
+      "Décision de l'équipe du 10 décembre 2026. Sans source."],
+    ["« Le moins cher »",
+      "Compare le milieu des fourchettes de prix",
+      "Un prix indicatif est une fourchette : il faut un seul chiffre pour comparer.",
+      "Sans source."],
+    ["Barème de repli (distance, durée)",
+      "Tableau « Barème de repli »",
+      "Donner un ordre de grandeur quand une source ne répond pas ; l'option le dit.",
+      "Calé sur Paris–Lyon ; marche et vélo sur trois itinéraires mesurés le 9 décembre 2026."],
+    ["Barème de prix",
+      "Tableau « Barème de prix »",
+      "Aucune source de prix réels, hors grille SNCF : les prix sont des fourchettes indicatives.",
+      "Carburant relevé le 12 novembre 2026 ; consommation et péages sans relevé ; train calé sur Paris–Lyon ; car et avion sans relevé."],
+  ].map(ligne));
 
   // Barème de prix
   const prix = reference.bareme_prix.modes;

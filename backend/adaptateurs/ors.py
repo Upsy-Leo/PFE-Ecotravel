@@ -45,7 +45,7 @@ TYPE_DE_VOIE_FERRY = 9
 CODES_SANS_ROUTE = (2004, 2009, 2010)
 # Nombre de villes demandées au géocodage (10 est la valeur par défaut de la source).
 NOMBRE_DE_RESULTATS = 10
-BAREME = "Barème (à valider), OpenRouteService indisponible"
+BAREME = "Barème (estimation), OpenRouteService indisponible"
 
 
 def _garder_les_homonymes(lieux):
@@ -403,7 +403,7 @@ def option_marche_ou_velo(mode, depart, arrivee, cle):
     - au-delà du plafond du mode (distance à vol d'oiseau), la source n'est pas interrogée ;
     - un itinéraire fait surtout de ferry n'est pas proposé ;
     - la durée est un temps d'effort, traduit aussi en jours d'étape (champ « effort »).
-    Tous les réglages sont dans disponibilites.json (« marche_et_velo »), à valider.
+    Tous les réglages sont dans disponibilites.json (« marche_et_velo ») : conventions du projet.
     """
     reglages = charger_reglages()["marche_et_velo"]
     reglage = reglages[mode]
@@ -413,7 +413,7 @@ def option_marche_ou_velo(mode, depart, arrivee, cle):
     if vol_oiseau_km > plafond:
         return None, (
             f"Les deux villes sont à {vol_oiseau_km:.0f} km à vol d'oiseau : le site ne propose pas {nom} "
-            f"au-delà de {plafond} km (plafond à valider)."
+            f"au-delà de {plafond} km."
         )
 
     pannes = []

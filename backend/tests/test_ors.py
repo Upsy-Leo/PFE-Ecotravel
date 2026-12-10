@@ -47,7 +47,8 @@ class TestOptionVoiture(TestAdaptateur):
         self.assertAlmostEqual(option.co2_kg, attendu.co2_kg)
         self.assertEqual(option.niveau, attendu.niveau)
         self.assertEqual(option.incertitude, attendu.incertitude_kg)
-        self.assertIn("à valider", option.source["co2"])
+        self.assertIn("ADEME", option.source["co2"])
+        self.assertNotIn("à valider", option.source["co2"])  # plus de mention de statut dans une source
 
     def test_la_cle_part_dans_l_entete_et_les_points_dans_le_bon_ordre(self):
         faux_appel = self.simuler_reponse(REPONSE_ITINERAIRE)

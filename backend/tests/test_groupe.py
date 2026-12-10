@@ -65,8 +65,8 @@ class TestLireVoyageurs(unittest.TestCase):
 
     def test_reglage_dans_le_bareme_et_a_valider(self):
         bareme = json.loads(commun.FICHIER_BAREME.read_text(encoding="utf-8"))
-        self.assertEqual(bareme["statut"], "à valider")
-        self.assertIn("à valider", bareme["groupe"]["hypothese"])
+        self.assertEqual(bareme["statut"], "convention du projet")
+        self.assertIn("Convention du projet", bareme["groupe"]["hypothese"])
         reglages = groupe.charger_reglages()
         self.assertEqual(reglages["voyageurs_max"], bareme["groupe"]["voyageurs_max"])
         self.assertEqual(reglages["places_par_vehicule"], bareme["groupe"]["places_par_vehicule"])
@@ -160,7 +160,7 @@ class TestAppliquer(unittest.TestCase):
         self.assertEqual(voiture["remarques"], [
             "6 voyageurs dans 2 véhicules (voiture, 5 places par véhicule) : le CO₂ et le prix (carburant, péages) "
             "sont ceux des véhicules, partagés entre les voyageurs."])
-        self.assertEqual(voiture["source"]["co2"], "Facteur d'essai ; 2 véhicules pour 6 voyageurs (5 places par véhicule, convention à valider)")
+        self.assertEqual(voiture["source"]["co2"], "Facteur d'essai ; 2 véhicules pour 6 voyageurs (5 places par véhicule)")
         self.assertIn("2 véhicules pour 6 voyageurs", voiture["source"]["prix"])
         self.assertIn("2 voyageurs dans 1 véhicule (voiture", appliquer(2)[2]["remarques"][0])
         self.assertEqual(appliquer(1)[2]["remarques"], [])  # seul : rien à expliquer

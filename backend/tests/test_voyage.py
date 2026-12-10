@@ -96,7 +96,7 @@ class TestTotaliser(unittest.TestCase):
 
     def test_attente_par_defaut_lue_dans_le_bareme_et_a_valider(self):
         bareme = json.loads(voyage.commun.FICHIER_BAREME.read_text(encoding="utf-8"))
-        self.assertEqual(bareme["statut"], "à valider")
+        self.assertEqual(bareme["statut"], "convention du projet")
         attente = bareme["voyage"]["attente_entre_segments_min"]
         self.assertEqual(voyage.charger_attente_min(), attente)
         self.assertEqual(voyage.totaliser([TRAIN_1, BUS_2], budget=None)["attente_totale_min"], attente)

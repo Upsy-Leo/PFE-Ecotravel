@@ -17,8 +17,8 @@ Ce qu'il fait :
    part dans le facteur de l'avion ;
 4. réécrit le fichier avec les nouveaux facteurs et la date de récupération.
 
-Ce qu'il ne touche pas : les fourchettes (min, max), les notes « à vérifier » et le
-statut « à valider », qui sont écrits par l'équipe.
+Ce qu'il ne touche pas : les fourchettes (min, max), les notes et le statut de chaque
+mode, qui sont écrits par l'équipe.
 
 Si l'API ne répond pas ou si un mode manque, rien n'est écrit.
 

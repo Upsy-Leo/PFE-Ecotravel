@@ -23,7 +23,18 @@ Comparateur web qui aide un voyageur à arbitrer entre **prix, durée et emprein
 - **Valeurs nulles** : un prix de 0 à 0 s'affiche « Gratuit », 0 kg s'affiche « Aucune émission à l'usage », sans fourchette ; le libellé du niveau A devient alors « aucune émission à l'usage » (`libelle_sans_emission` dans `niveaux_co2.json`), y compris pour le total d'un voyage ; la phrase de comparaison d'une option à 0 kg est « N'émet pas de CO₂ à l'usage. » et les autres options se comparent entre elles. C'est le cas de la marche et du vélo. Une valeur entre 0 et 0,05 kg s'écrit « moins de 0,1 kg », jamais « 0 kg ».
 - **Marche et vélo : faits (chantier 3b, 9 décembre 2026)**, voir « Marche et vélo » plus bas. Bateau : abandonné. Filtres, pondération des critères : plus tard.
 - **Aucune dépendance** : bibliothèque standard de Python uniquement, y compris pour le serveur web (`http.server`). `pytest` sert seulement à lancer les tests.
-- **Interface d'après la direction artistique** du dossier `DA/` : une ligne par option depuis le chantier 4 (maquette `DA/maquette_resultats_bureau.png`), police Manrope hébergée sur le site. Le nom du site est encore « [NOM] ». Le mode `bus` s'affiche « Car ».
+- **Interface d'après la direction artistique** du dossier `DA/` : une ligne par option depuis le chantier 4 (maquette `DA/maquette_resultats_bureau.png`), police Manrope hébergée sur le site. Le site s'appelle **Ecotravel** (décision du 10 décembre 2026). Le mode `bus` s'affiche « Car ».
+
+## Décisions de l'équipe du 10 décembre 2026 et nettoyage du site (N1)
+
+- **Nom du site : Ecotravel** (titres, logo, pieds de page, fiche imprimable, User-Agent envoyé à Transitous).
+- **Traînées de condensation : comptées. Places par voiture : 5, conducteur compris. Budget carbone annuel : non fourni**, le repère reste désactivé et le site n'en parle pas.
+- **Toutes les autres valeurs de configuration sont adoptées telles quelles comme conventions du projet.** Dans la suite de ce fichier, « à valider » se lit donc : « convention du projet, adoptée le 10 décembre 2026 ». Adoptée ne veut pas dire vérifiée : **`HYPOTHESES.md`** (document interne, à la racine) liste chaque convention, son fichier, son origine, si elle est sourcée et ce qu'il faudrait pour la sourcer. **Toute nouvelle convention doit y être ajoutée.**
+- **Fichiers de configuration** : `statut: "convention du projet"` et `decision: "2026-12-10"` ; les facteurs portent par mode `statut: "donnée de source"` et un champ `notes` (ex-`a_verifier`). Les champs `a_verifier`, `a_decider`, `piste_non_verifiee` et `avertissement` n'existent plus (`limites` et `explication` les remplacent dans les barèmes).
+- **Textes du site** : plus aucune mention de statut ni d'avancement du projet. Une valeur estimée est dite « estimation » ou « indicatif » ; une règle est énoncée simplement (« le site ne propose pas la marche au-delà de 100 km. »). L'avertissement « Facteurs d'émission et barèmes sont provisoires » est supprimé. Les sources par barème s'écrivent « Barème (estimation)… » : le front reconnaît une valeur estimée au mot « Barème ». Le statut n'est plus ajouté au texte de la source du CO₂.
+- **Page Méthode** : section « Données de source et hypothèses du projet » ; le tableau des hypothèses est construit dans `methode.js` (valeurs lues dans `/reference`, raison et appui écrits dans le script : **à compléter quand une convention s'ajoute**).
+- **Interdits, contrôlés par `backend/tests/test_textes.py`** dans les pages, les scripts, `/reference` et une réponse de `/comparer` : « à valider », « provisoire », « non vérifié » (seule exception : « Vol direct non vérifié », information au voyageur), « à trancher », « à fournir », « à décider », « [NOM] », et « validé », « certifié », « officiel », « conforme ». Conséquence : un texte de configuration ne peut pas employer ces mots, même dans un autre sens.
+- Aucune valeur ni aucun calcul n'a changé : tous les nombres des fichiers de configuration et des dix-neuf trajets de référence sont identiques (comparés un à un avec la version précédente).
 
 ## Format commun d'une option
 
@@ -57,7 +68,7 @@ Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre.
 Voyage en plusieurs segments (étape 12, `backend/voyage.py`) :
 
 - l'utilisateur choisit un mode par segment ; le total additionne prix, durée et CO₂ des modes choisis ;
-- la durée ajoute une attente entre deux segments : `voyage.attente_entre_segments_min` dans `bareme.json`, **60 min, convention non vérifiée, « à valider »** ;
+- la durée ajoute une attente entre deux segments : `voyage.attente_entre_segments_min` dans `bareme.json`, **60 min, convention du projet, sans source** ;
 - le niveau A–E du voyage vient de l'intensité moyenne (CO₂ total ÷ distance totale) ;
 - trois raccourcis (« le moins émetteur », « le plus rapide », « le moins cher ») prennent la meilleure option de chaque segment ; « le moins cher » compare le milieu des fourchettes de prix (convention à valider) ;
 - une seule date pour tout le voyage ;
@@ -72,16 +83,16 @@ Voyage en plusieurs segments (étape 12, `backend/voyage.py`) :
 
 - Formule unique pour tous les modes : **distance × facteur d'émission ADEME**.
 - Vols : **calcul ADEME, comme les autres modes** (décision de l'équipe du 24 novembre 2026, étape 10). La valeur du Travel Impact Model est jointe à titre indicatif. Le choix est dans `backend/donnees/methode.json` (`co2_avion.methode` : `ademe` ou `tim`), pas dans le code.
-- Niveaux provisoires (g CO₂e/passager·km) : A < 10, B 10–50, C 50–120, D 120–200, E > 200. **À garder en configuration, pas en dur.** Ils sont dans `backend/donnees/niveaux_co2.json`, avec un libellé en mots par niveau (très faible, faible, moyen, élevé, très élevé). Une valeur pile sur un seuil passe au niveau le plus émetteur (200 donne E). **Seuils et libellés restent à valider par l'équipe.**
+- Niveaux (g CO₂e/passager·km, convention du projet) : A < 10, B 10–50, C 50–120, D 120–200, E > 200. **À garder en configuration, pas en dur.** Ils sont dans `backend/donnees/niveaux_co2.json`, avec un libellé en mots par niveau (très faible, faible, moyen, élevé, très élevé). Une valeur pile sur un seuil passe au niveau le plus émetteur (200 donne E). **Seuils et libellés : conventions du projet, adoptées le 10 décembre 2026, sans source.**
 - Repères de lecture affichés sur chaque option (étape 11, `backend/reperes.py`) : lettre et libellé du niveau, petite échelle A–E, phrase de comparaison, classement de la moins à la plus émettrice, fourchette d'incertitude, source courte de chaque valeur. **Tout est calculé, aucune phrase n'est écrite à la main.**
 - Phrase de comparaison : chaque option est comparée à la plus émettrice du trajet, la plus émettrice à la moins émettrice. « N fois moins » à partir du double, un pourcentage en dessous, « à peu près autant » sous 5 % d'écart.
-- **Budget carbone annuel : toujours à fournir par l'équipe.** Le paramètre est prêt dans `backend/donnees/budget_carbone.json` (`valeur_kg_par_an` et `source`). Tant que l'un des deux manque, le site n'affiche pas ce repère. Ne pas inventer la valeur : la maquette de la DA suppose 2 000 kg, sans source.
-- Les facteurs d'émission doivent venir de la Base Empreinte ADEME et être **validés par l'équipe** avant d'être considérés comme définitifs. Ne pas inventer de facteur : mettre une valeur marquée « à valider » et le signaler.
-- État réel des facteurs (`backend/donnees/facteurs_emission.json`) : récupérés sur l'API Impact CO2 par `scripts/actualiser_facteurs.py`, qui réécrit le fichier avec la date de récupération (dernière : 24 novembre 2026). **Le site lit toujours ce fichier, jamais l'API.** La date s'affiche dans le détail de chaque option et dans « Méthode et limites ». **Tous encore « à valider »** : récupéré ne veut pas dire validé par l'équipe.
+- **Budget carbone annuel : non fourni (décision du 10 décembre 2026).** Le repère reste désactivé et le site n'en parle pas (la ligne de la page Méthode est cachée). Le paramètre reste prêt dans `backend/donnees/budget_carbone.json` (`valeur_kg_par_an` et `source`). Ne pas inventer la valeur : la maquette de la DA suppose 2 000 kg, sans source.
+- Les facteurs d'émission viennent de l'API Impact CO2 (ADEME) : ce sont des **données de source**. Ne pas inventer de facteur. Personne n'a comparé ces valeurs à la Base Empreinte elle-même.
+- État réel des facteurs (`backend/donnees/facteurs_emission.json`) : récupérés sur l'API Impact CO2 par `scripts/actualiser_facteurs.py`, qui réécrit le fichier avec la date de récupération (dernière : 24 novembre 2026). **Le site lit toujours ce fichier, jamais l'API.** La date s'affiche dans le détail de chaque option et dans « Méthode et limites ». Statut de chaque facteur : « donnée de source » ; les fourchettes et le choix du TGV sont des conventions du projet.
 - Trains distingués par l'API (g/passager·km, relevé du 24 novembre 2026) : TGV 2,3 ; Intercités 5,8 ; RER ou Transilien 6,6 ; TER 22,9. Le site n'utilise que le TGV.
 - Options ADEME actives, les mêmes pour tous les modes (`methode.json`, `options_ademe`) : **construction des véhicules non comptée** ; **traînées de condensation de l'avion comptées** ; une personne par voiture ; TGV pour le train.
-- **À trancher en équipe : les traînées.** Le facteur ADEME de l'avion = carburant + traînées (224,2 g/km sur un vol court, dont 101 g de traînées, soit 45 %). C'est le réglage par défaut d'Impact CO2 et celui du code depuis le début, alors que le portfolio annonçait les exclure. Passer `trainees_de_condensation` à `false` les retire (Paris–Bangkok : 1 677 kg → 921 kg) ; il faut alors recalculer `trajets_reference.json`.
-- Les barèmes (`bareme.json`, `bareme_prix.json`) sont eux aussi « à valider » : calés sur très peu de trajets, souvent le seul Paris–Lyon.
+- **Traînées de condensation : comptées (décision de l'équipe du 10 décembre 2026).** Le facteur ADEME de l'avion = carburant + traînées (224,2 g/km sur un vol court, dont 101 g de traînées, soit 45 %). C'est le réglage par défaut d'Impact CO2. Le portfolio annonçait les exclure : il est à corriger. Passer `trainees_de_condensation` à `false` les retirerait (Paris–Bangkok : 1 677 kg → 921 kg) ; il faudrait alors recalculer `trajets_reference.json`.
+- Les barèmes (`bareme.json`, `bareme_prix.json`) sont des conventions du projet : calés sur très peu de trajets, souvent le seul Paris–Lyon.
 
 ## Sources de données
 
@@ -267,7 +278,7 @@ Faiblesses connues :
 
 Cible : `DA/maquette_resultats_bureau.png`. **Seul le front change.** Principe : moins d'informations sur la page, les plus importantes d'abord ; le reste à la demande, jamais supprimé. Trois sous-étapes : 4a recherche et lignes d'options (**faite le 10 décembre 2026**), 4b carte, tri et bas de page (**petite carte à droite et bas de page faits le 10 décembre 2026**, voir « Affichage (2b) » ; tri et cases des modes à gauche : pas commencés), 4c vérifications (**pas commencée**).
 
-À ne pas reproduire de la maquette (décision de l'utilisateur) : le sélecteur « FR · € », le tri « Meilleur équilibre », la part du budget carbone tant que sa valeur manque, les horaires précis de vol, le lien « À propos ». Le nom du site reste « [NOM] ». Le champ « Voyageurs », d'abord écarté, existe depuis l'étape B (10 décembre 2026).
+À ne pas reproduire de la maquette (décision de l'utilisateur) : le sélecteur « FR · € », le tri « Meilleur équilibre », la part du budget carbone tant que sa valeur manque, les horaires précis de vol, le lien « À propos ». Le site s'appelle Ecotravel. Le champ « Voyageurs », d'abord écarté, existe depuis l'étape B (10 décembre 2026).
 
 4a, ce qui est fait (`app.js`, `index.html`, `style.css`) :
 
@@ -311,7 +322,7 @@ Champ « Voyageurs » du formulaire (1 à 9, 1 par défaut), paramètre `voyageu
 
 - **Aucun appel de plus aux sources** : les options sont calculées pour une personne comme avant (même cache), puis `groupe.appliquer` en déduit les valeurs du groupe, avant les repères.
 - **Avion, train, car, vélo, marche** : groupe = valeur d'une personne × nombre de voyageurs. La valeur par personne ne change pas.
-- **Voiture : comptée par véhicule.** Vérifié dans `facteurs_emission.json` (« Voiture thermique, une personne à bord », 110,56 g/km) et `bareme_prix.json` (« Une seule personne dans la voiture : elle paie tout ») : le facteur et le prix sont ceux du véhicule entier. Nombre de véhicules = voyageurs ÷ places, arrondi au supérieur ; groupe = un véhicule × nombre de véhicules ; par personne = groupe ÷ voyageurs. **5 places par voiture, conducteur compris : convention choisie par l'utilisateur le 10 décembre 2026, sans source, à valider.**
+- **Voiture : comptée par véhicule.** Vérifié dans `facteurs_emission.json` (« Voiture thermique, une personne à bord », 110,56 g/km) et `bareme_prix.json` (« Une seule personne dans la voiture : elle paie tout ») : le facteur et le prix sont ceux du véhicule entier. Nombre de véhicules = voyageurs ÷ places, arrondi au supérieur ; groupe = un véhicule × nombre de véhicules ; par personne = groupe ÷ voyageurs. **5 places par voiture, conducteur compris : décision de l'équipe du 10 décembre 2026, sans source.**
 - **Le niveau A à E reste par personne.** En voiture il peut changer : Paris–Lyon (465 km, 51 kg par voiture) donne 110,6 g/km et C seul, 55,3 g/km et C à deux, 22,1 g/km et B à cinq ; à six, deux voitures, 36,9 g/km et B.
 - **Champs touchés** : `prix_min`, `prix_max`, `co2_kg`, `intensite_g_pkm`, `niveau`, `incertitude` de la voiture (par personne) ; ses textes `source.co2` et `source.prix` (complétés par « 1 véhicule pour 5 voyageurs… ») ; une remarque de plus sur la voiture ; `groupe` sur toutes les options (dont `co2_indicatif_kg` pour l'avion) ; `groupe` dans chaque total (`totaliser`, raccourcis, `plus_emetteur`, `selection`) ; un avertissement de plus dans la réponse. La part du budget carbone annuel reste par personne.
 - **Cohérence** : classement, phrases de comparaison, raccourcis, badges, tri et phrase d'écart portent sur les valeurs par personne ; le total d'un groupe valant toujours la part d'une personne × le nombre de voyageurs, l'ordre est le même pour le groupe. À cinq, la voiture passe devant le car sur Paris–Lyon (10 kg par personne contre 15).
@@ -495,6 +506,7 @@ scripts/
   relever_trajets_reference.py  # relève en réel les dix-neuf trajets de référence et réécrit le fichier JSON
   preparer_aeroports.py  # réduit airports.csv d'OurAirports et y ajoute la longueur de piste (runways.csv)
   preparer_fond_de_carte.py  # réduit les pays de Natural Earth en fond de carte léger (frontend/donnees/fond_de_carte.json)
+HYPOTHESES.md          # document interne : toutes les conventions du projet, leur origine, sourcées ou non
 DA/                    # direction artistique (PDF)
 ```
 

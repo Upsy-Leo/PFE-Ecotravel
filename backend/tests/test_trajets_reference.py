@@ -190,7 +190,7 @@ class TestTrajetsTousModes(TestAdaptateur):
         for mode in ("marche", "velo"):
             with self.subTest(mode=mode):
                 self.assertTrue(any(mode in trajet["attendu"] for trajet in trajets))
-                self.assertTrue(any("plafond" in trajet["sans_option"].get(mode, "") for trajet in trajets))
+                self.assertTrue(any("au-delà de" in trajet["sans_option"].get(mode, "") for trajet in trajets))
         # Vélo écarté à cause d'un ferry (Paris-Londres, Marseille-Ajaccio). Pour la marche, aucun
         # trajet du jeu ne le montre : ceux qui prennent un ferry dépassent déjà son plafond.
         self.assertTrue(any("ferry" in trajet["sans_option"].get("velo", "") for trajet in trajets))

@@ -44,7 +44,7 @@ def avertissements(voyageurs=1):
         a_plusieurs = f"Pour {voyageurs} voyageurs : le prix et le CO2 du groupe sont ceux d'une personne multipliés par {voyageurs}."
         for mode, places in par_vehicule.items():
             vehicules = groupe.nombre_de_vehicules(voyageurs, places)
-            a_plusieurs += (f" Exception : {modes.article(mode)}, où l'on compte par véhicule ({places} places, convention à valider), "
+            a_plusieurs += (f" Exception : {modes.article(mode)}, où l'on compte par véhicule ({places} places), "
                             f"soit {vehicules} véhicule{'s' if vehicules > 1 else ''} ici.")
     avec_horaires = [modes.article(mode) for mode in actifs if mode in MODES_A_HORAIRES]
     sans_horaires = [modes.article(mode) for mode in actifs if mode not in MODES_A_HORAIRES]
@@ -59,7 +59,6 @@ def avertissements(voyageurs=1):
         a_plusieurs,
         "La marche et le vélo sont comptés en temps d'effort : ni les pauses, ni les nuits, ni le dénivelé, "
         "ni l'hébergement ne sont comptés." if {"marche", "velo"} & set(actifs) else None,
-        "Facteurs d'émission et barèmes sont provisoires (« à valider »).",
     ]
 
 
@@ -219,7 +218,7 @@ def _comparer_segment(lieu_depart, lieu_arrivee, date, cles, voyageurs=1):
         if train is None and en_france and sncf.liaison_connue(lieu_depart["ville"], lieu_arrivee["ville"]):
             # Second avis : Transitous ne trouve rien, mais la grille des tarifs SNCF
             # contient cette liaison. On propose le train, avec une durée estimée.
-            train = transitous.option_par_bareme("train", a, b, "Barème (à valider) : horaires non trouvés par Transitous")
+            train = transitous.option_par_bareme("train", a, b, "Barème (estimation) : horaires non trouvés par Transitous")
             train.remarques.append(REMARQUE_GRILLE_SNCF)
         return sncf.appliquer_tarif(train, lieu_depart["ville"], lieu_arrivee["ville"]), recherche.message
 
@@ -340,7 +339,7 @@ def _option_avion(a, b, cles, date):
     Le site raisonne de ville à ville : il ne sait pas de quel aéroport partent les vols.
     1. Pas d'avion si les deux villes sont trop proches (« distance_min_km »).
     2. Les aéroports proches de chaque ville (jusqu'à 5 ; les grands seulement pour un long vol).
-    3. Le Travel Impact Model est interrogé sur toutes les paires. Il ne sert PAS à décider si
+    3. Le Travel Impact Model est interrogé sur toutes les paires. Il ne sert PAS à dire si
        un vol existe (il lui manque des vols réels), seulement à choisir les aéroports listés :
        ceux qui ont au moins une estimation avec un aéroport de l'autre ville ; tous s'il n'a
        aucune estimation. Seule exception : aucune estimation et rien que des aéroports moyens.
@@ -355,7 +354,7 @@ def _option_avion(a, b, cles, date):
     if entre_villes_km < reglages["distance_min_km"]:
         return None, (
             f"Les deux villes sont à {entre_villes_km:.0f} km à vol d'oiseau : le site ne propose pas l'avion "
-            f"en dessous de {reglages['distance_min_km']} km (seuil à valider)."
+            f"en dessous de {reglages['distance_min_km']} km."
         )
     long_vol = entre_villes_km > reglages["grands_seulement_au_dela_km"]
     departs = aeroports.aeroports_proches(a, grands_seulement=long_vol)
@@ -424,7 +423,7 @@ def _option_avion(a, b, cles, date):
         if de_calcul:
             minutes, source = acces[aeroport["iata"]]
             fiche["acces_min"] = minutes
-            fiche["acces_source"] = source or "Forfait du barème (à valider), OpenRouteService indisponible"
+            fiche["acces_source"] = source or "Forfait du barème (estimation), OpenRouteService indisponible"
         return fiche
 
     distance_km = commun.distance_vol_oiseau_km(origine["point"], destination["point"])

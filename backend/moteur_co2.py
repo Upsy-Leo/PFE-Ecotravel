@@ -7,8 +7,8 @@ Une seule formule pour tous les modes :
 Le moteur ne contient aucun chiffre : les facteurs et les seuils des niveaux
 A à E sont lus dans deux fichiers du dossier « donnees/ ».
 
-    donnees/facteurs_emission.json   facteurs par mode (provisoires, « à valider »)
-    donnees/niveaux_co2.json         seuils des niveaux A à E (provisoires)
+    donnees/facteurs_emission.json   facteurs par mode (données ADEME ; fourchettes : conventions du projet)
+    donnees/niveaux_co2.json         seuils des niveaux A à E (convention du projet)
     donnees/methode.json             choix de méthode de l'équipe (traînées de l'avion...)
 
 Exemple :
@@ -43,7 +43,7 @@ class ResultatCO2:
     niveau: str  # lettre A à E
     incertitude_kg: tuple[float, float] | None  # (CO2 minimum, CO2 maximum), None si inconnue
     source: str  # d'où vient le facteur utilisé
-    statut: str  # « à valider » tant que l'équipe n'a pas validé le facteur
+    statut: str  # statut du facteur dans le fichier (« donnée de source »)
 
 
 def charger_facteurs(chemin=FICHIER_FACTEURS):

@@ -9,7 +9,7 @@
 
 Tous les points sont dans l'ordre [longitude, latitude], comme partout dans le backend.
 Les réglages (finesse de la simplification, nombre de points d'un arc) sont dans
-donnees/carte.json, « à valider ».
+donnees/carte.json (conventions du projet).
 """
 
 import functools

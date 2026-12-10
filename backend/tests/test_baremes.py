@@ -11,7 +11,7 @@ MODES = ["avion", "train", "bus", "voiture"]
 class TestBaremePrix(unittest.TestCase):
     def test_fichier_marque_a_valider_avec_hypotheses(self):
         bareme = json.loads(commun.FICHIER_BAREME_PRIX.read_text(encoding="utf-8"))
-        self.assertEqual(bareme["statut"], "à valider")
+        self.assertEqual(bareme["statut"], "convention du projet")
         for mode in MODES:
             with self.subTest(mode=mode):
                 self.assertTrue(bareme["modes"][mode]["hypotheses"])
@@ -37,7 +37,7 @@ class TestBaremePrix(unittest.TestCase):
         option = commun.construire_option("bus", 472, 380, "essai", "essai")
         self.assertEqual(option.type_prix, "indicatif")
         self.assertLess(option.prix_min, option.prix_max)
-        self.assertIn("à valider", option.source["prix"])
+        self.assertIn("estimation", option.source["prix"])
 
 
 class TestDureeAvion(unittest.TestCase):
@@ -52,7 +52,7 @@ class TestDureeAvion(unittest.TestCase):
 
     def test_le_trajet_vers_l_aeroport_est_en_configuration_et_a_valider(self):
         bareme = json.loads(commun.FICHIER_BAREME.read_text(encoding="utf-8"))
-        self.assertEqual(bareme["statut"], "à valider")
+        self.assertEqual(bareme["statut"], "convention du projet")
         acces = bareme["modes"]["avion"]["temps_acces_aeroport_min"]
         # Compté deux fois : la durée change d'autant si on change la valeur du fichier.
         sans_acces = commun.estimer_duree_avion_min(880) - 2 * acces

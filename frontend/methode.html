@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Méthode et limites · [NOM]</title>
+  <title>Méthode et limites · Ecotravel</title>
   <link rel="stylesheet" href="style.css">
   <script src="reglages.js"></script>
 </head>
@@ -17,7 +17,7 @@
           <path d="M2 26V8a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v8"/>
           <path d="M9 21h20M23 15l6 6-6 6"/>
         </svg>
-        <span>[NOM]</span>
+        <span>Ecotravel</span>
       </a>
       <nav aria-label="Navigation principale">
         <ul class="menu">
@@ -36,13 +36,14 @@
       <p class="chapeau">D'où viennent les chiffres, comment ils sont calculés, et ce qu'ils ne disent pas.</p>
 
       <div class="note">
-        <p><strong>Version de travail.</strong> Ce site est un projet étudiant. Les facteurs d'émission, les seuils des niveaux et les barèmes ci-dessous sont provisoires : ils portent la mention « à valider » tant que l'équipe ne les a pas vérifiés. Les tableaux de cette page sont lus directement dans la configuration du site : ils sont donc toujours ceux que le calcul utilise.</p>
+        <p><strong>Deux sortes de chiffres.</strong> Ce site est un projet étudiant. Une partie de ses chiffres sont des <strong>données de source</strong> : ils viennent de l'ADEME, de la SNCF, d'OpenRouteService ou de Transitous. Les autres sont des <strong>hypothèses du projet</strong> : des règles et des estimations choisies par l'équipe, le plus souvent sans source extérieure. La section <a href="#hypotheses">Données de source et hypothèses du projet</a> dit lesquelles. Les tableaux de cette page sont lus directement dans la configuration du site : ils sont donc toujours ceux que le calcul utilise.</p>
       </div>
 
       <nav aria-labelledby="titre-sommaire">
         <h2 id="titre-sommaire">Sommaire</h2>
         <ul class="liste sommaire">
           <li><a href="#perimetre">Ce que le site compare</a></li>
+          <li><a href="#hypotheses">Données de source et hypothèses du projet</a></li>
           <li><a href="#co2">Le CO₂</a></li>
           <li><a href="#niveaux">Les niveaux A à E</a></li>
           <li><a href="#ecart">L'avion : méthode retenue et écart avec Google Flights</a></li>
@@ -65,6 +66,27 @@
       <p>Le site ne vend rien, ne crée pas de compte et n'enregistre aucune donnée personnelle. Il ne donne ni horaires ni billets : ce sont des ordres de grandeur pour comparer.</p>
       <p>Les options peuvent être triées par CO₂, par durée ou par prix. Le site ne recommande rien : il montre les trois critères, et le choix reste le vôtre.</p>
 
+      <h2 id="hypotheses">Données de source et hypothèses du projet</h2>
+      <h3>Les données de source</h3>
+      <p>Ces valeurs sont reprises telles quelles d'un organisme ou d'un service. Le site ne les modifie pas.</p>
+      <ul class="liste">
+        <li><strong>ADEME (Impact CO2)</strong> : le facteur d'émission de chaque mode.</li>
+        <li><strong>SNCF</strong> : la fourchette de prix des trains TGV INOUI et OUIGO, lue dans la grille des tarifs.</li>
+        <li><strong>OpenRouteService</strong> : la position des villes ; la distance et la durée en voiture, à pied et à vélo ; le tracé de ces itinéraires.</li>
+        <li><strong>Transitous</strong> : la durée en train et en car, tirée des horaires, et la distance mesurée sur le tracé du trajet.</li>
+        <li><strong>OurAirports</strong> : la position des aéroports et la longueur de leurs pistes.</li>
+        <li><strong>Travel Impact Model (Google)</strong> : la seconde estimation du CO₂ d'un vol, donnée à titre indicatif.</li>
+      </ul>
+      <h3>Les hypothèses du projet</h3>
+      <p>Tout le reste est un choix de l'équipe, adopté le 10 décembre 2026 : la façon de se servir des données de source, les règles qui décident si un mode est proposé, et les estimations qui remplacent une donnée manquante. Le tableau donne la valeur utilisée, la raison du choix et ce sur quoi il s'appuie. « Sans source » veut dire que la valeur n'a été ni mesurée ni reprise d'un organisme.</p>
+      <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-hypotheses">
+        <table>
+          <caption id="legende-hypotheses">Hypothèses du projet</caption>
+          <thead><tr><th scope="col">Hypothèse</th><th scope="col">Valeur utilisée</th><th scope="col">Raison du choix</th><th scope="col">Appui</th></tr></thead>
+          <tbody id="tableau-hypotheses"><tr><td colspan="4">Chargement…</td></tr></tbody>
+        </table>
+      </div>
+
       <h2 id="co2">Le CO₂</h2>
       <p>La même formule sert pour tous les modes :</p>
       <p><strong>CO₂e (kg) = distance (km) × facteur d'émission (g par passager et par km) ÷ 1 000</strong></p>
@@ -76,12 +98,12 @@
       <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-facteurs">
         <table>
           <caption id="legende-facteurs">Facteurs d'émission utilisés</caption>
-          <thead><tr><th scope="col">Mode</th><th scope="col">Cas</th><th scope="col">Facteur (g/passager·km)</th><th scope="col">Fourchette</th><th scope="col">Source</th><th scope="col">Statut</th></tr></thead>
+          <thead><tr><th scope="col">Mode</th><th scope="col">Cas</th><th scope="col">Facteur (g/passager·km)</th><th scope="col">Fourchette</th><th scope="col">Source</th><th scope="col">Nature</th></tr></thead>
           <tbody id="tableau-facteurs"><tr><td colspan="6">Chargement…</td></tr></tbody>
         </table>
       </div>
-      <h3>Points encore à vérifier sur ces facteurs</h3>
-      <ul id="facteurs-a-verifier" class="liste"></ul>
+      <h3>Précisions sur ces facteurs</h3>
+      <ul id="facteurs-notes" class="liste"></ul>
       <p><strong>L'avion est calculé comme les autres modes</strong>, avec le facteur ADEME et la distance à vol d'oiseau entre deux aéroports, la « paire de calcul » (voir <a href="#limites">Limites connues</a>). Son facteur additionne deux parts : le carburant et les traînées de condensation. La valeur du Travel Impact Model de Google est affichée à côté, à titre indicatif (voir <a href="#ecart">plus bas</a>).</p>
       <p>La fourchette affichée sous les kg (« entre … et … ») applique à la même distance le facteur le plus bas et le plus haut du tableau.</p>
 
@@ -89,20 +111,20 @@
       <p>La lettre ne dépend pas de la longueur du trajet, mais de son <strong>intensité</strong> : les grammes de CO₂e émis par personne et par kilomètre. Elle est toujours écrite en toutes lettres, jamais donnée par la couleur seule.</p>
       <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-niveaux">
         <table>
-          <caption id="legende-niveaux">Seuils des niveaux (provisoires)</caption>
+          <caption id="legende-niveaux">Seuils des niveaux</caption>
           <thead><tr><th scope="col">Niveau</th><th scope="col">Lecture</th><th scope="col">Intensité (g CO₂e par passager·km)</th></tr></thead>
           <tbody id="tableau-niveaux"><tr><td colspan="3">Chargement…</td></tr></tbody>
         </table>
       </div>
-      <p>Ces seuils sont un choix de l'équipe, pas une norme officielle.</p>
+      <p>Ces seuils sont une hypothèse du projet : l'équipe les a choisis pour séparer les ordres de grandeur des modes comparés. Ils ne viennent d'aucun organisme.</p>
       <p>La marche et le vélo ont un facteur de 0 g : ils sont au niveau A, et leur libellé devient <span id="libelle-sans-emission">« aucune émission à l'usage »</span> au lieu de celui du niveau A. « À l'usage » veut dire pendant le trajet : la fabrication du vélo et l'alimentation du voyageur ne sont pas comptées (voir <a href="#exclusions">Ce qui n'est pas compté</a>).</p>
       <h3>Les autres repères de lecture</h3>
       <p>Un nombre de kilogrammes ne dit pas grand-chose tout seul. Chaque option affiche donc, en plus de sa lettre :</p>
       <ul class="liste">
         <li><strong>son classement</strong> parmi les options du trajet, de la moins à la plus émettrice ;</li>
         <li><strong>une phrase de comparaison</strong>, calculée à partir des valeurs : chaque option est comparée à la plus émettrice du trajet (« émet 88 fois moins de CO₂ que l'avion »), et la plus émettrice à la moins émettrice. Quand l'écart est inférieur au double, il est donné en pourcentage ; en dessous de 5 %, le site écrit « à peu près autant » ;</li>
-        <li><strong>une fourchette</strong> autour de la valeur, qui rappelle que c'est une estimation ;</li>
-        <li><strong>la part d'un budget carbone annuel</strong> : <span id="budget-carbone">ce repère n'est pas encore affiché.</span></li>
+        <li><strong>une fourchette</strong> autour de la valeur, qui rappelle que c'est une estimation.</li>
+        <li id="ligne-budget" hidden><strong>La part d'un budget carbone annuel</strong> : <span id="budget-carbone"></span></li>
       </ul>
 
       <h2 id="ecart">L'avion : méthode retenue et écart avec Google Flights</h2>
@@ -128,13 +150,13 @@
       </ol>
       <p>Aucune des deux valeurs n'est « la » vérité : ce sont deux périmètres. Le site retient celui qui est le même pour tous les modes, et montre l'autre.</p>
       <div class="note">
-        <p><strong>Point encore à trancher.</strong> Le projet avait annoncé qu'il ne compterait pas les traînées de condensation. Or le facteur ADEME les compte par défaut, et c'est le réglage actif. Les retirer ferait passer Paris–Bangkok d'environ 1 680 kg à 920 kg. Le réglage est dans la configuration du site.</p>
+        <p><strong>Choix du projet : les traînées de condensation sont comptées.</strong> C'est le réglage par défaut du facteur ADEME, gardé par l'équipe le 10 décembre 2026. Ce choix pèse lourd : sans les traînées, Paris–Bangkok passerait d'environ 1 680 kg à 920 kg.</p>
       </div>
 
       <h2 id="durees">Les durées</h2>
       <ul class="liste">
         <li><strong>Voiture</strong> : durée de l'itinéraire calculé par OpenRouteService, sans pause ni embouteillage.</li>
-        <li><strong>Train et car</strong> : trajet le plus rapide trouvé par Transitous parmi tous les départs du jour demandé, de centre-ville à centre-ville, correspondances et accès à la gare compris (jusqu'à 45 minutes pour rejoindre la gare, valeur à valider). C'est une durée typique, pas un horaire. Un trajet n'est appelé « train » que si plus de la moitié du temps passé dans des véhicules l'est en train ; de même pour le car. La gare de départ, la gare d'arrivée, le nombre de correspondances et l'heure du trajet retenu sont dans « Sources des valeurs ».</li>
+        <li><strong>Train et car</strong> : trajet le plus rapide trouvé par Transitous parmi tous les départs du jour demandé, de centre-ville à centre-ville, correspondances et accès à la gare compris (jusqu'à 45 minutes pour rejoindre la gare). C'est une durée typique, pas un horaire. Un trajet n'est appelé « train » que si plus de la moitié du temps passé dans des véhicules l'est en train ; de même pour le car. La gare de départ, la gare d'arrivée, le nombre de correspondances et l'heure du trajet retenu sont dans « Sources des valeurs ».</li>
         <li><strong>Avion</strong> : estimation par formule, de centre à centre, détaillée ci-dessous.</li>
         <li><strong>Marche et vélo</strong> : temps d'effort de l'itinéraire calculé par OpenRouteService (itinéraires « à pied » et « à vélo »). Détail ci-dessous.</li>
       </ul>
@@ -144,7 +166,7 @@
       <ul id="reglages-marche-velo" class="liste">
         <li>Les plafonds et les heures par jour s'affichent ici.</li>
       </ul>
-      <p>Au-delà de son plafond, le mode n'est pas proposé et le site le dit. Ces plafonds et ces heures par jour sont des conventions de l'équipe, à valider.</p>
+      <p>Au-delà de son plafond, le mode n'est pas proposé et le site le dit. Ces plafonds et ces heures par jour sont des hypothèses du projet.</p>
       <h3>Durée d'un vol</h3>
       <p><strong>Durée = trajet vers l'aéroport + temps d'aéroport + temps de décollage et d'atterrissage + distance ÷ vitesse en vol + trajet depuis l'aéroport.</strong> La distance est celle à vol d'oiseau entre les deux aéroports.</p>
       <ul id="hypotheses-avion" class="liste"></ul>
@@ -152,7 +174,7 @@
       <p>Sans réponse d'une source et sans rien en mémoire, la distance et la durée sont estimées : distance = distance à vol d'oiseau × coefficient de détour ; durée = distance ÷ vitesse moyenne.</p>
       <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-bareme">
         <table>
-          <caption id="legende-bareme">Barème de repli pour la distance et la durée (provisoire)</caption>
+          <caption id="legende-bareme">Barème de repli pour la distance et la durée (estimation)</caption>
           <thead><tr><th scope="col">Mode</th><th scope="col">Coefficient de détour</th><th scope="col">Vitesse moyenne</th></tr></thead>
           <tbody id="tableau-bareme"><tr><td colspan="3">Chargement…</td></tr></tbody>
         </table>
@@ -168,7 +190,7 @@
       </ul>
       <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-prix">
         <table>
-          <caption id="legende-prix">Barème de prix au kilomètre (provisoire)</caption>
+          <caption id="legende-prix">Barème de prix au kilomètre (indicatif)</caption>
           <thead><tr><th scope="col">Mode</th><th scope="col">Distance</th><th scope="col">Prix minimum</th><th scope="col">Prix maximum</th></tr></thead>
           <tbody id="tableau-prix"><tr><td colspan="4">Chargement…</td></tr></tbody>
         </table>
@@ -180,7 +202,7 @@
       <p>Un voyage peut passer par des étapes, jusqu'à cinq entre le départ et l'arrivée. Chaque trajet entre deux étapes est un <strong>segment</strong> : Paris → Barcelone → Madrid en compte deux. Le site compare les modes segment par segment, et vous choisissez un mode pour chacun.</p>
       <ul class="liste">
         <li><strong>Le total</strong> additionne le prix, la durée et le CO₂ des modes choisis. Rien d'autre n'est ajouté au prix ni au CO₂.</li>
-        <li><strong>La durée</strong> compte en plus une attente entre deux segments : <span id="attente-segments">une durée fixe, indiquée dans la configuration</span>. C'est une convention unique, à valider : en réalité, on peut enchaîner en vingt minutes ou passer la nuit sur place.</li>
+        <li><strong>La durée</strong> compte en plus une attente entre deux segments : <span id="attente-segments">une durée fixe, indiquée dans la configuration</span>. C'est une hypothèse du projet, la même pour tous les voyages : en réalité, on peut enchaîner en vingt minutes ou passer la nuit sur place.</li>
         <li><strong>Le niveau A à E du voyage</strong> vient de son intensité moyenne (CO₂ total ÷ distance totale), pas de la moyenne des lettres des segments.</li>
         <li><strong>Les trois voyages proposés</strong> (« le moins émetteur », « le plus rapide », « le moins cher ») prennent la meilleure option de chaque segment. Comme les prix sont des fourchettes, « le moins cher » compare le milieu des fourchettes.</li>
         <li><strong>Un segment à pied ou à vélo</strong> entre dans le total pour son temps d'effort, sans les nuits. C'est aussi cette durée que compare « le plus rapide ». Le total rappelle alors le nombre de jours d'étape : la durée totale n'est pas le nombre de jours du voyage. Raison : c'est la seule durée que le site mesure, et aucun autre mode ne compte les nuits non plus.</li>
@@ -188,7 +210,7 @@
         <li><strong>L'écart avec le voyage le plus émetteur</strong> : sous le total, une phrase compare le voyage que vous avez composé au voyage le plus émetteur possible avec les modes proposés (l'option la plus émettrice de chaque segment). Elle suit les mêmes règles que les phrases des options : « N fois moins » à partir du double, un pourcentage en dessous, « à peu près autant » sous 5 % d'écart. Si votre voyage est lui-même le plus émetteur, il est comparé au moins émetteur ; s'il n'émet rien (marche ou vélo partout), la phrase le dit sans calculer de rapport. C'est un constat, pas un conseil.</li>
         <li><strong>Le lien et la fiche</strong> : l'adresse de la page décrit tout le voyage affiché (villes et leur position, date, mode choisi pour chaque segment) et rien d'autre : aucun nom, aucun texte libre. « Copier le lien » la copie ; l'ouvrir relance la recherche avec les données du jour, donc les valeurs peuvent avoir changé, et un mode qui n'est plus proposé est signalé. « Imprimer ou enregistrer en PDF » donne une fiche en noir et blanc avec le détail de chaque mode retenu, la source de chaque valeur et la date d'édition.</li>
         <li><strong>Un mode par segment, y compris sur un trajet simple</strong> : sur un trajet d'une seule traite, aucun mode n'est retenu d'office ; « Choisir » en retient un, repris dans le lien, sur la carte et sur la fiche.</li>
-        <li><strong>Une seule date</strong> sert pour tous les segments : le site ne sait pas encore étaler un voyage sur plusieurs jours.</li>
+        <li><strong>Une seule date</strong> sert pour tous les segments : le site n'étale pas un voyage sur plusieurs jours.</li>
       </ul>
 
       <h2 id="groupe">Voyager à plusieurs</h2>
@@ -200,7 +222,7 @@
         <li><strong>Le classement, les phrases de comparaison, les trois voyages proposés et l'écart avec le plus émetteur</strong> portent sur les valeurs par personne du groupe. Comme le total d'un groupe vaut toujours la part d'une personne multipliée par le nombre de voyageurs, l'ordre est le même pour le groupe.</li>
         <li><strong>La fourchette d'incertitude</strong> et la <strong>valeur indicative de l'avion</strong> (Travel Impact Model) sont multipliées de la même façon. La part d'un budget carbone annuel, si elle est affichée, reste celle d'une personne.</li>
       </ul>
-      <p><strong>À valider</strong> : le nombre de places par voiture est une convention, sans source. Le site ne compte ni le poids des passagers et des bagages sur la consommation, ni les tarifs de groupe ou les réductions en train, en car et en avion, ni les voitures de plus de cinq places.</p>
+      <p><strong>Hypothèse du projet</strong> : le nombre de places par voiture est une convention, sans source. Le site ne compte ni le poids des passagers et des bagages sur la consommation, ni les tarifs de groupe ou les réductions en train, en car et en avion, ni les voitures de plus de cinq places.</p>
 
       <h2 id="fiabilite">Provenance et repli</h2>
       <p>Chaque valeur a une provenance. Sur la page de résultats, le bouton « Détail » d'une option dit, pour le prix, la durée, la distance et le CO₂, si la valeur est <strong>mesurée</strong> ou <strong>estimée</strong>. Le nom des sources n'y est plus répété sous chaque valeur (depuis le 10 décembre 2026) : il est donné ici, dans <a href="#sources">Sources et licences</a> et dans les sections qui précèdent.</p>
@@ -215,7 +237,7 @@
 
       <h2 id="controle">Trajets de contrôle</h2>
       <p>Dix-neuf trajets servent à vérifier que les calculs ne changent pas sans que l'équipe le sache : courts, moyens et longs, avec et sans train, car, route, avion, marche ou vélo, dont un à plus de 23 jours et un même trajet depuis deux points d'une ville. Les réponses des sources ont été relevées une fois ; à chaque modification du site, un test automatique les rejoue et compare le résultat à ce tableau, à 2 % près.</p>
-      <p>Ce contrôle dit que le site calcule toujours la même chose. Il ne dit pas que le calcul est juste : il repose sur les mêmes facteurs et barèmes provisoires que le reste.</p>
+      <p>Ce contrôle dit que le site calcule toujours la même chose. Il ne dit pas que le calcul est juste : il repose sur les mêmes facteurs, barèmes et hypothèses que le reste.</p>
       <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-controle">
         <table>
           <caption id="legende-controle">CO₂e par personne sur les trajets de contrôle (<span id="date-controle">date du relevé</span>)</caption>
@@ -244,10 +266,10 @@
         <li><strong>La date</strong> ne sert qu'à la durée en train et en car. Les horaires complets ne sont publiés qu'environ 23 jours à l'avance (mesuré le 9 décembre 2026 sur Paris–Lyon ; au-delà, une partie des trains manque, puis presque tous). Pour une date plus lointaine, le site relève la durée sur le même jour de la semaine, à une date plus proche, et le dit sur l'option : « Horaires pas encore publiés ».</li>
         <li><strong>Train proposé d'après la grille SNCF.</strong> Quand la source des horaires ne trouve aucun train entre deux villes de France alors que la grille des tarifs SNCF contient cette liaison, le train est proposé avec une durée estimée par barème et la mention « Liaison existante selon la grille SNCF, horaires non trouvés ». La grille ne dit pas si un train circule ce jour-là.</li>
         <li><strong>L'avion est proposé de ville à ville.</strong> Le site ne sait pas de quel aéroport partent les vols, ni s'il existe un vol direct. La carte « Avion » liste les aéroports possibles de chaque ville et donne un lien vers Google Flights pour chercher soi-même, tous aéroports confondus (le lien ouvre un autre site, dans un nouvel onglet). La durée et le prix sont ceux d'un vol direct ; avec une escale, il faut compter davantage.</li>
-        <li><strong>Les aéroports possibles</strong> : jusqu'à cinq aéroports, grands ou moyens, à moins de 100 km de chaque ville ; seulement les grands pour un vol de plus de 3 000 km. Quand le Travel Impact Model a des estimations, le site liste les aéroports qui en ont au moins une avec un aéroport de l'autre ville. <strong>Cette source ne sert pas à décider si un vol existe</strong> : il lui manque des vols réels (constaté le 9 décembre 2026 : aucune estimation pour Paris–Brest, alors que Google Flights affichait un vol direct Roissy–Brest), et elle répond aussi pour des aéroports voisins. Quand elle n'a aucune estimation, l'avion reste proposé, avec la mention « Aucune estimation du Travel Impact Model : vol à vérifier » et sans valeur indicative. Seule exception : si, en plus, tous les aéroports des deux villes sont de taille moyenne, l'avion n'est pas proposé. Le site peut donc proposer l'avion entre deux villes qu'aucun vol ne relie : le lien vers Google Flights sert à le vérifier.</li>
-        <li><strong>La paire de calcul.</strong> Pour mesurer une distance, il faut deux aéroports. De chaque côté, le site prend, parmi les aéroports possibles presque aussi proches que le plus proche (30 km de plus au maximum), celui qui a la plus longue piste : c'est un indice de l'aéroport principal, pas une mesure du trafic. Paris–New York est ainsi calculé entre Roissy et JFK. La distance et le CO₂ changent peu d'un aéroport voisin à l'autre ; le temps pour rejoindre l'aéroport, lui, peut changer beaucoup. Règle à valider.</li>
-        <li><strong>Pas d'avion en dessous de 300 km</strong> à vol d'oiseau entre les deux villes (seuil à valider) : Paris–Bruxelles, par exemple.</li>
-        <li><strong>« Peu de lignes depuis cet aéroport »</strong> s'affiche quand, d'un côté, tous les aéroports possibles sont de taille moyenne. <strong>« Probablement avec escale »</strong> s'affiche quand la valeur du Travel Impact Model est très élevée pour la distance (plus du double du facteur ADEME sans traînées, seuil à valider).</li>
+        <li><strong>Les aéroports possibles</strong> : jusqu'à cinq aéroports, grands ou moyens, à moins de 100 km de chaque ville ; seulement les grands pour un vol de plus de 3 000 km. Quand le Travel Impact Model a des estimations, le site liste les aéroports qui en ont au moins une avec un aéroport de l'autre ville. <strong>Cette source ne permet pas de savoir si un vol existe</strong> : il lui manque des vols réels (constaté le 9 décembre 2026 : aucune estimation pour Paris–Brest, alors que Google Flights affichait un vol direct Roissy–Brest), et elle répond aussi pour des aéroports voisins. Quand elle n'a aucune estimation, l'avion reste proposé, avec la mention « Aucune estimation du Travel Impact Model : vol à vérifier » et sans valeur indicative. Seule exception : si, en plus, tous les aéroports des deux villes sont de taille moyenne, l'avion n'est pas proposé. Le site peut donc proposer l'avion entre deux villes qu'aucun vol ne relie : le lien vers Google Flights sert à le vérifier.</li>
+        <li><strong>La paire de calcul.</strong> Pour mesurer une distance, il faut deux aéroports. De chaque côté, le site prend, parmi les aéroports possibles presque aussi proches que le plus proche (30 km de plus au maximum), celui qui a la plus longue piste : c'est un indice de l'aéroport principal, pas une mesure du trafic. Paris–New York est ainsi calculé entre Roissy et JFK. La distance et le CO₂ changent peu d'un aéroport voisin à l'autre ; le temps pour rejoindre l'aéroport, lui, peut changer beaucoup.</li>
+        <li><strong>Pas d'avion en dessous de 300 km</strong> à vol d'oiseau entre les deux villes : Paris–Bruxelles, par exemple.</li>
+        <li><strong>« Peu de lignes depuis cet aéroport »</strong> s'affiche quand, d'un côté, tous les aéroports possibles sont de taille moyenne. <strong>« Probablement avec escale »</strong> s'affiche quand la valeur du Travel Impact Model est très élevée pour la distance (plus du double du facteur ADEME sans traînées).</li>
         <li><strong>Le trajet vers l'aéroport</strong> est une estimation : le temps en voiture donné par OpenRouteService entre le centre de la ville et l'aéroport de la paire de calcul, sans embouteillage ni stationnement. Si cette source ne trouve pas de route, un forfait le remplace, le même pour tous les aéroports.</li>
         <li><strong>Le train hors de France</strong> : le facteur d'émission est celui d'un TGV français, et le prix vient du barème. Les deux peuvent être loin de la réalité à l'étranger.</li>
         <li><strong>Les barèmes</strong> de durée et de prix sont calés sur très peu de trajets (souvent le seul Paris–Lyon).</li>
@@ -260,7 +282,7 @@
         <li><strong>Le badge « Le moins cher »</strong> compare le milieu des fourchettes de prix, comme le tri par prix : deux fourchettes qui se chevauchent ne disent pas vraiment laquelle est la moins chère.</li>
         <li><strong>Les alertes d'une ligne</strong> (« Vol à vérifier », « Horaires pas encore publiés », « Précision dégradée »…) résument en quelques mots les mises en garde les plus importantes ; le texte complet, et les autres mises en garde, sont dans le détail de l'option.</li>
         <li><strong>Marche et vélo : des plafonds, pas un avis.</strong> Le site ne propose la marche et le vélo qu'en dessous d'une distance à vol d'oiseau (voir <a href="#durees">Les durées</a>). Il ne sait rien du relief, de la saison, de l'état des chemins ni de la forme du voyageur.</li>
-        <li><strong>Marche, vélo et ferry</strong> : OpenRouteService fait prendre le ferry aux piétons et aux cyclistes (Marseille–Ajaccio « à pied » : 348 km, dont 343 km de ferry). Quand le ferry dépasse <span id="part-ferry">10 %</span> de la distance, le mode n'est pas proposé, parce que le site ne compte ni le CO₂ ni le prix du ferry. En dessous, l'option le signale. Ce seuil est à valider.</li>
+        <li><strong>Marche, vélo et ferry</strong> : OpenRouteService fait prendre le ferry aux piétons et aux cyclistes (Marseille–Ajaccio « à pied » : 348 km, dont 343 km de ferry). Quand le ferry dépasse <span id="part-ferry">10 %</span> de la distance, le mode n'est pas proposé, parce que le site ne compte ni le CO₂ ni le prix du ferry. En dessous, l'option le signale.</li>
         <li><strong>Trop de demandes en même temps</strong> : OpenRouteService limite le nombre d'itinéraires par minute. Quand le site approche de cette limite, la marche et le vélo passent les premiers à une estimation par barème, et l'option le dit.</li>
         <li><strong>Voiture et ferry</strong> : vers une île, l'itinéraire peut emprunter un ferry (Marseille–Ajaccio : 745 km). Le CO₂ et le prix sont alors calculés comme si toute la distance était roulée.</li>
         <li><strong>Un train ou un car peut manquer à tort.</strong> La recherche part d'un point précis de chaque ville. Selon ce point, la source des horaires ne trouve pas toujours de trajet : constaté pour Madrid le 9 décembre 2026, où deux points distants de 3 km donnaient l'un un train, l'autre aucun. Depuis, le site laisse 45 minutes au lieu de 15 pour rejoindre la gare, ce qui règle ce cas ; d'autres villes n'ont pas été vérifiées.</li>
@@ -277,7 +299,7 @@
         <li><strong>Prix des carburants</strong>, pour le coût de la voiture : relevé du 12 novembre 2026.</li>
         <li><strong>Aéroports</strong> : fichiers OurAirports (aéroports et pistes) téléchargés le 9 décembre 2026.</li>
         <li><strong>Trajets de contrôle</strong> : <span id="date-controle-dates">date indiquée dans le tableau</span>.</li>
-        <li><strong>Barèmes de durée et de prix, seuils des niveaux</strong> : fixés par l'équipe en novembre 2026, provisoires.</li>
+        <li><strong>Barèmes de durée et de prix, seuils des niveaux</strong> : hypothèses du projet, adoptées par l'équipe le 10 décembre 2026.</li>
       </ul>
 
       <h2 id="accessibilite">Accessibilité</h2>
@@ -304,7 +326,7 @@
 
   <footer class="pied">
     <div class="largeur">
-      <p>[NOM] · Prix, durée, CO₂. Projet étudiant : prix indicatifs et estimations de CO₂e par personne, pour un aller simple.</p>
+      <p>Ecotravel · Prix, durée, CO₂. Projet étudiant : prix indicatifs et estimations de CO₂e par personne, pour un aller simple.</p>
       <ul class="pied-liens">
         <li><a href="accessibilite.html">Accessibilité</a></li>
         <li><a href="accessibilite.html#bulle" data-reglages>Réglages d'affichage</a></li>

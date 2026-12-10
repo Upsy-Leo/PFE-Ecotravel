@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pour les professionnels · [NOM]</title>
+  <title>Pour les professionnels · Ecotravel</title>
   <link rel="stylesheet" href="style.css">
   <script src="reglages.js"></script>
 </head>
@@ -17,7 +17,7 @@
           <path d="M2 26V8a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v8"/>
           <path d="M9 21h20M23 15l6 6-6 6"/>
         </svg>
-        <span>[NOM]</span>
+        <span>Ecotravel</span>
       </a>
       <nav aria-label="Navigation principale">
         <ul class="menu">
@@ -51,7 +51,7 @@
       <p><a href="index.html">Faire une comparaison</a></p>
 
       <h2 id="methode">D'où viennent les chiffres</h2>
-      <p>Les sources, les formules, les valeurs encore « à valider » et tout ce qui n'est pas compté sont détaillés sur la page <a href="methode.html">Méthode et limites</a>. À lire avant de reprendre un chiffre dans un devis ou un document remis à un client.</p>
+      <p>Les sources, les formules, les hypothèses du projet et tout ce qui n'est pas compté sont détaillés sur la page <a href="methode.html">Méthode et limites</a>. À lire avant de reprendre un chiffre dans un devis ou un document remis à un client.</p>
 
       <h2 id="conditions">Conditions d'usage des données</h2>
       <p>Les durées en train et en car viennent de <strong>Transitous, un service réservé aux usages non lucratifs</strong>. Les autres sources ont chacune leur licence, détaillée sur la page Méthode, dans <a href="methode.html#sources">Sources et licences</a>. Un usage commercial du site demanderait donc d'autres sources ou d'autres accords.</p>
@@ -101,14 +101,14 @@
           <tbody>
             <tr><th scope="row"><code>etapes</code></th><td>Les villes du voyage, dans l'ordre, avec leur nom complet et leur position.</td></tr>
             <tr><th scope="row"><code>date</code></th><td>La date demandée.</td></tr>
-            <tr><th scope="row"><code>voyageurs</code>, <code>places_par_vehicule</code></th><td>Le nombre de voyageurs, et le nombre de places compté par véhicule (convention à valider).</td></tr>
+            <tr><th scope="row"><code>voyageurs</code>, <code>places_par_vehicule</code></th><td>Le nombre de voyageurs, et le nombre de places compté par véhicule (convention du projet).</td></tr>
             <tr><th scope="row"><code>segments</code></th><td>Un segment entre deux villes qui se suivent : <code>depart</code>, <code>arrivee</code>, <code>options</code> (une option par mode proposé) et <code>sans_option</code> (les modes absents, avec la raison).</td></tr>
             <tr><th scope="row"><code>raccourcis</code></th><td>Les totaux de trois voyages tout faits : le moins émetteur, le plus rapide, le moins cher.</td></tr>
             <tr><th scope="row"><code>plus_emetteur</code></th><td>Le total du voyage fait de l'option la plus émettrice de chaque segment.</td></tr>
             <tr><th scope="row"><code>selection</code></th><td>Le voyage choisi : <code>modes</code>, <code>modes_refuses</code> (modes demandés qui ne sont pas proposés), <code>total</code> et <code>ecart</code> (la phrase de comparaison avec le plus émetteur).</td></tr>
-            <tr><th scope="row"><code>attente_entre_segments_min</code></th><td>L'attente ajoutée à la durée entre deux segments (convention à valider).</td></tr>
+            <tr><th scope="row"><code>attente_entre_segments_min</code></th><td>L'attente ajoutée à la durée entre deux segments (convention du projet).</td></tr>
             <tr><th scope="row"><code>niveaux</code>, <code>libelle_sans_emission</code></th><td>L'échelle A à E : lettre, libellé et seuil de chaque niveau ; le libellé d'un total sans émission.</td></tr>
-            <tr><th scope="row"><code>budget_carbone</code></th><td>Le budget carbone annuel de référence, vide tant que l'équipe n'a pas fourni la valeur et sa source.</td></tr>
+            <tr><th scope="row"><code>budget_carbone</code></th><td>Le budget carbone annuel de référence. Vide : le site n'affiche pas ce repère.</td></tr>
             <tr><th scope="row"><code>facteurs</code></th><td>La source et la date de récupération des facteurs d'émission.</td></tr>
             <tr><th scope="row"><code>avertissements</code></th><td>Les mises en garde à afficher sous les résultats.</td></tr>
             <tr><th scope="row"><code>modes</code></th><td>La liste des modes du site : identifiant, nom, ordre d'affichage, pictogramme, dessin du trait sur la carte.</td></tr>
@@ -134,7 +134,7 @@
             <tr><th scope="row"><code>trajet</code></th><td>Train et car : gares, correspondances, heure du trajet retenu.</td></tr>
             <tr><th scope="row"><code>aeroports</code>, <code>verification</code></th><td>Avion : aéroports possibles de chaque ville, paire qui a servi au calcul, lien Google Flights pour vérifier qu'un vol existe.</td></tr>
             <tr><th scope="row"><code>effort</code></th><td>Marche et vélo : temps d'effort traduit en jours d'étape.</td></tr>
-            <tr><th scope="row"><code>reperes</code></th><td>Repères de lecture du CO₂ : niveau en mots, classement, phrase de comparaison, part du budget annuel si elle est disponible.</td></tr>
+            <tr><th scope="row"><code>reperes</code></th><td>Repères de lecture du CO₂ : niveau en mots, classement, phrase de comparaison, part d'un budget annuel (vide : repère non affiché).</td></tr>
             <tr><th scope="row"><code>groupe</code></th><td>Valeurs pour tout le groupe : voyageurs, véhicules, prix, CO₂, fourchette.</td></tr>
             <tr><th scope="row"><code>trace</code>, <code>positions</code></th><td>Tracé et points utiles à la carte. Ils ne servent à aucun calcul.</td></tr>
           </tbody>
@@ -145,7 +145,7 @@
       <ul class="liste">
         <li>Tous les prix sont des fourchettes indicatives, sans tarif de groupe ni réduction.</li>
         <li>Le site ne sait pas si un vol existe entre deux villes : l'option avion le dit et donne un lien pour vérifier.</li>
-        <li>Les facteurs d'émission, les seuils des niveaux et les barèmes sont encore « à valider » par l'équipe.</li>
+        <li>Les facteurs d'émission viennent de l'ADEME ; les seuils des niveaux et les barèmes sont des hypothèses du projet, sans source extérieure. La page Méthode en donne la liste.</li>
         <li>Un lien partagé ne fige aucune valeur : les sources sont réinterrogées à chaque ouverture, et les chiffres peuvent changer.</li>
       </ul>
       <p>Le détail est sur la page <a href="methode.html#limites">Méthode et limites</a>. Cette page ne propose ni formulaire de contact, ni inscription : le site ne collecte rien.</p>
@@ -154,7 +154,7 @@
 
   <footer class="pied">
     <div class="largeur">
-      <p>[NOM] · Prix, durée, CO₂. Projet étudiant : prix indicatifs et estimations de CO₂e par personne, pour un aller simple.</p>
+      <p>Ecotravel · Prix, durée, CO₂. Projet étudiant : prix indicatifs et estimations de CO₂e par personne, pour un aller simple.</p>
       <ul class="pied-liens">
         <li><a href="accessibilite.html">Accessibilité</a></li>
         <li><a href="accessibilite.html#bulle" data-reglages>Réglages d'affichage</a></li>

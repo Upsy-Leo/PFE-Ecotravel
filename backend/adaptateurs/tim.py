@@ -189,7 +189,7 @@ def option_vol(origine, destination, distance_km, cle, methode=None, emissions=N
 
     # Les deux estimations, chacune avec sa source.
     ademe = calculer_co2("avion", distance_km)
-    source_ademe = f"{ademe.source} ({ademe.statut})"
+    source_ademe = ademe.source
     grammes, source_tim = emissions or emissions_typiques(origine, destination, cle)
     details = details or {}
     possibles = details.get("aeroports") or {"depart": [], "arrivee": []}
@@ -243,7 +243,7 @@ def option_vol(origine, destination, distance_km, cle, methode=None, emissions=N
         )
     else:
         trajets = "trajets vers et depuis l'aéroport par forfait"
-    source_duree = f"Barème (à valider) : temps d'aéroport et vol direct ; {trajets}"
+    source_duree = f"Barème (estimation) : temps d'aéroport et vol direct ; {trajets}"
     paire = f"paire de calcul {origine}-{destination}"
 
     prix_min, prix_max = commun.estimer_prix("avion", distance_km)

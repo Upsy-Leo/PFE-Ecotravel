@@ -1,10 +1,11 @@
 {
-  "statut": "à valider",
-  "explication": "Réglages de la carte (chantier 2). Les changer ici suffit : aucun code à modifier. Toutes ces valeurs sont des choix de départ, à valider par l'équipe.",
+  "statut": "convention du projet",
+  "decision": "2026-12-10",
+  "explication": "Réglages de la carte (chantier 2). Les changer ici suffit : aucun code à modifier. Toutes ces valeurs sont des choix du projet, adoptés le 2026-12-10 : voir HYPOTHESES.md.",
   "traces": {
     "tolerance_relative": 0.001,
     "tolerance_min_m": 20,
-    "tolerance_note": "Un tracé reçu d'une source est simplifié avant d'être gardé : un point est retiré s'il s'écarte de moins d'un millième de la longueur du tracé (465 m pour Paris-Lyon en voiture, 20 m au minimum) de la ligne qui relie ses voisins. À VALIDER à l'écran, quand la carte sera affichée (sous-étape 2b).",
+    "tolerance_note": "Un tracé reçu d'une source est simplifié avant d'être gardé : un point est retiré s'il s'écarte de moins d'un millième de la longueur du tracé (465 m pour Paris-Lyon en voiture, 20 m au minimum) de la ligne qui relie ses voisins.",
     "decimales": 4,
     "decimales_note": "Coordonnées arrondies à 4 décimales, soit environ 11 m.",
     "points_d_un_arc": 33,

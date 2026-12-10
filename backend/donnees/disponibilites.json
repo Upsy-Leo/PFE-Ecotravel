@@ -1,23 +1,24 @@
 {
-  "statut": "à valider",
-  "explication": "Réglages qui servent à décider si une option existe (chantier « fiabilité des disponibilités »). Les changer ici suffit : aucun code à modifier. Toutes ces valeurs sont des choix de départ, à valider par l'équipe.",
+  "statut": "convention du projet",
+  "decision": "2026-12-10",
+  "explication": "Réglages qui déterminent si une option est proposée (chantier « fiabilité des disponibilités »). Les changer ici suffit : aucun code à modifier. Toutes ces valeurs sont des choix du projet, adoptés le 2026-12-10 : voir HYPOTHESES.md.",
   "transitous": {
     "horizon_jours": 23,
-    "horizon_note": "Nombre de jours pendant lesquels Transitous connaît des horaires complets. MESURÉ le 2026-12-09 par scripts/valider_sources.py, sur Paris-Lyon en train seulement : 139 à 140 min jusqu'à J+22, 146 min à J+23, 149 à 151 min de J+24 à J+28 (une partie des TGV manque), 161 min au-delà. Une première mesure, le même jour, avait retenu 28 jours en ne regardant que la présence d'un train : c'était trop. Peut différer d'un réseau à l'autre et changer dans le temps : le script alerte si l'horizon mesuré passe sous ce réglage. Valeur à valider.",
+    "horizon_note": "Nombre de jours pendant lesquels Transitous connaît des horaires complets. Mesuré le 2026-12-09 par scripts/valider_sources.py, sur Paris-Lyon en train seulement : 139 à 140 min jusqu'à J+22, 146 min à J+23, 149 à 151 min de J+24 à J+28 (une partie des TGV manque), 161 min au-delà. Une première mesure, le même jour, avait retenu 28 jours en ne regardant que la présence d'un train : c'était trop. Peut différer d'un réseau à l'autre et changer dans le temps : le script alerte si l'horizon mesuré passe sous ce réglage.",
     "marge_jours": 3,
-    "marge_note": "Au-delà de l'horizon, la durée est relevée sur le même jour de la semaine, à la date la plus lointaine qui reste à au moins « marge_jours » de la fin de l'horizon. NON VÉRIFIÉ : 3 jours est un choix de prudence, sans mesure.",
+    "marge_note": "Au-delà de l'horizon, la durée est relevée sur le même jour de la semaine, à la date la plus lointaine qui reste à au moins « marge_jours » de la fin de l'horizon. Convention du projet : 3 jours est un choix de prudence, sans mesure.",
     "ecart_des_horaires_partiels": 0.05,
-    "ecart_note": "Au-delà de l'horizon, Transitous a parfois une partie des horaires seulement (CONSTATÉ le 2026-12-09 : Paris-Lyon à J+30 en 2 h 51, sans les TGV, contre 2 h 21 à J+7). Si le jour demandé donne un trajet plus lent de plus de 5 % que la date de référence, c'est la date de référence qui est retenue. NON VÉRIFIÉ : 5 % est un choix sans mesure.",
+    "ecart_note": "Au-delà de l'horizon, Transitous a parfois une partie des horaires seulement (constaté le 2026-12-09 : Paris-Lyon à J+30 en 2 h 51, sans les TGV, contre 2 h 21 à J+7). Si le jour demandé donne un trajet plus lent de plus de 5 % que la date de référence, c'est la date de référence qui est retenue. Convention du projet : 5 % est un choix sans mesure.",
     "appels_simultanes_max": 2,
     "attente_apres_refus_s": 2,
-    "appels_note": "Transitous refuse les demandes trop nombreuses en même temps. CONSTATÉ le 2026-12-10 : sur quatre demandes simultanées, la quatrième reçoit « 429 Too Many Requests ». Le serveur n'en envoie donc que 2 à la fois (lu au démarrage du serveur) ; après un refus, il attend 2 secondes et réessaie une fois. La limite exacte de Transitous n'est pas documentée : NON VÉRIFIÉE.",
+    "appels_note": "Transitous refuse les demandes trop nombreuses en même temps. Constaté le 2026-12-10 : sur quatre demandes simultanées, la quatrième reçoit « 429 Too Many Requests ». Le serveur n'en envoie donc que 2 à la fois (lu au démarrage du serveur) ; après un refus, il attend 2 secondes et réessaie une fois. La limite exacte de Transitous n'est pas documentée.",
     "debut_de_journee_utc": "00:00",
     "fenetre_heures": 24,
     "fenetre_note": "Départs regardés : toute la journée, de 0 h à 24 h en temps universel (soit 1 h à 1 h le lendemain, heure de Paris en hiver). Avant : 5 h à 17 h.",
     "approche_max_min": 45,
-    "approche_note": "Temps maximum pour rejoindre le premier arrêt et pour quitter le dernier (paramètres maxPreTransitTime et maxPostTransitTime de l'API MOTIS v6, 15 min par défaut). ESSAI du 2026-12-09 : avec 15 min, aucun train depuis un point de Madrid situé à 19 min à pied du premier arrêt ; avec 45 min, le train est trouvé. Le serveur de Transitous plafonne cette valeur (plafond non connu).",
+    "approche_note": "Temps maximum pour rejoindre le premier arrêt et pour quitter le dernier (paramètres maxPreTransitTime et maxPostTransitTime de l'API MOTIS v6, 15 min par défaut). Essai du 2026-12-09 : avec 15 min, aucun train depuis un point de Madrid situé à 19 min à pied du premier arrêt ; avec 45 min, le train est trouvé. Le serveur de Transitous plafonne cette valeur (plafond non connu).",
     "part_minimale_du_mode": 0.5,
-    "part_note": "Un itinéraire n'est appelé « train » (ou « car ») que si plus de cette part de son temps passé dans des véhicules l'est en train (ou en car). La marche et les attentes ne comptent pas. NON VÉRIFIÉ : seuil choisi sans mesure.",
+    "part_note": "Un itinéraire n'est appelé « train » (ou « car ») que si plus de cette part de son temps passé dans des véhicules l'est en train (ou en car). La marche et les attentes ne comptent pas. Convention du projet : seuil choisi sans mesure.",
     "jours_feries": [
       "2026-12-25",
       "2027-01-01",
@@ -32,17 +33,17 @@
       "2027-11-11",
       "2027-12-25"
     ],
-    "jours_feries_note": "Jours fériés de France métropolitaine, de décembre 2026 à décembre 2027 (lundi de Pâques le 29 mars, Ascension le 6 mai, lundi de Pentecôte le 17 mai 2027). Au-delà de l'horizon, la date de référence évite ces jours quand une autre date du même jour de la semaine existe. Liste ÉCRITE À LA MAIN, à vérifier et à prolonger chaque année ; les jours fériés des autres pays n'y sont pas."
+    "jours_feries_note": "Jours fériés de France métropolitaine, de décembre 2026 à décembre 2027 (lundi de Pâques le 29 mars, Ascension le 6 mai, lundi de Pentecôte le 17 mai 2027). Au-delà de l'horizon, la date de référence évite ces jours quand une autre date du même jour de la semaine existe. Liste écrite à la main, à relire et à prolonger chaque année ; les jours fériés des autres pays n'y sont pas."
   },
   "openrouteservice": {
     "itineraires_par_minute_max": 40,
     "reserve_pour_voiture_et_aeroports": 10,
-    "limite_note": "Protection de la limite par minute d'OpenRouteService. CONSTATÉ le 2026-12-09 : refus « 429 » après environ 45 demandes d'itinéraire en une minute ; la limite exacte n'est ni dans les en-têtes de réponse ni dans la page des restrictions du service : NON VÉRIFIÉE. Le serveur compte donc ses propres demandes d'itinéraire sur les 60 dernières secondes et n'en envoie pas plus de 40. Les 10 dernières sont réservées à la voiture et aux trajets vers les aéroports : la marche et le vélo s'arrêtent à 30. Une demande non envoyée est traitée comme un quota atteint (cache plus ancien, sinon barème, et l'option le dit). Le compteur est dans la mémoire du serveur : il repart de zéro à chaque démarrage. Valeurs à valider.",
+    "limite_note": "Protection de la limite par minute d'OpenRouteService. Constaté le 2026-12-09 : refus « 429 » après environ 45 demandes d'itinéraire en une minute ; la limite exacte n'est ni dans les en-têtes de réponse ni dans la page des restrictions du service. Le serveur compte donc ses propres demandes d'itinéraire sur les 60 dernières secondes et n'en envoie pas plus de 40. Les 10 dernières sont réservées à la voiture et aux trajets vers les aéroports : la marche et le vélo s'arrêtent à 30. Une demande non envoyée est traitée comme un quota atteint (cache plus ancien, sinon barème, et l'option le dit). Le compteur est dans la mémoire du serveur : il repart de zéro à chaque démarrage.",
     "distance_max_km": 6000,
-    "distance_max_note": "Distance maximale d'un itinéraire, pour tous les profils (voiture, marche, vélo). LU le 2026-12-09 dans la documentation du service (page « hosted-api-restrictions ») et CONSTATÉ le même jour : Lisbonne-Iekaterinbourg passe (6 882 km à pied, 7 410 km à vélo), Lisbonne-Novossibirsk est refusé (code 2004, « approximated route distance must not be greater than 6000000.0 meters »). La limite porte sur une distance approchée, pas sur la longueur réelle de l'itinéraire. Ce réglage n'est pas lu par le code : il est noté pour mémoire."
+    "distance_max_note": "Distance maximale d'un itinéraire, pour tous les profils (voiture, marche, vélo). Lu le 2026-12-09 dans la documentation du service (page « hosted-api-restrictions ») et constaté le même jour : Lisbonne-Iekaterinbourg passe (6 882 km à pied, 7 410 km à vélo), Lisbonne-Novossibirsk est refusé (code 2004, « approximated route distance must not be greater than 6000000.0 meters »). La limite porte sur une distance approchée, pas sur la longueur réelle de l'itinéraire. Ce réglage n'est pas lu par le code : il est noté pour mémoire."
   },
   "marche_et_velo": {
-    "note": "Marche et vélo, pour des voyageurs au long cours (randonnée, voyage à vélo sur plusieurs jours). Source : OpenRouteService. Tous ces réglages sont à valider.",
+    "note": "Marche et vélo, pour des voyageurs au long cours (randonnée, voyage à vélo sur plusieurs jours). Source : OpenRouteService. Les plafonds et les heures par jour sont des conventions du projet.",
     "marche": {
       "profil": "foot-walking",
       "comment": "à pied",
@@ -60,30 +61,30 @@
       "heures_par_jour": 5
     },
     "textes_note": "« profil » : nom du mode de déplacement chez OpenRouteService. « comment » et « activite » : mots qui servent à écrire les phrases (« itinéraire à pied », « 98 h de marche »). « remarque_prix » : mise en garde affichée avec le prix, ou null.",
-    "plafond_note": "Au-delà du plafond (distance à vol d'oiseau entre les deux villes), le mode n'est pas proposé et OpenRouteService n'est pas interrogé. Plafonds demandés par l'équipe le 2026-12-09, à valider. Celui de la marche, d'abord fixé à 300 km, a été ramené à 100 km le même jour : Lyon-Turin (233 km à vol d'oiseau, 326 km et environ 11 jours à pied) n'est plus proposé.",
-    "heures_note": "Heures d'effort par jour qui servent à convertir le temps d'effort en jours d'étape (jours = temps d'effort ÷ heures par jour, arrondi). Conventions demandées par l'équipe le 2026-12-09 : NON VÉRIFIÉES. Ni les pauses, ni les nuits, ni le dénivelé ne sont comptés.",
+    "plafond_note": "Au-delà du plafond (distance à vol d'oiseau entre les deux villes), le mode n'est pas proposé et OpenRouteService n'est pas interrogé. Plafonds choisis par l'équipe le 2026-12-09. Celui de la marche, d'abord fixé à 300 km, a été ramené à 100 km le même jour : Lyon-Turin (233 km à vol d'oiseau, 326 km et environ 11 jours à pied) n'est plus proposé.",
+    "heures_note": "Heures d'effort par jour qui servent à convertir le temps d'effort en jours d'étape (jours = temps d'effort ÷ heures par jour, arrondi). Conventions choisies par l'équipe le 2026-12-09, sans mesure. Ni les pauses, ni les nuits, ni le dénivelé ne sont comptés.",
     "part_ferry_max": 0.1,
-    "ferry_note": "OpenRouteService fait prendre le ferry (ou une navette ferroviaire) aux piétons et aux cyclistes. CONSTATÉ le 2026-12-09 : Marseille-Ajaccio « à pied » = 348 km dont 343 km de ferry (98 %), en 24 h ; Paris-Londres = 120 km de ferry (30 % à pied, 27 % à vélo). La part de ferry est lue dans la réponse (extra_info « waytype », valeur 9). Au-delà de 10 % de la distance, le mode n'est pas proposé : ni le CO2 ni le prix du ferry ne sont comptés, et sa durée fausserait les jours d'étape. En dessous, l'option est proposée avec une remarque. Seuil choisi sans mesure : NON VÉRIFIÉ, à valider."
+    "ferry_note": "OpenRouteService fait prendre le ferry (ou une navette ferroviaire) aux piétons et aux cyclistes. Constaté le 2026-12-09 : Marseille-Ajaccio « à pied » = 348 km dont 343 km de ferry (98 %), en 24 h ; Paris-Londres = 120 km de ferry (30 % à pied, 27 % à vélo). La part de ferry est lue dans la réponse (extra_info « waytype », valeur 9). Au-delà de 10 % de la distance, le mode n'est pas proposé : ni le CO2 ni le prix du ferry ne sont comptés, et sa durée fausserait les jours d'étape. En dessous, l'option est proposée avec une remarque. Seuil choisi par le projet, sans mesure."
   },
   "avion": {
     "distance_min_km": 300,
-    "distance_min_note": "En dessous de 300 km à vol d'oiseau entre les deux villes, le site ne propose pas l'avion. NON VÉRIFIÉ : seuil demandé par l'équipe le 2026-12-09, à valider. Effet constaté : plus d'avion pour Paris-Bruxelles (264 km) ni Lyon-Turin.",
+    "distance_min_note": "En dessous de 300 km à vol d'oiseau entre les deux villes, le site ne propose pas l'avion. Seuil choisi par l'équipe le 2026-12-09, sans mesure. Effet constaté : plus d'avion pour Paris-Bruxelles (264 km) ni Lyon-Turin.",
     "rayon_km": 100,
-    "rayon_note": "Un aéroport dessert une ville s'il est à moins de 100 km à vol d'oiseau. NON VÉRIFIÉ : convention de départ.",
+    "rayon_note": "Un aéroport dessert une ville s'il est à moins de 100 km à vol d'oiseau. Convention du projet, sans mesure.",
     "nombre_max": 5,
-    "nombre_note": "On regarde les 5 aéroports les plus proches de chaque ville, grands ou moyens (classement d'OurAirports) : avec 3, Stansted et Luton manquaient à Londres, et JFK pouvait manquer à New York. Quand le Travel Impact Model a des estimations, seuls les aéroports qui en ont au moins une avec un aéroport de l'autre ville sont listés comme « possibles » ; quand il n'en a aucune, tous le sont. Valeur à valider.",
+    "nombre_note": "On regarde les 5 aéroports les plus proches de chaque ville, grands ou moyens (classement d'OurAirports) : avec 3, Stansted et Luton manquaient à Londres, et JFK pouvait manquer à New York. Quand le Travel Impact Model a des estimations, seuls les aéroports qui en ont au moins une avec un aéroport de l'autre ville sont listés comme « possibles » ; quand il n'en a aucune, tous le sont.",
     "grands_seulement_au_dela_km": 3000,
-    "grands_note": "Si les deux villes sont à plus de 3 000 km l'une de l'autre, seuls les grands aéroports sont regardés. NON VÉRIFIÉ : seuil choisi sans mesure.",
+    "grands_note": "Si les deux villes sont à plus de 3 000 km l'une de l'autre, seuls les grands aéroports sont regardés. Convention du projet : seuil choisi sans mesure.",
     "rapport_escale": 2.0,
-    "rapport_note": "Si la valeur du Travel Impact Model, ramenée au kilomètre, dépasse 2 fois le facteur ADEME sans les traînées, le vol est dit « probablement avec escale ». CALÉ sur le relevé du 2026-12-09 : Lyon-Turin 3,5 ; Brest-Nice 2,0 ; Paris-Lyon 1,5 ; Paris-Barcelone 0,9 ; Paris-Bangkok 0,8. Seuil à valider.",
+    "rapport_note": "Si la valeur du Travel Impact Model, ramenée au kilomètre, dépasse 2 fois le facteur ADEME sans les traînées, le vol est dit « probablement avec escale ». Calé sur le relevé du 2026-12-09 : Lyon-Turin 3,5 ; Brest-Nice 2,0 ; Paris-Lyon 1,5 ; Paris-Barcelone 0,9 ; Paris-Bangkok 0,8.",
     "rayon_route_ville_m": 350,
     "rayon_route_aeroport_m": 2000,
-    "rayon_route_note": "Distance maximale à laquelle OpenRouteService cherche une route autour d'un point (paramètre « radiuses »). 350 m est sa valeur par défaut. Pour un aéroport, 2 000 m : sa position dans le fichier est souvent au milieu des pistes. ESSAI du 2026-12-10 : avec 350 m, refus pour Lyon, Marseille, Nice, Barcelone et LaGuardia ; avec 2 000 m, tous répondent.",
-    "acces_note": "Le trajet entre la ville et l'aéroport est celui d'OpenRouteService EN VOITURE, sans embouteillage, sans stationnement ni attente. Si OpenRouteService ne répond pas, le forfait de bareme.json (temps_acces_aeroport_min) le remplace.",
+    "rayon_route_note": "Distance maximale à laquelle OpenRouteService cherche une route autour d'un point (paramètre « radiuses »). 350 m est sa valeur par défaut. Pour un aéroport, 2 000 m : sa position dans le fichier est souvent au milieu des pistes. Essai du 2026-12-10 : avec 350 m, refus pour Lyon, Marseille, Nice, Barcelone et LaGuardia ; avec 2 000 m, tous répondent.",
+    "acces_note": "Le trajet entre la ville et l'aéroport est celui d'OpenRouteService en voiture, sans embouteillage, sans stationnement ni attente. Si OpenRouteService ne répond pas, le forfait de bareme.json (temps_acces_aeroport_min) le remplace.",
     "paire_de_calcul_ecart_km": 30,
-    "paire_de_calcul_note": "Le site ne sait pas de quel aéroport partent les vols. Pour calculer la distance et le CO2, il prend une « paire de calcul ». De chaque côté : parmi les aéroports possibles qui ne sont pas à plus de 30 km de plus que le plus proche, celui qui a la plus longue piste (colonne piste_max_m de aeroports.csv, OurAirports). La longueur de piste est un INDICE de l'aéroport principal, pas une mesure du trafic : OurAirports ne donne pas le nombre de passagers. ESSAI du 2026-12-09 : la règle désigne Roissy à Paris, JFK à New York, Suvarnabhumi à Bangkok, Heathrow à Londres, et garde Ajaccio (6 km) plutôt que Figari (56 km). Sans l'écart de 30 km, elle choisissait Figari. Règle et écart à valider.",
+    "paire_de_calcul_note": "Le site ne sait pas de quel aéroport partent les vols. Pour calculer la distance et le CO2, il prend une « paire de calcul ». De chaque côté : parmi les aéroports possibles qui ne sont pas à plus de 30 km de plus que le plus proche, celui qui a la plus longue piste (colonne piste_max_m de aeroports.csv, OurAirports). La longueur de piste est un indice de l'aéroport principal, pas une mesure du trafic : OurAirports ne donne pas le nombre de passagers. Essai du 2026-12-09 : la règle désigne Roissy à Paris, JFK à New York, Suvarnabhumi à Bangkok, Heathrow à Londres, et garde Ajaccio (6 km) plutôt que Figari (56 km). Sans l'écart de 30 km, elle choisissait Figari.",
     "cache_tim_jours": 7,
-    "cache_tim_note": "Une valeur du Travel Impact Model est réutilisée 7 jours (30 pour les autres sources) : le modèle est republié souvent (version datée du jour même lors du relevé du 2026-12-09) et ses valeurs bougent. Passé ce délai la source est réinterrogée ; l'ancienne valeur ne sert plus que de secours. Durée à valider.",
-    "sans_estimation_note": "Le Travel Impact Model ne sert PAS à décider si un vol existe : CONSTAT du 2026-12-09, il n'a aucune estimation pour Roissy-Brest alors que Google Flights affiche un vol direct. Sans aucune estimation, l'avion reste proposé avec la remarque « Aucune estimation du Travel Impact Model : vol à vérifier ». Exception : si en plus tous les aéroports des deux villes sont de type moyen, l'avion n'est pas proposé. Règle décidée par l'équipe le 2026-12-09, à valider à l'usage."
+    "cache_tim_note": "Une valeur du Travel Impact Model est réutilisée 7 jours (30 pour les autres sources) : le modèle est republié souvent (version datée du jour même lors du relevé du 2026-12-09) et ses valeurs bougent. Passé ce délai la source est réinterrogée ; l'ancienne valeur ne sert plus que de secours.",
+    "sans_estimation_note": "Le Travel Impact Model ne sert pas à dire si un vol existe : constat du 2026-12-09, il n'a aucune estimation pour Roissy-Brest alors que Google Flights affiche un vol direct. Sans aucune estimation, l'avion reste proposé avec la remarque « Aucune estimation du Travel Impact Model : vol à vérifier ». Exception : si en plus tous les aéroports des deux villes sont de type moyen, l'avion n'est pas proposé. Règle décidée par l'équipe le 2026-12-09."
   }
 }

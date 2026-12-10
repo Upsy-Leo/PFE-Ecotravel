@@ -122,7 +122,7 @@ class TestOptionMarcheOuVelo(TestAdaptateur):
         self.assertIn("Barème", option.source["distance"])
         self.assertTrue(option.remarques[-1].startswith("Précision dégradée : OpenRouteService ne répond pas"))
         self.assertIn("itinéraire à vélo n'est pas vérifiée", option.remarques[-1])
-        # Barème : vol d'oiseau × 1,4, à 17 km/h (bareme.json, à valider).
+        # Barème : vol d'oiseau × 1,4, à 17 km/h (bareme.json).
         vol = commun.distance_vol_oiseau_km(PARIS, LYON)
         self.assertAlmostEqual(option.distance_km, vol * 1.4, delta=1)
         self.assertAlmostEqual(option.duree_min, vol * 1.4 / 17 * 60, delta=1)

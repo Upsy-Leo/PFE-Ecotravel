@@ -4,7 +4,7 @@ Un site web qui compare, pour un trajet ou un voyage en plusieurs étapes, le **
 
 Le site ne vend rien, ne crée pas de compte et n'enregistre aucune donnée personnelle. Les chiffres sont des ordres de grandeur ; la page « Méthode et limites » du site explique d'où ils viennent.
 
-> Version de travail : le nom du site (« [NOM] »), les facteurs d'émission, les seuils A à E et les barèmes sont provisoires, marqués « à valider ».
+> Le site s'appelle **Ecotravel**. Les facteurs d'émission viennent de l'ADEME ; les seuils A à E, les barèmes et les autres réglages sont des conventions du projet, listées dans `HYPOTHESES.md`.
 
 ## Ce qu'il faut
 

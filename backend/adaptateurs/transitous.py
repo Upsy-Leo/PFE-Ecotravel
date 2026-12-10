@@ -27,7 +27,7 @@ Durée retenue : le trajet le plus rapide, de porte à porte, parmi les départs
 journée. C'est une durée typique, pas un horaire.
 
 Les réglages (horizon, fenêtre de recherche, trajet d'approche, part du mode) sont dans
-donnees/disponibilites.json, tous « à valider ». Paramètres de l'API vérifiés le
+donnees/disponibilites.json : ce sont des conventions du projet. Paramètres de l'API vérifiés le
 2026-12-09 dans sa description officielle (openapi.yaml du projet MOTIS, version v6).
 
 Transitous ne donne pas la distance des trajets : elle est estimée avec le
@@ -77,7 +77,7 @@ HORAIRES_NON_PUBLIES = "horaires_non_publies"
 AUCUN_TRAJET = "aucun_trajet"
 PANNE = "panne"
 
-SOURCE_DISTANCE = "Barème (à valider) : vol d'oiseau × coefficient de détour"
+SOURCE_DISTANCE = "Barème (estimation) : vol d'oiseau × coefficient de détour"
 # Depuis le 9 décembre 2026 (décision de l'équipe) : quand Transitous donne le tracé du train
 # ou du car, sa longueur sert de distance à la place du barème.
 SOURCE_DISTANCE_MESUREE = "Transitous, longueur du tracé"
@@ -96,7 +96,7 @@ class Recherche:
 
 
 def charger_reglages(chemin=FICHIER_REGLAGES):
-    """Lit les réglages de Transitous (donnees/disponibilites.json, « à valider »)."""
+    """Lit les réglages de Transitous (donnees/disponibilites.json, conventions du projet)."""
     with open(chemin, encoding="utf-8") as fichier:
         return json.load(fichier)["transitous"]
 
@@ -324,7 +324,7 @@ def _interroger(mode, depart, arrivee, contact, date, reglages):
             "maxPostTransitTime": approche_s,
         })
         reponse = _appeler(
-            f"{URL}?{parametres}", {"User-Agent": f"comparateur-itineraires-pfe ({contact})"},
+            f"{URL}?{parametres}", {"User-Agent": f"Ecotravel ({contact})"},
             reglages["attente_apres_refus_s"],
         )
         try:
@@ -383,7 +383,7 @@ def chercher(mode, depart, arrivee, contact, date=None):
 
     if donnees is None:
         # Ni source ni cache : la durée aussi vient du barème, et on le dit.
-        option = option_par_bareme(mode, depart, arrivee, "Barème (à valider), Transitous indisponible")
+        option = option_par_bareme(mode, depart, arrivee, "Barème (estimation), Transitous indisponible")
         # Le barème ne sait pas si un trajet existe : on le dit sur l'option.
         raison = "n'est pas interrogé (contact manquant dans .env)" if not contact else commun.decrire_panne(pannes[0])
         option.remarques.append(

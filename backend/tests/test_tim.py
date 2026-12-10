@@ -45,7 +45,6 @@ class TestMethodeAdeme(TestAdaptateur):
         self.assertEqual(option.niveau, "D")  # et non C, le niveau qu'aurait donné la valeur indicative
         self.assertEqual(option.incertitude, attendu.incertitude_kg)
         self.assertIn("ADEME", option.source["co2"])
-        self.assertIn("à valider", option.source["co2"])
         self.assertNotIn("Repli", option.source["co2"])  # ce n'est pas un repli : c'est la méthode voulue
 
     def test_valeur_du_travel_impact_model_jointe_a_titre_indicatif(self):
@@ -131,7 +130,7 @@ class TestDureePrixEtVolDirect(TestAdaptateur):
         option = tim.option_vol("CDG", "BKK", 9450, "fausse-cle")
         self.assertEqual((option.prix_min, option.prix_max), (284, 945))  # 9 450 km × 0,03 à 0,10 €
         self.assertEqual(option.type_prix, "indicatif")
-        self.assertIn("à valider", option.source["prix"])
+        self.assertIn("estimation", option.source["prix"])
 
     def test_vol_direct_signale_comme_non_verifie(self):
         # Que la source réponde ou non, rien ne prouve qu'un vol direct existe : c'est dit sur l'option.

@@ -834,7 +834,7 @@ function calculerBadges(options) {
   meilleur("co2_kg", "Le moins émetteur", true);
   meilleur("duree_min", "Le plus rapide", false);
   // Prix : on compare le milieu des fourchettes, comme le raccourci « le moins cher » du
-  // voyage (convention à valider). Deux modes gratuits portent tous deux le badge.
+  // voyage (convention du projet). Deux modes gratuits portent tous deux le badge.
   options.forEach((option) => { option.prix_milieu = (option.prix_min + option.prix_max) / 2; });
   meilleur("prix_milieu", "Le moins cher", true);
   return badges;
@@ -1273,12 +1273,12 @@ function construireFiche(reponse) {
   mentions.append(creer("li", "", noteValeurs));
   if (reponse.facteurs) mentions.append(creer("li", "", `Facteurs d'émission : ${reponse.facteurs.source}, récupérés le ${ecrireJour(reponse.facteurs.date)}.`));
   (reponse.avertissements || []).filter((texte) => !/^Les prix sont indicatifs/.test(texte)).forEach((texte) => mentions.append(creer("li", "", texte)));
-  if (plusieurs) mentions.append(creer("li", "", `La durée totale compte ${ecrireDuree(reponse.attente_entre_segments_min)} d'attente entre deux segments (convention à valider).`));
+  if (plusieurs) mentions.append(creer("li", "", `La durée totale compte ${ecrireDuree(reponse.attente_entre_segments_min)} d'attente entre deux segments (convention du projet).`));
   if (!complet && !plusieurs) mentions.append(creer("li", "", "Aucun mode n'est retenu sur cette fiche : le détail d'une option s'imprime quand on la choisit sur la page."));
   mentions.append(creer("li", "", "Démonstrateur réalisé dans le cadre d'un projet de fin d'études : le site ne vend ni ne réserve aucun billet."));
   blocs.push(
     creer("h3", "", "À savoir sur ces chiffres"), mentions,
-    creer("p", "fiche-edition", `Fiche éditée le ${ecrireJour(aujourdhui())} sur [NOM].`),
+    creer("p", "fiche-edition", `Fiche éditée le ${ecrireJour(aujourdhui())} sur Ecotravel.`),
     creer("p", "fiche-lien", `Lien de ce voyage : ${window.location.href}`),
   );
   fiche.replaceChildren(...blocs);
@@ -1395,7 +1395,7 @@ function afficherResultats(reponse) {
   const nombreDeSegments = reponse.segments.length;
   const titre = document.getElementById("titre-resultats");
   titre.textContent = villes;
-  document.title = `${villes} · [NOM]`;
+  document.title = `${villes} · Ecotravel`;
   const nombreOptions = reponse.segments[0].options.length;
   document.getElementById("resume").textContent = nombreDeSegments > 1
     ? `${ecrireDate(reponse.date)} · ${ecrireVoyageurs()} · aller simple · ${nombreDeSegments} segments`

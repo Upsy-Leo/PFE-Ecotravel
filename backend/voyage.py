@@ -13,7 +13,7 @@ Vocabulaire :
 
 Règle du format commun : le prix, la durée et le CO2 s'additionnent d'un segment à
 l'autre. Seule la durée ajoute un terme : un temps d'attente entre deux segments,
-lu dans donnees/bareme.json (« à valider »).
+lu dans donnees/bareme.json (convention du projet).
 
 Les options sont des dictionnaires au format commun (voir modeles.py).
 """
@@ -35,7 +35,7 @@ CRITERES = {
 
 
 def charger_attente_min():
-    """Temps d'attente compté entre deux segments, en minutes (bareme.json, « à valider »)."""
+    """Temps d'attente compté entre deux segments, en minutes (bareme.json, convention du projet)."""
     return commun.charger_reglages_voyage()["attente_entre_segments_min"]
 
 

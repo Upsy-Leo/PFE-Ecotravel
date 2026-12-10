@@ -26,7 +26,7 @@ const carteDuVoyage = (() => {
   // Au-delà de cet écart entre une étape et le bout du tracé, on dessine un raccord.
   const RACCORD_MIN_KM = 1;
   const COULEUR_PAR_DEFAUT = "#244B3E";
-  // Vue de départ : le pays entier. Trois conventions, choisies sans mesure (« à valider ») :
+  // Vue de départ : le pays entier. Trois conventions, choisies sans mesure (conventions du projet) :
   // une île ou un morceau du pays compte s'il est à moins de 3° du morceau où se trouve la ville
   // (la Corse, oui ; la Guyane, non) ; un pays large de plus de 60° de longitude (Russie, Canada)
   // n'est pas montré en entier ; une ville côtière tombée dans la mer du fond simplifié est

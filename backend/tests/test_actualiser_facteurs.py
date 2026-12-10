@@ -60,17 +60,17 @@ class TestActualiser(unittest.TestCase):
         nouveaux, _ = outil.actualiser(FACTEURS, fausse_api, False, "2099-01-15")
         for mode, infos in FACTEURS["modes"].items():
             with self.subTest(mode=mode):
-                for champ in ("min_g_pkm", "max_g_pkm", "a_verifier", "statut", "id_impact_co2"):
+                for champ in ("min_g_pkm", "max_g_pkm", "notes", "statut", "id_impact_co2"):
                     self.assertEqual(nouveaux["modes"][mode][champ], infos[champ])
-                self.assertEqual(nouveaux["modes"][mode]["statut"], "à valider")  # récupéré ne veut pas dire validé
+                self.assertEqual(nouveaux["modes"][mode]["statut"], "donnée de source")  # le facteur vient de l'ADEME
         self.assertEqual(FACTEURS["modes"]["avion"]["tranches"][0]["jusqu_a_km"], 1000)  # l'original n'est pas modifié
 
     def test_la_note_de_la_voiture_parle_du_groupe_et_le_reste_apres_actualisation(self):
         # Depuis l'étape B, le site compte la voiture par véhicule : la note ne doit plus dire
-        # le contraire, ni avant ni après une actualisation (le script recopie « a_verifier »).
+        # le contraire, ni avant ni après une actualisation (le script recopie « notes »).
         nouveaux, _ = outil.actualiser(FACTEURS, fausse_api, False, "2099-01-15")
         for facteurs in (FACTEURS, nouveaux):
-            note = " ".join(facteurs["modes"]["voiture"]["a_verifier"])
+            note = " ".join(facteurs["modes"]["voiture"]["notes"])
             self.assertNotIn("pas encore pris en compte", note)
             self.assertIn("compte par véhicule", note)
 

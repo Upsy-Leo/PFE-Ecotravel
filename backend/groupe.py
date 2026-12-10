@@ -33,7 +33,7 @@ from backend.moteur_co2 import charger_niveaux, trouver_niveau
 
 
 def charger_reglages(chemin=None):
-    """Renvoie {"voyageurs_max": 9, "places_par_vehicule": {"voiture": 5}} (bareme.json, « à valider »)."""
+    """Renvoie {"voyageurs_max": 9, "places_par_vehicule": {"voiture": 5}} (bareme.json, convention du projet)."""
     with open(chemin or commun.FICHIER_BAREME, encoding="utf-8") as fichier:
         reglages = json.load(fichier)["groupe"]
     return {"voyageurs_max": reglages["voyageurs_max"], "places_par_vehicule": reglages["places_par_vehicule"]}
@@ -100,7 +100,7 @@ def appliquer(options, voyageurs, places_par_vehicule=None, niveaux=None):
                 option["co2_indicatif"] = {**option["co2_indicatif"], "co2_kg": option["co2_indicatif"]["co2_kg"] * part,
                                            "intensite_g_pkm": _fois(option["co2_indicatif"].get("intensite_g_pkm"), part)}
             s = "s" if vehicules > 1 else ""
-            partage = f"{vehicules} véhicule{s} pour {voyageurs} voyageurs ({places} places par véhicule, convention à valider)"
+            partage = f"{vehicules} véhicule{s} pour {voyageurs} voyageurs ({places} places par véhicule)"
             option["source"] = {**option["source"], "co2": f"{option['source']['co2']} ; {partage}",
                                 "prix": f"{option['source']['prix']} ; {partage}"}
             option["remarques"] = [*option["remarques"],
