@@ -100,41 +100,15 @@
       <h1 id="titre-resultats" tabindex="-1"></h1>
       <p class="resume-ligne"><span id="resume" class="meta"></span> <a class="lien-methode" href="methode.html">Sources et méthode</a></p>
 
-      <!-- Carte du voyage (carte.js). Tout ce qu'elle montre est aussi écrit dans la liste
-           « carte-liste » et dans les cartes de résultats : on peut s'en passer entièrement.
-           Leaflet et le fond de carte ne sont chargés que quand la carte est dépliée. -->
-      <section id="carte-voyage" class="carte carte-voyage" aria-labelledby="titre-carte">
-        <h2 id="titre-carte">Carte du voyage</h2>
-        <p class="meta" id="carte-intro">La liste dit la même chose que la carte : chaque segment, son mode, sa distance, sa durée et son CO₂.</p>
-        <ol id="carte-liste" class="liste"></ol>
-        <!-- Trajet simple : aucun mode n'est « choisi », on demande lequel tracer. -->
-        <div id="carte-choix" class="tri" hidden>
-          <label for="carte-mode">Mode tracé sur la carte</label>
-          <select id="carte-mode"></select>
-        </div>
-        <button type="button" id="carte-bascule" class="bouton bouton-secondaire" aria-expanded="false" aria-controls="carte-zone">Afficher la carte</button>
-        <div id="carte-zone" hidden>
-          <div class="carte-outils" role="group" aria-label="Déplacer et zoomer la carte">
-            <button type="button" data-action="zoom-avant" aria-label="Zoom avant"><span aria-hidden="true">+</span></button>
-            <button type="button" data-action="zoom-arriere" aria-label="Zoom arrière"><span aria-hidden="true">−</span></button>
-            <button type="button" data-action="gauche" aria-label="Déplacer la carte vers la gauche"><span aria-hidden="true">←</span></button>
-            <button type="button" data-action="haut" aria-label="Déplacer la carte vers le haut"><span aria-hidden="true">↑</span></button>
-            <button type="button" data-action="bas" aria-label="Déplacer la carte vers le bas"><span aria-hidden="true">↓</span></button>
-            <button type="button" data-action="droite" aria-label="Déplacer la carte vers la droite"><span aria-hidden="true">→</span></button>
-            <button type="button" data-action="ensemble" class="carte-outil-texte">Vue d'ensemble</button>
-          </div>
-          <p id="carte-etat" class="meta" role="status"></p>
-          <div id="carte-fond" class="carte-fond" role="group" tabindex="0" aria-label="Carte du voyage" aria-describedby="carte-aide"></div>
-          <p id="carte-aide" class="meta">Au clavier, quand la carte a le focus : flèches pour la déplacer, touches + et − pour zoomer. Les boutons au-dessus font la même chose.</p>
-          <p id="carte-info" class="carte-info">Survolez un segment, ou placez le focus sur son pictogramme, pour lire son mode, sa distance, sa durée et son CO₂.</p>
-          <h3 id="titre-legende">Légende</h3>
-          <ul id="carte-legende" class="carte-legende" aria-labelledby="titre-legende"></ul>
-          <p class="meta">Fond de carte : Natural Earth (domaine public). Tracés : OpenRouteService et Transitous, d'après les données © les contributeurs d'OpenStreetMap. Affichage : Leaflet. <a href="methode.html#sources">Sources et licences</a></p>
-        </div>
-      </section>
+      <!-- Les segments du voyage en toutes lettres, pour les lecteurs d'écran : c'est l'équivalent
+           de la carte. Non affiché ici ; la même liste est visible dans la carte agrandie. -->
+      <div class="visuellement-cache">
+        <h2>Segments du voyage</h2>
+        <ol id="carte-liste-texte"></ol>
+      </div>
 
-      <!-- Deux colonnes sur grand écran : les options à gauche, le détail de l'option ouverte à droite.
-           Sur téléphone, le détail se déplie sous la ligne et ce panneau n'est pas affiché. -->
+      <!-- Deux colonnes sur grand écran : les options à gauche, la petite carte à droite.
+           Le détail d'une option se déplie sous sa ligne, à toutes les largeurs. -->
       <div class="resultats-grille">
         <div class="resultats-principal">
           <!-- Tri des options : il s'applique à chaque segment. L'ordre de lecture suit l'ordre affiché. -->
@@ -167,30 +141,71 @@
               <p id="annonce-total" class="visuellement-cache" role="status"></p>
             </div>
           </div>
+
+          <div class="carte">
+            <h2>Lire le niveau CO₂</h2>
+            <p>La lettre dépend des grammes de CO₂e émis par personne et par kilomètre : A est le plus faible, E le plus élevé.</p>
+            <ul id="echelle" class="echelle"></ul>
+            <p class="meta">Sur chaque option, une phrase compare ses émissions à celles des autres, et son classement va de la moins à la plus émettrice.</p>
+            <p id="note-budget" class="meta"></p>
+          </div>
+
+          <div class="carte">
+            <h2>À savoir sur ces chiffres</h2>
+            <ul id="avertissements" class="liste"></ul>
+            <p><a href="methode.html">Comment c'est calculé ? Méthode et limites</a></p>
+          </div>
+
+          <!-- Téléphone et tablette : pas de vignette fixe, ce bouton ouvre la carte en grand. -->
+          <p class="voir-carte"><button type="button" id="voir-carte" class="bouton bouton-secondaire" aria-haspopup="dialog">Voir la carte</button></p>
         </div>
 
-        <aside id="panneau-detail" class="carte panneau-detail" aria-labelledby="titre-panneau">
-          <h2 id="titre-panneau" tabindex="-1">Comprendre l'impact</h2>
-          <div id="panneau-contenu">
-            <p class="meta">Le bouton « Détail » d'une option affiche ici son niveau de CO₂, sa comparaison avec les autres options et ses mises en garde.</p>
+        <!-- Petite carte du voyage (carte.js), sur grand écran seulement : en haut de la colonne
+             de droite, elle reste visible quand la page défile. Jamais nécessaire : la liste
+             « Segments du voyage », plus haut, dit la même chose. -->
+        <aside id="carte-vignette" class="carte-vignette" aria-labelledby="titre-vignette" hidden>
+          <h2 id="titre-vignette" class="visuellement-cache">Carte du voyage</h2>
+          <div id="carte-vignette-fond" class="carte-vignette-fond" role="group" tabindex="0" aria-label="Carte du voyage" aria-describedby="carte-vignette-aide"></div>
+          <p id="carte-vignette-aide" class="visuellement-cache">Flèches pour déplacer la carte, touches + et − pour zoomer. La molette ne zoome qu'après un clic sur la carte.</p>
+          <div class="carte-vignette-outils" role="group" aria-label="Échelle de la carte">
+            <button type="button" data-action="zoom-avant" aria-label="Zoom avant"><span aria-hidden="true">+</span></button>
+            <button type="button" data-action="zoom-arriere" aria-label="Zoom arrière"><span aria-hidden="true">−</span></button>
+            <button type="button" data-action="ensemble" aria-label="Revenir à la vue de départ">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 7a4.8 4.8 0 1 0 1.5-3.5M2 1.8v2.4h2.4"/></svg>
+            </button>
           </div>
-          <button type="button" id="fermer-detail" class="bouton bouton-secondaire" hidden>Fermer le détail</button>
+          <button type="button" id="carte-agrandir" aria-haspopup="dialog" aria-label="Agrandir la carte du voyage">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 1.5h4v4M12.5 1.5 8 6M5.5 12.5h-4v-4M1.5 12.5 6 8"/></svg>
+          </button>
         </aside>
       </div>
 
-      <div class="carte">
-        <h2>Lire le niveau CO₂</h2>
-        <p>La lettre dépend des grammes de CO₂e émis par personne et par kilomètre : A est le plus faible, E le plus élevé.</p>
-        <ul id="echelle" class="echelle"></ul>
-        <p class="meta">Sur chaque option, une phrase compare ses émissions à celles des autres, et son classement va de la moins à la plus émettrice.</p>
-        <p id="note-budget" class="meta"></p>
-      </div>
-
-      <div class="carte">
-        <h2>À savoir sur ces chiffres</h2>
-        <ul id="avertissements" class="liste"></ul>
-        <p><a href="methode.html">Comment c'est calculé ? Méthode et limites</a></p>
-      </div>
+      <!-- Carte agrandie : une fenêtre par-dessus la page (Échap ou « Fermer » pour revenir).
+           C'est ici seulement que se trouvent les commandes, la légende, la liste et les mentions. -->
+      <dialog id="carte-fenetre" class="carte-fenetre" aria-labelledby="titre-carte">
+        <div class="carte-fenetre-tete">
+          <h2 id="titre-carte">Carte du voyage</h2>
+          <button type="button" id="carte-fermer" class="bouton bouton-secondaire">Fermer</button>
+        </div>
+        <div class="carte-outils" role="group" aria-label="Déplacer et zoomer la carte">
+          <button type="button" data-action="zoom-avant" aria-label="Zoom avant"><span aria-hidden="true">+</span></button>
+          <button type="button" data-action="zoom-arriere" aria-label="Zoom arrière"><span aria-hidden="true">−</span></button>
+          <button type="button" data-action="gauche" aria-label="Déplacer la carte vers la gauche"><span aria-hidden="true">←</span></button>
+          <button type="button" data-action="haut" aria-label="Déplacer la carte vers le haut"><span aria-hidden="true">↑</span></button>
+          <button type="button" data-action="bas" aria-label="Déplacer la carte vers le bas"><span aria-hidden="true">↓</span></button>
+          <button type="button" data-action="droite" aria-label="Déplacer la carte vers la droite"><span aria-hidden="true">→</span></button>
+          <button type="button" data-action="ensemble" class="carte-outil-texte">Vue d'ensemble</button>
+        </div>
+        <p id="carte-etat" class="meta" role="status"></p>
+        <div id="carte-fond" class="carte-fond" role="group" tabindex="0" aria-label="Carte du voyage" aria-describedby="carte-aide"></div>
+        <p id="carte-aide" class="meta">Au clavier, quand la carte a le focus : flèches pour la déplacer, touches + et − pour zoomer. Les boutons au-dessus font la même chose.</p>
+        <p id="carte-info" class="carte-info">Survolez un segment, ou placez le focus sur son pictogramme, pour lire son mode, sa distance, sa durée et son CO₂.</p>
+        <h3>Segments tracés</h3>
+        <ol id="carte-liste" class="liste"></ol>
+        <h3 id="titre-legende">Légende</h3>
+        <ul id="carte-legende" class="carte-legende" aria-labelledby="titre-legende"></ul>
+        <p class="meta">Fond de carte : Natural Earth (domaine public). Tracés : OpenRouteService et Transitous, d'après les données © les contributeurs d'OpenStreetMap. Affichage : Leaflet. <a href="methode.html#sources">Sources et licences</a></p>
+      </dialog>
     </section>
 
     <section id="reperes" aria-labelledby="titre-reperes">

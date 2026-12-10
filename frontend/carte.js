@@ -1,46 +1,64 @@
-// Carte du voyage (chantier 2b) : les étapes numérotées et, pour chaque segment, le tracé du
-// mode choisi. Elle s'appuie sur Leaflet, hébergé dans frontend/leaflet/ : le navigateur ne
-// demande rien à un autre site (pas de tuiles : le fond est notre fichier de contours des pays).
+// Carte du voyage : un complément discret pour visualiser le trajet (chantiers 2b et 4).
 //
-// Règles suivies ici :
-// - tout ce que la carte montre est aussi écrit dans la liste « carte-liste » (lecteurs d'écran,
-//   carte repliée, carte qui ne charge pas) ;
-// - un mode se reconnaît au dessin de son trait et à son pictogramme, jamais à sa seule couleur ;
-// - Leaflet et le fond de carte (442 Ko) ne sont chargés que quand la carte est dépliée.
+// - Sur grand écran, une petite carte sans cadre, en haut de la colonne de droite : les pays,
+//   les étapes numérotées et le tracé. On peut la déplacer et changer son échelle sur place.
+// - Sur téléphone, pas de petite carte : un bouton « Voir la carte » en bas de page.
+// - Les deux ouvrent la carte en grand dans une fenêtre par-dessus la page : c'est là que se
+//   trouvent la légende, la liste des segments et les mentions.
+//
+// Elle s'appuie sur Leaflet, hébergé dans frontend/leaflet/ : le navigateur ne demande rien à
+// un autre site (pas de tuiles : le fond est notre fichier de contours des pays).
+// Un mode se reconnaît au dessin de son trait et à son pictogramme, jamais à sa seule couleur.
 //
 // Ce fichier est chargé avant app.js et utilise ses outils (MODES, PICTOS, creer, nombre,
 // ecrireDuree, ecrireCo2, modesChoisis) au moment des appels, pas au chargement.
 
 const carteDuVoyage = (() => {
-  const LARGEUR_ORDINATEUR = "(min-width: 44rem)"; // même seuil que style.css
+  const GRAND_ECRAN_CARTE = window.matchMedia("(min-width: 64rem)"); // même seuil que style.css
   // Tracé approximatif (ligne droite, raccord jusqu'à une gare ou un aéroport) : des points espacés.
   const POINTS_ESPACES = "0.1 10";
   // Au-delà de cet écart entre une étape et le bout du tracé, on dessine un raccord.
   const RACCORD_MIN_KM = 1;
   const COULEUR_PAR_DEFAUT = "#244B3E";
+  // Vue de départ : le pays entier. Trois conventions, choisies sans mesure (« à valider ») :
+  // une île ou un morceau du pays compte s'il est à moins de 3° du morceau où se trouve la ville
+  // (la Corse, oui ; la Guyane, non) ; un pays large de plus de 60° de longitude (Russie, Canada)
+  // n'est pas montré en entier ; une ville côtière tombée dans la mer du fond simplifié est
+  // rattachée à la terre la plus proche, à 0,3° au plus.
+  const MORCEAU_PROCHE_DEG = 3;
+  const PAYS_TROP_LARGE_DEG = 60;
+  const COTE_DEG = [0.15, 0.3];
+  const ECHANTILLONS_PAR_TRACE = 30;
 
-  const zone = document.getElementById("carte-zone");
-  const bascule = document.getElementById("carte-bascule");
+  const vignette = document.getElementById("carte-vignette");
+  const boutonAgrandir = document.getElementById("carte-agrandir");
+  const boutonVoir = document.getElementById("voir-carte");
+  const fenetre = document.getElementById("carte-fenetre");
   const liste = document.getElementById("carte-liste");
+  const listeTexte = document.getElementById("carte-liste-texte");
   const info = document.getElementById("carte-info");
   const etatCarte = document.getElementById("carte-etat");
-  const choix = document.getElementById("carte-choix");
-  const choixMode = document.getElementById("carte-mode");
   const INFO_PAR_DEFAUT = info.textContent;
 
-  let reponse = null;     // dernière réponse de /comparer
-  let carte = null;       // la carte Leaflet, créée au premier dépliage
-  let calque = null;      // tout ce qui change avec les modes choisis
-  let vue = null;         // cadre de la vue d'ensemble
-  let chargement = null;  // promesse : Leaflet et le fond sont prêts
+  let reponse = null;      // dernière réponse de /comparer
+  let petite = null;       // la vignette : { carte, calque, cadre }
+  let grande = null;       // la carte agrandie : { carte, calque, cadre }
+  let pays = null;         // le fond de carte, une fois chargé
+  let terres = [];         // chaque morceau de pays : { pays, anneau, boite }
+  let chargement = null;   // promesse : Leaflet et le fond sont prêts
 
-  // --- Ce que la carte affiche : une ligne par segment ---
+  // --- Ce que la carte trace : une option par segment ---
 
-  // L'option tracée pour chaque segment : le mode choisi sur les cartes de résultats, ou, pour
-  // un trajet simple, celui de la liste déroulante. null si le segment n'a aucune option.
+  // Le tracé affiché suit le mode choisi pour chaque segment (voyage à étapes) ; sans choix,
+  // donc pour un trajet simple, c'est la première option de la liste, dans l'ordre du tri.
   function optionsTracees() {
-    const modes = reponse.segments.length > 1 ? modesChoisis(reponse) : [choixMode.value];
-    return reponse.segments.map((segment, rang) => segment.options.find((option) => option.mode === modes[rang]) || null);
+    const choisis = reponse.segments.length > 1 ? modesChoisis(reponse) : [];
+    const blocs = document.querySelectorAll("#segments .segment"); // un bloc de lignes par segment
+    return reponse.segments.map((segment, rang) => {
+      const premiere = blocs[rang] && blocs[rang].querySelector(".option");
+      const mode = choisis[rang] || (premiere && premiere.dataset.mode);
+      return segment.options.find((option) => option.mode === mode) || null;
+    });
   }
 
   function estApproximatif(option) {
@@ -50,7 +68,7 @@ const carteDuVoyage = (() => {
   // « Segment 1 : Paris → Lyon » puis « train, 436 km, 2 h 21, 1 kg CO₂e ».
   function decrire(segment, rang, option) {
     const titre = `Segment ${rang + 1} : ${segment.depart.ville} → ${segment.arrivee.ville}`;
-    if (!option) return { titre, detail: "aucun mode choisi" };
+    if (!option) return { titre, detail: "aucune option" };
     const morceaux = [
       MODES[option.mode].nom.toLowerCase(),
       `${nombre(option.distance_km)} km`,
@@ -61,18 +79,22 @@ const carteDuVoyage = (() => {
     return { titre, detail: morceaux.join(", ") };
   }
 
-  // Amène aux cartes de résultats d'un segment : le titre du segment reçoit le focus.
+  // Amène aux lignes d'un segment : la fenêtre se ferme, le titre du segment reçoit le focus.
   function allerAuSegment(rang) {
+    if (fenetre.open) fenetre.close();
     const titre = document.getElementById(`titre-segment-${rang}`);
     if (!titre) return;
     titre.scrollIntoView();
     titre.focus();
   }
 
-  // L'équivalent textuel de la carte, toujours affiché.
-  function ecrireListe(options) {
-    liste.replaceChildren(...reponse.segments.map((segment, rang) => {
-      const { titre, detail } = decrire(segment, rang, options[rang]);
+  // L'équivalent textuel de la carte. Deux copies : l'une dans la page, pour les lecteurs
+  // d'écran seulement (du texte, sans lien : un lien invisible piégerait le clavier) ;
+  // l'autre visible dans la carte agrandie, avec un lien vers chaque segment.
+  function ecrireListes(options) {
+    const lignes = reponse.segments.map((segment, rang) => decrire(segment, rang, options[rang]));
+    listeTexte.replaceChildren(...lignes.map(({ titre, detail }) => creer("li", "", `${titre}, ${detail}`)));
+    liste.replaceChildren(...lignes.map(({ titre, detail }, rang) => {
       const ligne = creer("li");
       const lien = creer("a", "", titre);
       lien.href = `#titre-segment-${rang}`;
@@ -82,11 +104,10 @@ const carteDuVoyage = (() => {
     }));
   }
 
-  // --- Chargement de Leaflet et du fond, à la demande ---
+  // --- Chargement de Leaflet et du fond ---
 
   function charger() {
     if (chargement) return chargement;
-    etatCarte.textContent = "Chargement de la carte…";
     const leaflet = new Promise((pret, echec) => {
       const style = creer("link");
       style.rel = "stylesheet";
@@ -101,32 +122,129 @@ const carteDuVoyage = (() => {
       if (!reponseFond.ok) throw new Error(`fond de carte : HTTP ${reponseFond.status}`);
       return reponseFond.json();
     });
-    chargement = Promise.all([leaflet, fond]).then(([, pays]) => {
-      creerCarte(pays);
-      etatCarte.textContent = "";
+    chargement = Promise.all([leaflet, fond]).then(([, contours]) => {
+      pays = contours;
+      // Chaque morceau de chaque pays (le continent, une île), avec la boîte qui l'entoure :
+      // de quoi retrouver le pays d'une ville et cadrer la vue de départ.
+      terres = [];
+      pays.features.forEach((element, rang) => {
+        element.properties.rang = rang;
+        const polygones = element.geometry.type === "Polygon" ? [element.geometry.coordinates] : element.geometry.coordinates;
+        for (const [anneau] of polygones) {
+          const longitudes = anneau.map((point) => point[0]);
+          const latitudes = anneau.map((point) => point[1]);
+          terres.push({
+            pays: rang, anneau,
+            boite: [Math.min(...longitudes), Math.min(...latitudes), Math.max(...longitudes), Math.max(...latitudes)],
+          });
+        }
+      });
     });
+    chargement.catch(() => { chargement = null; }); // un nouvel essai sera possible
     return chargement;
   }
 
-  function creerCarte(pays) {
-    carte = L.map("carte-fond", {
-      zoomControl: false,          // nos boutons, au-dessus de la carte, les remplacent
-      attributionControl: false,   // les mentions sont écrites sous la carte
-      minZoom: 1,
+  function styleDuFond(duVoyage, grandeVue) {
+    // Grande carte : la terre en clair sur la mer. Petite carte : pas de mer ; les pays du
+    // voyage en blanc avec un contour net, les autres en contours pâles.
+    if (grandeVue) return { color: "#66736C", weight: 1, fillColor: "#FBFBF7", fillOpacity: 1 };
+    return duVoyage
+      ? { color: "#4F5F57", weight: 1.25, fillColor: "#FFFFFF", fillOpacity: 1 }
+      : { color: "#AEB8B1", weight: 0.75, fillColor: "#FFFFFF", fillOpacity: 0 };
+  }
+
+  // Crée une carte Leaflet dans un conteneur : la petite carte de la page, ou la grande vue.
+  function creerVue(conteneur, grandeVue) {
+    const carte = L.map(conteneur, {
+      zoomControl: false,          // nos boutons les remplacent
+      attributionControl: false,   // les mentions sont écrites sous la grande carte
+      minZoom: 0,
       maxZoom: 12,                 // sans tuiles, zoomer plus ne montrerait rien de plus
-      zoomSnap: 0.25,
+      zoomSnap: grandeVue ? 0.25 : 0,
       maxBounds: [[-85, -180], [85, 180]],
       maxBoundsViscosity: 1,
       worldCopyJump: false,
+      boxZoom: grandeVue,
+      // Petite carte : la molette fait défiler la page, sauf après un clic sur la carte.
+      scrollWheelZoom: grandeVue,
     });
+    if (!grandeVue) {
+      carte.on("click", () => carte.scrollWheelZoom.enable());
+      carte.getContainer().addEventListener("mouseleave", () => carte.scrollWheelZoom.disable());
+    }
     // Le fond : contours des pays, dessinés en une seule image (canvas), sans interaction.
-    L.geoJSON(pays, {
+    const fond = L.geoJSON(pays, {
       renderer: L.canvas({ padding: 0.5 }),
       interactive: false,
-      style: { color: "#66736C", weight: 1, fillColor: "#FBFBF7", fillOpacity: 1 },
+      style: () => styleDuFond(false, grandeVue),
     }).addTo(carte);
-    calque = L.layerGroup().addTo(carte);
     carte.setView([46, 6], 4);
+    return { carte, fond, calque: L.layerGroup().addTo(carte), cadre: null, cle: "", grandeVue };
+  }
+
+  // --- Pays du voyage et vue de départ ---
+
+  function dansLAnneau(anneau, longitude, latitude) {
+    let dedans = false;
+    for (let i = 0, j = anneau.length - 1; i < anneau.length; j = i, i += 1) {
+      const [xi, yi] = anneau[i];
+      const [xj, yj] = anneau[j];
+      if ((yi > latitude) !== (yj > latitude) && longitude < ((xj - xi) * (latitude - yi)) / (yj - yi) + xi) dedans = !dedans;
+    }
+    return dedans;
+  }
+
+  // Le morceau de pays où se trouve un point, ou null (en mer, ou très petit pays absent du fond).
+  function terreEn(longitude, latitude) {
+    return terres.find(({ boite, anneau }) => longitude >= boite[0] && longitude <= boite[2]
+      && latitude >= boite[1] && latitude <= boite[3] && dansLAnneau(anneau, longitude, latitude)) || null;
+  }
+
+  // Une ville : si le fond simplifié la met dans la mer, on cherche la terre juste à côté.
+  function terreDUneVille(lieu) {
+    const [latitude, longitude] = dansLaCarte(lieu);
+    let terre = terreEn(longitude, latitude);
+    for (const ecart of COTE_DEG) {
+      for (let angle = 0; angle < 8 && !terre; angle += 1) {
+        terre = terreEn(longitude + ecart * Math.cos(angle * Math.PI / 4), latitude + ecart * Math.sin(angle * Math.PI / 4));
+      }
+    }
+    return terre;
+  }
+
+  // Le pays « entier » autour d'un de ses morceaux : ce morceau et ceux qui en sont proches.
+  // Renvoie null pour un pays trop large pour être montré en entier.
+  function boiteDuPays(terre) {
+    const [ouest, sud, est, nord] = terre.boite;
+    const boite = L.latLngBounds([sud, ouest], [nord, est]);
+    for (const autre of terres) {
+      if (autre.pays !== terre.pays || autre === terre) continue;
+      const longitude = (autre.boite[0] + autre.boite[2]) / 2;
+      const latitude = (autre.boite[1] + autre.boite[3]) / 2;
+      if (longitude > ouest - MORCEAU_PROCHE_DEG && longitude < est + MORCEAU_PROCHE_DEG
+        && latitude > sud - MORCEAU_PROCHE_DEG && latitude < nord + MORCEAU_PROCHE_DEG) {
+        boite.extend([[autre.boite[1], autre.boite[0]], [autre.boite[3], autre.boite[2]]]);
+      }
+    }
+    return boite.getEast() - boite.getWest() > PAYS_TROP_LARGE_DEG ? null : boite;
+  }
+
+  // Les pays du voyage : ceux des étapes, et ceux que traversent les tracés affichés (pas
+  // l'arc de l'avion, qui survole sans s'arrêter). Renvoie les morceaux de pays trouvés.
+  function terresDuVoyage(options) {
+    const trouvees = new Map(); // un morceau par pays : celui d'une étape d'abord
+    const noter = (terre) => { if (terre && !trouvees.has(terre.pays)) trouvees.set(terre.pays, terre); };
+    reponse.etapes.forEach((lieu) => noter(terreDUneVille(lieu)));
+    for (const option of options) {
+      if (!option || option.mode === "avion" || estApproximatif(option)) continue;
+      const points = option.trace.points;
+      const pas = Math.max(1, Math.floor(points.length / ECHANTILLONS_PAR_TRACE));
+      for (let rang = 0; rang < points.length; rang += pas) {
+        const [longitude, latitude] = points[rang];
+        noter(terreEn(((longitude + 180) % 360 + 360) % 360 - 180, latitude));
+      }
+    }
+    return [...trouvees.values()];
   }
 
   // --- Géométrie ---
@@ -161,7 +279,7 @@ const carteDuVoyage = (() => {
   }
 
   // Le point situé à mi-longueur du plus long morceau : c'est là que se place le pictogramme.
-  function milieu(morceaux) {
+  function milieu(carte, morceaux) {
     const longueurs = morceaux.map((morceau) => {
       let total = 0;
       for (let rang = 1; rang < morceau.length; rang += 1) total += carte.distance(morceau[rang - 1], morceau[rang]);
@@ -196,11 +314,11 @@ const carteDuVoyage = (() => {
     return defini || { couleur: COULEUR_PAR_DEFAUT, tirets: "", nom: "trait continu" };
   }
 
-  function styleDuTrace(option) {
+  function styleDuTrace(option, epaisseur) {
     const { couleur, tirets } = trait(option.mode);
     return estApproximatif(option)
-      ? { color: couleur, weight: 5, dashArray: POINTS_ESPACES, lineCap: "round" }
-      : { color: couleur, weight: 4, dashArray: tirets || null, lineCap: "butt" };
+      ? { color: couleur, weight: epaisseur + 1, dashArray: POINTS_ESPACES, lineCap: "round" }
+      : { color: couleur, weight: epaisseur, dashArray: tirets || null, lineCap: "butt" };
   }
 
   function montrerInfo(rang, option) {
@@ -208,9 +326,9 @@ const carteDuVoyage = (() => {
     info.textContent = `${titre}, ${detail}.`;
   }
 
-  // Pictogramme du mode au milieu du segment : un lien, donc atteignable au clavier (Tab) et
-  // activable avec Entrée. Son nom, pour les lecteurs d'écran, dit tout ce que le survol affiche.
-  function construireBadge(rang, option, position) {
+  // Pictogramme du mode au milieu du segment (grande carte) : un lien, donc atteignable au
+  // clavier et activable avec Entrée. Son nom dit tout ce que le survol affiche.
+  function construireBadge(carte, rang, option, position) {
     const { titre, detail } = decrire(reponse.segments[rang], rang, option);
     const lien = creer("a");
     lien.href = `#titre-segment-${rang}`;
@@ -235,23 +353,37 @@ const carteDuVoyage = (() => {
     });
   }
 
-  function construireEtape(lieu, rang) {
+  // Étape : pastille numérotée, avec le nom de la ville sur la grande carte seulement.
+  function construireEtape(lieu, rang, avecNom) {
     const bloc = creer("div", "carte-etape");
-    bloc.append(creer("span", "carte-numero", String(rang + 1)), creer("span", "carte-ville", lieu.ville));
+    bloc.append(creer("span", `carte-numero${avecNom ? "" : " petit"}`, String(rang + 1)));
+    if (avecNom) bloc.append(creer("span", "carte-ville", lieu.ville));
     // Décorative pour les lecteurs d'écran : les étapes sont dans le titre et dans la liste.
     bloc.setAttribute("aria-hidden", "true");
+    const cote = avecNom ? 26 : 18;
     return L.marker(dansLaCarte(lieu), {
-      icon: L.divIcon({ className: "", html: bloc, iconSize: [26, 26], iconAnchor: [13, 13] }),
+      icon: L.divIcon({ className: "", html: bloc, iconSize: [cote, cote], iconAnchor: [cote / 2, cote / 2] }),
       interactive: false,
       keyboard: false,
     });
   }
 
-  function dessiner() {
-    if (!carte || !reponse) return;
+  function dessiner(vue) {
+    if (!vue || !reponse) return;
+    const { carte, calque, grandeVue } = vue;
+    const interactive = grandeVue; // survol, clic, pictogrammes : sur la grande carte seulement
     calque.clearLayers();
     const options = optionsTracees();
+    // Vue de départ : le pays entier si toutes les étapes sont dans le même pays, sinon
+    // l'ensemble des pays du voyage ; elle contient toujours les étapes et les tracés.
+    const duVoyage = terresDuVoyage(options);
+    const paysDuVoyage = new Set(duVoyage.map((terre) => terre.pays));
+    vue.fond.setStyle((element) => styleDuFond(paysDuVoyage.has(element.properties.rang), grandeVue));
     const cadre = L.latLngBounds(reponse.etapes.map(dansLaCarte));
+    for (const terre of duVoyage) {
+      const boite = boiteDuPays(terre);
+      if (boite) cadre.extend(boite);
+    }
 
     reponse.segments.forEach((segment, rang) => {
       const option = options[rang];
@@ -262,7 +394,7 @@ const carteDuVoyage = (() => {
         : [[segment.depart.lon, segment.depart.lat], [segment.arrivee.lon, segment.arrivee.lat]];
       const morceaux = decouper(points);
       if (!morceaux.length) return;
-      const style = styleDuTrace(option);
+      const style = styleDuTrace(option, interactive ? 4 : 3);
 
       // Raccords : quand le tracé commence à une gare ou à un aéroport, des points espacés le
       // relient à l'étape (le trajet jusque-là n'est pas tracé par nos sources).
@@ -273,52 +405,61 @@ const carteDuVoyage = (() => {
       if (carte.distance(fin, extremites[1]) > RACCORD_MIN_KM * 1000) raccords.push([fin, extremites[1]]);
 
       // Un liseré blanc sous le trait : il reste lisible sur les frontières et les côtes.
-      L.polyline(morceaux, { color: "#FFFFFF", weight: 8, opacity: 0.9, interactive: false }).addTo(calque);
+      L.polyline(morceaux, { color: "#FFFFFF", weight: style.weight + 4, opacity: 0.9, interactive: false }).addTo(calque);
       if (raccords.length) {
-        L.polyline(raccords, { color: style.color, weight: 4, dashArray: POINTS_ESPACES, lineCap: "round", interactive: false }).addTo(calque);
+        L.polyline(raccords, { color: style.color, weight: style.weight, dashArray: POINTS_ESPACES, lineCap: "round", interactive: false }).addTo(calque);
       }
       L.polyline(morceaux, { ...style, interactive: false }).addTo(calque);
+      morceaux.forEach((morceau) => cadre.extend(morceau));
+      if (!interactive) return; // la vignette s'arrête là : le fond, les étapes, le tracé
+
       // Zone sensible de 24 px de large autour du trait, invisible : survol et clic.
       const sensible = L.polyline(morceaux, { color: "#000000", opacity: 0, weight: 24 }).addTo(calque);
       sensible.on("mouseover", () => montrerInfo(rang, option));
       sensible.on("click", () => allerAuSegment(rang));
-
       // Gares, arrêts, aéroports du trajet retenu : un petit cercle.
       for (const position of option.positions || []) {
         L.circleMarker(dansLaCarte(position), {
           radius: 5, color: style.color, weight: 2, fillColor: "#FFFFFF", fillOpacity: 1, interactive: false,
         }).addTo(calque);
       }
-      construireBadge(rang, option, milieu(morceaux)).addTo(calque);
-      morceaux.forEach((morceau) => cadre.extend(morceau));
+      construireBadge(carte, rang, option, milieu(carte, morceaux)).addTo(calque);
     });
 
-    reponse.etapes.forEach((lieu, rang) => construireEtape(lieu, rang).addTo(calque));
-    vue = cadre;
-    vueDEnsemble();
-    info.textContent = INFO_PAR_DEFAUT;
+    reponse.etapes.forEach((lieu, rang) => construireEtape(lieu, rang, interactive).addTo(calque));
+    // On ne recadre que si la vue de départ a changé (autre voyage, autres pays traversés) :
+    // un simple changement de mode garde l'échelle choisie par l'utilisateur.
+    const cle = `${reponse.etapes.map((lieu) => lieu.nom).join("|")}|${cadre.toBBoxString()}`;
+    vue.cadre = cadre;
+    if (cle !== vue.cle) cadrer(vue);
+    vue.cle = cle;
+    if (interactive) info.textContent = INFO_PAR_DEFAUT;
   }
 
-  function vueDEnsemble() {
-    if (carte && vue) carte.fitBounds(vue, { padding: [45, 45], maxZoom: 10, animate: false });
+  function cadrer(vue) {
+    if (!vue || !vue.cadre) return;
+    const marge = vue.grandeVue ? 30 : 6;
+    vue.carte.fitBounds(vue.cadre, { padding: [marge, marge], maxZoom: 10, animate: false });
   }
 
-  // --- Légende : un échantillon de trait et son nom, pour chaque mode proposé dans ce voyage ---
+  // --- Légende (grande carte) : un échantillon de trait et son nom, pour chaque mode proposé ---
+
+  const NS = "http://www.w3.org/2000/svg";
+
+  function dessin(largeur, hauteur, forme, attributs) {
+    const svg = document.createElementNS(NS, "svg");
+    for (const [nom, valeur] of Object.entries({ width: largeur, height: hauteur, viewBox: `0 0 ${largeur} ${hauteur}`, "aria-hidden": "true" })) svg.setAttribute(nom, valeur);
+    const element = document.createElementNS(NS, forme);
+    for (const [nom, valeur] of Object.entries(attributs)) if (valeur) element.setAttribute(nom, valeur);
+    svg.append(element);
+    return svg;
+  }
 
   function echantillon(couleur, tirets, arrondi) {
-    const NS = "http://www.w3.org/2000/svg";
-    const dessin = document.createElementNS(NS, "svg");
-    dessin.setAttribute("width", "64");
-    dessin.setAttribute("height", "12");
-    dessin.setAttribute("viewBox", "0 0 64 12");
-    dessin.setAttribute("aria-hidden", "true");
-    const ligne = document.createElementNS(NS, "line");
-    for (const [nom, valeur] of Object.entries({
-      x1: 2, y1: 6, x2: 62, y2: 6, stroke: couleur, "stroke-width": arrondi ? 5 : 4, "stroke-linecap": arrondi ? "round" : "butt",
-    })) ligne.setAttribute(nom, valeur);
-    if (tirets) ligne.setAttribute("stroke-dasharray", tirets);
-    dessin.append(ligne);
-    return dessin;
+    return dessin(64, 12, "line", {
+      x1: 2, y1: 6, x2: 62, y2: 6, stroke: couleur, "stroke-width": arrondi ? 5 : 4,
+      "stroke-linecap": arrondi ? "round" : "butt", "stroke-dasharray": tirets,
+    });
   }
 
   function ecrireLegende() {
@@ -333,91 +474,102 @@ const carteDuVoyage = (() => {
     const etape = creer("li");
     etape.append(creer("span", "carte-numero", "1"), "Pastille numérotée : étape du voyage, dans l'ordre");
     etape.firstChild.setAttribute("aria-hidden", "true");
-    // Gare, arrêt ou aéroport : le même petit cercle que sur la carte.
-    const NS = "http://www.w3.org/2000/svg";
     const arret = creer("li");
-    const dessin = document.createElementNS(NS, "svg");
-    for (const [nom, valeur] of Object.entries({ width: 26, height: 14, viewBox: "0 0 26 14", "aria-hidden": "true" })) dessin.setAttribute(nom, valeur);
-    const cercle = document.createElementNS(NS, "circle");
-    for (const [nom, valeur] of Object.entries({ cx: 13, cy: 7, r: 5, fill: "#FFFFFF", stroke: "#263E35", "stroke-width": 2 })) cercle.setAttribute(nom, valeur);
-    dessin.append(cercle);
-    arret.append(dessin, "Petit cercle : gare, arrêt ou aéroport du trajet retenu");
+    arret.append(dessin(26, 14, "circle", { cx: 13, cy: 7, r: 5, fill: "#FFFFFF", stroke: "#263E35", "stroke-width": 2 }), "Petit cercle : gare, arrêt ou aéroport du trajet retenu");
     document.getElementById("carte-legende").replaceChildren(...lignes, approximatif, etape, arret);
   }
 
-  // --- Déplier, replier ---
+  // --- La petite carte (grand écran) ---
 
-  async function ouvrir() {
-    zone.hidden = false;
-    bascule.setAttribute("aria-expanded", "true");
-    bascule.textContent = "Masquer la carte";
+  async function montrerVignette() {
+    if (!reponse || !GRAND_ECRAN_CARTE.matches) return;
+    vignette.hidden = false;
     try {
       await charger();
-      carte.invalidateSize(); // la zone vient d'apparaître : Leaflet doit remesurer sa place
-      dessiner();
+      if (!petite) petite = creerVue("carte-vignette-fond", false);
+      petite.carte.invalidateSize();
+      dessiner(petite);
     } catch (erreur) {
+      // Sans carte, rien à montrer : on la retire, la liste et les lignes suffisent.
       console.error("Carte indisponible :", erreur);
-      chargement = null; // un nouvel essai sera possible
-      etatCarte.textContent = "La carte n'a pas pu être chargée. La liste ci-dessus donne les mêmes informations.";
+      vignette.hidden = true;
     }
   }
 
-  function fermer() {
-    zone.hidden = true;
-    bascule.setAttribute("aria-expanded", "false");
-    bascule.textContent = "Afficher la carte";
+  // La fenêtre passe sous le seuil : la petite carte disparaît (style.css), le bouton
+  // « Voir la carte » la remplace. Au retour, Leaflet doit remesurer sa place.
+  GRAND_ECRAN_CARTE.addEventListener("change", () => { if (GRAND_ECRAN_CARTE.matches) montrerVignette(); });
+
+  // --- La carte agrandie : une fenêtre par-dessus la page ---
+
+  async function agrandir() {
+    if (!reponse) return;
+    // showModal : le navigateur garde le focus dans la fenêtre, la ferme avec Échap, et rend
+    // le focus au bouton qui l'a ouverte (la vignette, ou « Voir la carte »).
+    fenetre.showModal();
+    etatCarte.textContent = pays ? "" : "Chargement de la carte…";
+    try {
+      await charger();
+      if (!grande) grande = creerVue("carte-fond", true);
+      etatCarte.textContent = "";
+      grande.carte.invalidateSize(); // la fenêtre vient d'apparaître : Leaflet doit remesurer sa place
+      grande.cle = "";               // chaque ouverture repart de la vue de départ
+      dessiner(grande);
+    } catch (erreur) {
+      console.error("Carte indisponible :", erreur);
+      etatCarte.textContent = "La carte n'a pas pu être chargée. La liste ci-dessous donne les mêmes informations.";
+    }
   }
 
-  bascule.addEventListener("click", () => (zone.hidden ? ouvrir() : fermer()));
+  boutonAgrandir.addEventListener("click", agrandir);
+  boutonVoir.addEventListener("click", agrandir);
+  document.getElementById("carte-fermer").addEventListener("click", () => fenetre.close());
+  // Un clic à côté de la fenêtre (sur le voile) la ferme aussi.
+  fenetre.addEventListener("click", (evenement) => { if (evenement.target === fenetre) fenetre.close(); });
 
-  // Boutons au-dessus de la carte : la même chose que les flèches et les touches + et −,
-  // et de quoi déplacer la carte sans la faire glisser.
+  // Boutons de la grande carte (au-dessus) et de la petite (posés dessus) : la même chose que
+  // les flèches et les touches + et −, et de quoi déplacer la carte sans la faire glisser.
   const PAS = 120; // pixels par appui
   const ACTIONS = {
-    "zoom-avant": () => carte.zoomIn(1),
-    "zoom-arriere": () => carte.zoomOut(1),
-    gauche: () => carte.panBy([-PAS, 0]),
-    droite: () => carte.panBy([PAS, 0]),
-    haut: () => carte.panBy([0, -PAS]),
-    bas: () => carte.panBy([0, PAS]),
-    ensemble: vueDEnsemble,
+    "zoom-avant": (vue) => vue.carte.zoomIn(1),
+    "zoom-arriere": (vue) => vue.carte.zoomOut(1),
+    gauche: (vue) => vue.carte.panBy([-PAS, 0]),
+    droite: (vue) => vue.carte.panBy([PAS, 0]),
+    haut: (vue) => vue.carte.panBy([0, -PAS]),
+    bas: (vue) => vue.carte.panBy([0, PAS]),
+    ensemble: (vue) => cadrer(vue), // retour à la vue de départ
   };
-  document.querySelector(".carte-outils").addEventListener("click", (evenement) => {
-    const bouton = evenement.target.closest("button[data-action]");
-    if (bouton && carte) ACTIONS[bouton.dataset.action]();
-  });
-
-  choixMode.addEventListener("change", () => mettreAJour());
+  function brancherOutils(selecteur, laVue) {
+    document.querySelector(selecteur).addEventListener("click", (evenement) => {
+      const bouton = evenement.target.closest("button[data-action]");
+      if (bouton && laVue()) ACTIONS[bouton.dataset.action](laVue());
+    });
+  }
+  brancherOutils(".carte-outils", () => grande);
+  brancherOutils(".carte-vignette-outils", () => petite);
 
   // --- Ce qu'app.js appelle ---
 
   // Une nouvelle réponse de /comparer vient d'être affichée.
   function preparer(nouvelleReponse) {
     reponse = nouvelleReponse;
-    const simple = reponse.segments.length === 1;
-    const options = simple ? reponse.segments[0].options.filter((option) => MODES[option.mode]) : [];
-    // Trajet simple : la liste déroulante propose les modes trouvés ; au départ, le moins émetteur.
-    choix.hidden = !simple || options.length === 0;
-    const ordre = Object.keys(MODES);
-    choixMode.replaceChildren(...[...options].sort((a, b) => ordre.indexOf(a.mode) - ordre.indexOf(b.mode)).map((option) => {
-      const ligne = creer("option", "", MODES[option.mode].nom);
-      ligne.value = option.mode;
-      return ligne;
-    }));
-    const moinsEmetteur = [...options].sort((a, b) => a.co2_kg - b.co2_kg)[0];
-    if (moinsEmetteur) choixMode.value = moinsEmetteur.mode;
+    const trajet = reponse.etapes.map((lieu) => lieu.ville).join(" → ");
+    boutonAgrandir.setAttribute("aria-label", `Agrandir la carte du voyage ${trajet}`);
+    document.getElementById("carte-vignette-fond").setAttribute("aria-label", `Carte du voyage ${trajet}`);
+    document.getElementById("titre-carte").textContent = `Carte du voyage ${trajet}`;
     ecrireLegende();
     mettreAJour();
-    // Sur un écran large, la carte est dépliée d'emblée ; sur téléphone, elle reste repliée
-    // pour ne pas rallonger la page ni charger 600 Ko que le visiteur n'a pas demandés.
-    if (zone.hidden && window.matchMedia(LARGEUR_ORDINATEUR).matches) ouvrir();
+    // Grand écran : la petite carte (Leaflet et le fond sont alors chargés d'office).
+    // Téléphone : rien n'est chargé tant que « Voir la carte » n'est pas utilisé.
+    montrerVignette();
   }
 
-  // Un mode vient d'être choisi (sur une carte de résultat, par un raccourci, ou dans la liste).
+  // Le tracé à montrer a changé : mode choisi pour un segment, tri des lignes.
   function mettreAJour() {
     if (!reponse) return;
-    ecrireListe(optionsTracees());
-    if (!zone.hidden) dessiner();
+    ecrireListes(optionsTracees());
+    if (petite && !vignette.hidden && GRAND_ECRAN_CARTE.matches) dessiner(petite);
+    if (grande && fenetre.open) dessiner(grande);
   }
 
   return { preparer, mettreAJour };

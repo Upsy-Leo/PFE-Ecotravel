@@ -548,7 +548,13 @@ function natureDesValeurs(option) {
 function construireDetail(option, reponse, villes) {
   const mode = MODES[option.mode];
   const reperes = option.reperes || {};
-  const detail = creer("div", "detail");
+  // Trois blocs, que style.css range en deux ou trois colonnes quand la place le permet :
+  // le CO₂, puis le trajet et ses mises en garde, puis la provenance des valeurs.
+  const detail = creer("div", "detail-co2");
+  const blocTrajet = creer("div", "detail-trajet");
+  const blocNature = creer("div", "detail-nature");
+  const ensemble = creer("div", "detail");
+  ensemble.append(detail, blocTrajet, blocNature);
 
   // Le CO₂ en grand : la lettre, les kg, le niveau en mots (jamais la couleur seule).
   const co2 = creer("div", "co2 co2-grand");
@@ -581,87 +587,50 @@ function construireDetail(option, reponse, villes) {
   const duree = creer("p", "detail-bloc");
   duree.append(creer("strong", "", "Durée : "), `${ecrireDuree(option.duree_min)}. ${mode.note}.`);
   if (option.effort && option.effort.texte) duree.append(` ${option.effort.texte}.`);
-  detail.append(duree);
+  blocTrajet.append(duree);
   const trajet = decrireTrajet(option.trajet);
   if (trajet) {
     const bloc = creer("p", "detail-bloc");
     bloc.append(creer("strong", "", "Trajet retenu : "), trajet);
-    detail.append(bloc);
+    blocTrajet.append(bloc);
   }
 
   // Mises en garde, en entier (la ligne n'en garde que quelques mots).
   for (const remarque of option.remarques || []) {
     const bloc = creer("p", "remarque");
     bloc.append(creer("strong", "", "À savoir : "), remarque);
-    detail.append(bloc);
+    blocTrajet.append(bloc);
   }
   const aeroports = construireAeroports(option, villes);
-  if (aeroports) detail.append(aeroports);
+  if (aeroports) blocTrajet.append(aeroports);
 
   // Mesuré ou estimé, valeur par valeur.
-  detail.append(creer("p", "detail-titre", "Mesuré ou estimé ?"));
+  blocNature.append(creer("p", "detail-titre", "Mesuré ou estimé ?"));
   const natures = creer("dl", "natures");
   for (const [nom, nature] of natureDesValeurs(option)) natures.append(creer("dt", "", nom), creer("dd", "", nature));
-  detail.append(natures);
+  blocNature.append(natures);
   if (reponse.facteurs && /ADEME/.test(option.source.co2 || "")) {
-    detail.append(creer("p", "precision", `Facteur d'émission ADEME récupéré le ${ecrireJour(reponse.facteurs.date)}.`));
+    blocNature.append(creer("p", "precision", `Facteur d'émission ADEME récupéré le ${ecrireJour(reponse.facteurs.date)}.`));
   }
   const lien = creer("a", "", "Sources et méthode");
   lien.href = "methode.html";
   const sources = creer("p", "precision");
   sources.append("Le nom de chaque source est sur la page ", lien, ".");
-  detail.append(sources);
-  return detail;
+  blocNature.append(sources);
+  return ensemble;
 }
 
 // --- Détail à la demande ---
-// Un seul détail ouvert à la fois. Sur grand écran, il s'affiche dans le panneau de droite
-// et le focus y va (son titre est annoncé) ; « Fermer le détail » ramène à la ligne.
-// Sur téléphone, il se déplie sous la ligne, juste après son bouton.
-const GRAND_ECRAN = window.matchMedia("(min-width: 64rem)"); // même seuil que style.css
-const panneau = {
-  titre: document.getElementById("titre-panneau"),
-  contenu: document.getElementById("panneau-contenu"),
-  fermer: document.getElementById("fermer-detail"),
-};
-const PANNEAU_VIDE = [...panneau.contenu.children];
-let detailOuvert = null; // { bouton, ligne, logement, titre, contenu() }
-
-function fermerDetail(rendreLeFocus) {
-  if (!detailOuvert) return;
-  const { bouton, ligne, logement } = detailOuvert;
-  detailOuvert = null;
-  bouton.setAttribute("aria-expanded", "false");
-  ligne.classList.remove("detaillee");
-  logement.hidden = true;
-  logement.replaceChildren();
-  panneau.titre.textContent = "Comprendre l'impact";
-  panneau.contenu.replaceChildren(...PANNEAU_VIDE);
-  panneau.fermer.hidden = true;
-  if (rendreLeFocus) bouton.focus();
+// Le bouton « Détail » déplie une zone sous la ligne, dans la carte de l'option, qui s'allonge
+// et repousse les options suivantes. Plusieurs détails peuvent rester ouverts. La zone vient
+// juste après son bouton dans la page : le focus n'a pas à bouger.
+function basculerDetail(entree) {
+  const ouvrir = entree.logement.hidden;
+  entree.bouton.setAttribute("aria-expanded", String(ouvrir)); // la flèche du bouton suit (style.css)
+  entree.ligne.classList.toggle("detaillee", ouvrir);
+  entree.logement.replaceChildren(...(ouvrir ? [entree.contenu()] : []));
+  entree.logement.hidden = !ouvrir;
 }
-
-function ouvrirDetail(entree, avecFocus) {
-  fermerDetail(false);
-  detailOuvert = entree;
-  entree.bouton.setAttribute("aria-expanded", "true");
-  entree.ligne.classList.add("detaillee");
-  if (GRAND_ECRAN.matches) {
-    entree.bouton.setAttribute("aria-controls", "panneau-detail");
-    panneau.titre.textContent = `Comprendre l'impact · ${entree.titre}`;
-    panneau.contenu.replaceChildren(entree.contenu());
-    panneau.fermer.hidden = false;
-    if (avecFocus) panneau.titre.focus();
-  } else {
-    entree.bouton.setAttribute("aria-controls", entree.logement.id);
-    entree.logement.replaceChildren(entree.contenu());
-    entree.logement.hidden = false;
-  }
-}
-
-panneau.fermer.addEventListener("click", () => fermerDetail(true));
-// La fenêtre passe d'une mise en page à l'autre : le détail ouvert change de place.
-GRAND_ECRAN.addEventListener("change", () => { if (detailOuvert) ouvrirDetail(detailOuvert, false); });
 
 // Fabrique la ligne d'une option.
 // « choix » n'est fourni que dans un voyage à plusieurs segments : il ajoute le bouton
@@ -728,13 +697,8 @@ function construireOption(option, badges, reponse, choix, villes, rang) {
   logement.id = `detail-${rang}-${option.mode}`;
   logement.hidden = true;
   bouton.setAttribute("aria-controls", logement.id);
-  const entree = {
-    bouton, ligne, logement,
-    titre: reponse.segments.length > 1 ? `${mode.nom}, ${trajet}` : mode.nom,
-    contenu: () => construireDetail(option, reponse, villes),
-  };
-  bouton.addEventListener("click", () => (detailOuvert === entree ? fermerDetail(false) : ouvrirDetail(entree, true)));
-  ligne.detail = entree; // pour ouvrir un détail d'office (voir afficherResultats)
+  const entree = { bouton, ligne, logement, contenu: () => construireDetail(option, reponse, villes) };
+  bouton.addEventListener("click", () => basculerDetail(entree));
 
   if (choix) {
     // Bouton radio : un seul mode par segment. L'état « choisi » est porté par le bouton
@@ -973,6 +937,7 @@ function trierOptions() {
 
 choixDuTri.addEventListener("change", () => {
   trierOptions();
+  carteDuVoyage.mettreAJour(); // trajet simple : la carte trace la première ligne de la liste
   // Annonce pour les lecteurs d'écran : l'ordre des cartes vient de changer.
   etat.textContent = `Options triées par : ${choixDuTri.selectedOptions[0].textContent.toLowerCase()}.`;
 });
@@ -1052,7 +1017,6 @@ boutonModifier.addEventListener("click", () => {
 });
 
 function afficherResultats(reponse) {
-  fermerDetail(false);
   enregistrerModes(reponse.modes);
   const villes = reponse.etapes.map((lieu) => lieu.ville).join(" → ");
   const nombreDeSegments = reponse.segments.length;
@@ -1079,10 +1043,7 @@ function afficherResultats(reponse) {
   afficherVoyage(reponse);
   afficherEchelle(reponse);
   afficherBarre(reponse);
-  // Grand écran : le panneau de droite montre d'emblée le détail de la première option.
-  const premiere = document.querySelector("#segments .option");
-  if (premiere && GRAND_ECRAN.matches) ouvrirDetail(premiere.detail, false);
-  carteDuVoyage.preparer(reponse); // carte.js : liste des segments, puis la carte si elle est dépliée
+  carteDuVoyage.preparer(reponse); // carte.js : liste des segments, petite carte sur grand écran
 
   document.getElementById("avertissements").replaceChildren(
     ...(reponse.avertissements || []).map((texte) => creer("li", "", texte)),
