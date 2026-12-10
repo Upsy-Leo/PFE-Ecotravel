@@ -6,7 +6,8 @@ sont ramenées à ce même format : voir le tableau « Format commun » de CLAUD
 Le voyage et ses segments ne sont pas des classes : ce sont les dictionnaires renvoyés
 par comparateur.comparer_voyage, prêts à partir en JSON.
 
-    voyage  = {"etapes": [lieux], "segments": [segment, ...], "raccourcis": {...}, ...}
+    voyage  = {"etapes": [lieux], "segments": [segment, ...], "raccourcis": {...},
+               "plus_emetteur": total, "selection": {"modes", "modes_refuses", "total", "ecart"}, ...}
     segment = {"depart": lieu, "arrivee": lieu, "options": [option, ...], "sans_option": {...}}
 
 Les totaux d'un voyage (une option par segment, 6 segments au plus) sont calculés

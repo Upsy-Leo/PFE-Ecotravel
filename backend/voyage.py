@@ -9,6 +9,7 @@ Vocabulaire :
 
     total = totaliser([option_du_segment_1, option_du_segment_2])
     raccourcis = calculer_raccourcis(segments)
+    selection = decrire_selection(segments, ["train", "bus"])   # total, phrase d'écart
 
 Règle du format commun : le prix, la durée et le CO2 s'additionnent d'un segment à
 l'autre. Seule la durée ajoute un terme : un temps d'attente entre deux segments,
@@ -17,7 +18,7 @@ lu dans donnees/bareme.json (« à valider »).
 Les options sont des dictionnaires au format commun (voir modeles.py).
 """
 
-from backend import reperes
+from backend import modes, reperes
 from backend.adaptateurs import commun
 from backend.moteur_co2 import charger_niveaux, trouver_niveau
 
@@ -97,4 +98,106 @@ def calculer_raccourcis(segments, attente_min=None):
     return {
         nom: totaliser([min(segment["options"], key=critere) for segment in segments], attente_min)
         for nom, critere in CRITERES.items()
+    }
+
+
+# --- Voyage sélectionné : modes demandés, écart avec le voyage le plus émetteur ---
+
+
+def calculer_plus_emetteur(segments, attente_min=None):
+    """Total du voyage le plus émetteur : l'option la plus émettrice de chaque segment.
+
+    Même principe que les raccourcis (les valeurs s'additionnent, inutile d'essayer toutes
+    les combinaisons). Ce n'est pas un raccourci proposé à l'écran : il sert de point de
+    comparaison. Renvoie None si un segment n'a aucune option.
+    """
+    if any(not segment["options"] for segment in segments):
+        return None
+    return totaliser([max(segment["options"], key=CRITERES["moins_emetteur"]) for segment in segments], attente_min)
+
+
+def decrire_modes(identifiants):
+    """["avion", "voiture"] -> « l'avion, puis la voiture » (noms lus dans modes.json)."""
+    return ", puis ".join(modes.article(identifiant) for identifiant in identifiants)
+
+
+def phrase_d_ecart(total, plus_emetteur, moins_emetteur):
+    """Compare le voyage sélectionné au voyage le plus émetteur, en une phrase factuelle.
+
+    Mêmes règles que les phrases des options (reperes.py) : « N fois moins » à partir du
+    double, un pourcentage en dessous, « à peu près autant » sous 5 % d'écart.
+    - Un voyage à 0 kg (marche ou vélo partout) a la phrase des émissions nulles : on ne
+      calcule pas de rapport avec zéro.
+    - Le voyage le plus émetteur, lui, est comparé au moins émetteur.
+    Renvoie None s'il n'y a rien à comparer (une seule combinaison possible).
+    La phrase constate un écart : elle ne recommande rien.
+    """
+    co2 = total["co2_kg"]
+    if co2 <= 0:
+        return reperes.PHRASE_SANS_EMISSION
+    presque = 1 - 1e-9  # deux additions des mêmes valeurs peuvent différer d'un cheveu
+    if co2 >= plus_emetteur["co2_kg"] * presque:
+        # Le voyage sélectionné est le plus émetteur : on le compare au moins émetteur.
+        if moins_emetteur["co2_kg"] >= co2 * presque:
+            return None  # tous les voyages possibles émettent autant
+        reference = f"le voyage le moins émetteur ({decrire_modes(moins_emetteur['modes'])})"
+        if moins_emetteur["co2_kg"] <= 0:
+            return f"Voyage le plus émetteur parmi les modes proposés ; {reference} n'émet pas de CO₂ à l'usage."
+        rapport = co2 / moins_emetteur["co2_kg"]
+        if rapport < reperes.ECART_NEGLIGEABLE:
+            return f"Émet à peu près autant de CO₂ que {reference}."
+        if rapport < reperes.SEUIL_EN_FOIS:
+            return f"Voyage le plus émetteur parmi les modes proposés : {reperes.ecrire_nombre((rapport - 1) * 100)} % de CO₂ en plus que {reference}."
+        return f"Voyage le plus émetteur parmi les modes proposés : {reperes.ecrire_nombre(rapport)} fois plus de CO₂ que {reference}."
+
+    reference = f"le voyage le plus émetteur ({decrire_modes(plus_emetteur['modes'])})"
+    rapport = plus_emetteur["co2_kg"] / co2
+    if rapport < reperes.ECART_NEGLIGEABLE:
+        return f"Émet à peu près autant de CO₂ que {reference}."
+    if rapport < reperes.SEUIL_EN_FOIS:
+        return f"Émet {reperes.ecrire_nombre((1 - 1 / rapport) * 100)} % de CO₂ en moins que {reference}."
+    return f"Émet {reperes.ecrire_nombre(rapport)} fois moins de CO₂ que {reference}."
+
+
+def decrire_selection(segments, modes_demandes=None, attente_min=None):
+    """Le voyage sélectionné : un mode par segment, son total et sa phrase d'écart.
+
+    modes_demandes  un identifiant de mode par segment (ceux d'un lien partagé), ou None
+                    pour un segment sans demande. Une liste trop courte est complétée.
+
+    Le choix par défaut est celui de la page : le mode le moins émetteur du segment.
+    Si un mode demandé n'est pas proposé pour un segment, le choix par défaut est gardé
+    et « modes_refuses » le dit en une phrase par segment.
+    Renvoie None si un segment n'a aucune option (pas de total possible).
+    """
+    if any(not segment["options"] for segment in segments):
+        return None
+    modes_demandes = list(modes_demandes or [])
+    modes_demandes += [None] * (len(segments) - len(modes_demandes))
+    connus = {mode["id"] for mode in modes.charger_modes()}
+
+    options, refuses = [], []
+    for segment, demande in zip(segments, modes_demandes):
+        par_defaut = min(segment["options"], key=CRITERES["moins_emetteur"])
+        choisie = next((option for option in segment["options"] if option["mode"] == demande), None)
+        if demande and choisie is None:
+            trajet = ""
+            if segment.get("depart") and segment.get("arrivee"):
+                trajet = f" pour {segment['depart']['ville']} → {segment['arrivee']['ville']}"
+            # Un identifiant qui n'est pas dans modes.json n'est pas recopié dans la phrase.
+            quoi = modes.article(demande) if demande in connus else "un mode inconnu"
+            refuses.append(
+                f"Le lien demandait {quoi}{trajet} : ce mode n'est pas proposé pour ce segment. "
+                f"Le choix par défaut ({modes.article(par_defaut['mode'])}) est gardé."
+            )
+        options.append(choisie or par_defaut)
+
+    total = totaliser(options, attente_min)
+    plus_emetteur = calculer_plus_emetteur(segments, attente_min)
+    moins_emetteur = totaliser([min(segment["options"], key=CRITERES["moins_emetteur"]) for segment in segments], attente_min)
+    return {
+        "modes": total["modes"],
+        "modes_refuses": refuses,
+        "total": total,
+        "ecart": phrase_d_ecart(total, plus_emetteur, moins_emetteur),
     }

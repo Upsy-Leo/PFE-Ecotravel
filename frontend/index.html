@@ -37,7 +37,8 @@
     </section>
 
     <!-- Le formulaire recharge cette page avec ?depart=…&arrivee=…&date=… (et etape1=…
-         s'il y a des étapes) : l'adresse d'une comparaison peut donc être copiée et partagée. -->
+         s'il y a des étapes) : l'adresse d'une comparaison peut donc être copiée et partagée.
+         Après la recherche, app.js complète l'adresse (positions des villes, mode1=… par segment). -->
     <form id="recherche" class="carte recherche" action="index.html" method="get" novalidate aria-labelledby="titre-recherche">
       <h2 id="titre-recherche" class="surtitre">Votre trajet</h2>
       <div class="champs">
@@ -100,6 +101,22 @@
       <h1 id="titre-resultats" tabindex="-1"></h1>
       <p class="resume-ligne"><span id="resume" class="meta"></span> <a class="lien-methode" href="methode.html">Sources et méthode</a></p>
 
+      <!-- Fiche de voyage : l'adresse de la page décrit tout le voyage affiché (villes, date,
+           mode choisi par segment), on peut donc la partager ; l'impression donne une fiche. -->
+      <div class="actions-fiche">
+        <button type="button" id="copier-lien" class="bouton bouton-secondaire">Copier le lien</button>
+        <button type="button" id="imprimer" class="bouton bouton-secondaire">Imprimer ou enregistrer en PDF</button>
+        <!-- Confirmation de la copie, lue par les lecteurs d'écran. -->
+        <p id="etat-lien" class="meta" role="status"></p>
+        <!-- Secours, si le navigateur refuse la copie automatique : le lien, à copier soi-même. -->
+        <div id="lien-a-copier" class="lien-a-copier" hidden>
+          <label for="lien-voyage">Lien de ce voyage</label>
+          <input id="lien-voyage" type="text" readonly>
+        </div>
+      </div>
+      <!-- Rempli par app.js quand le lien ouvert demandait un mode qui n'est pas proposé. -->
+      <div id="avis-lien" class="avis" role="status" hidden></div>
+
       <!-- Les segments du voyage en toutes lettres, pour les lecteurs d'écran : c'est l'équivalent
            de la carte. Non affiché ici ; la même liste est visible dans la carte agrandie. -->
       <div class="visuellement-cache">
@@ -134,6 +151,9 @@
               <p>Choisissez un mode pour chaque segment, plus haut, ou partez d'un de ces trois voyages :</p>
               <div id="raccourcis" class="raccourcis" role="group" aria-label="Voyages proposés"></div>
               <dl id="totaux" class="valeurs totaux"></dl>
+              <!-- Écart avec le voyage le plus émetteur : phrase calculée par le serveur. -->
+              <p id="ecart-voyage" class="comparaison" hidden></p>
+              <p id="ecart-reference" class="meta" hidden></p>
               <h3>Modes choisis</h3>
               <ul id="recap-voyage" class="liste"></ul>
               <p class="meta">Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre. La durée compte en plus une attente entre deux segments.</p>
@@ -207,6 +227,10 @@
         <p class="meta">Fond de carte : Natural Earth (domaine public). Tracés : OpenRouteService et Transitous, d'après les données © les contributeurs d'OpenStreetMap. Affichage : Leaflet. <a href="methode.html#sources">Sources et licences</a></p>
       </dialog>
     </section>
+
+    <!-- Fiche de voyage : visible seulement à l'impression (style.css, « @media print »),
+         remplie par app.js. À l'écran, elle n'est ni affichée ni lue. -->
+    <section id="fiche" class="fiche" aria-labelledby="titre-fiche"></section>
 
     <section id="reperes" aria-labelledby="titre-reperes">
       <h2 id="titre-reperes" class="surtitre">Un choix, trois repères</h2>

@@ -11,7 +11,8 @@ Puis, dans un navigateur :
 - /comparer renvoie, pour chaque segment du voyage, les options en JSON ; ou la liste
   des villes homonymes à départager (la position choisie revient alors dans
   depart_point, etape1_point... ou arrivee_point). Un voyage avec étapes s'écrit
-  ?depart=Paris&etape1=Barcelone&arrivee=Madrid&date=2026-12-01 ;
+  ?depart=Paris&etape1=Barcelone&arrivee=Madrid&date=2026-12-01 ; mode1=train&mode2=bus
+  (facultatif) dit quel mode est choisi pour chaque segment, comme dans un lien partagé ;
 - /lieux?texte=Bre renvoie les villes proposées pendant la frappe ;
 - /reference renvoie les facteurs, seuils et barèmes (pour la page « Méthode et limites ») ;
 - toute autre adresse sert les fichiers du dossier frontend/ (index.html, style.css, app.js).
@@ -96,8 +97,11 @@ def repondre_a_comparer(parametres, cles):
     ]
     if any(len(etape["nom"] or "") > LONGUEUR_MAXIMUM for etape in etapes):
         return 400, {"erreur": f"Un nom de ville ne peut pas dépasser {LONGUEUR_MAXIMUM} caractères."}
+    # Mode voulu pour chaque segment (mode1 à mode6), tel que l'écrit un lien partagé.
+    # Facultatif : sans lui, le voyage sélectionné est le moins émetteur.
+    modes_demandes = [(parametres.get(f"mode{numero}") or "").strip() or None for numero in range(1, len(etapes))]
     try:
-        return 200, comparer_voyage(etapes, parametres.get("date"), cles)
+        return 200, comparer_voyage(etapes, parametres.get("date"), cles, modes_demandes)
     except ErreurDemande as erreur:
         return erreur.code, {"erreur": str(erreur)}
     except Exception:

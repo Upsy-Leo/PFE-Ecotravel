@@ -66,7 +66,7 @@ class ErreurDemande(Exception):
         self.code = code
 
 
-def comparer_voyage(etapes, date, cles):
+def comparer_voyage(etapes, date, cles, modes_demandes=None):
     """Compare les modes de transport sur chaque segment d'un voyage.
 
     etapes  les lieux du voyage, dans l'ordre : au moins le départ et l'arrivée, au plus
@@ -76,6 +76,9 @@ def comparer_voyage(etapes, date, cles):
             - « point » est la position « longitude,latitude » quand l'utilisateur a
               choisi la ville dans une liste : elle évite toute ambiguïté et un géocodage.
     date    jour du voyage, au format « 2026-12-01 »
+    modes_demandes  facultatif : le mode voulu pour chaque segment (["train", "bus"]),
+            tel qu'un lien partagé le décrit. Il ne change aucun calcul des options :
+            il sert au voyage sélectionné (« selection » : total et phrase d'écart).
 
     Renvoie un dictionnaire avec un élément par segment (ses options, ses modes sans
     option), les totaux des trois raccourcis et les réglages utiles à l'affichage.
@@ -130,6 +133,12 @@ def comparer_voyage(etapes, date, cles):
         # Totaux des trois raccourcis (meilleure option de chaque segment). None si un
         # segment n'a aucune option.
         "raccourcis": voyage.calculer_raccourcis(segments),
+        # Voyage le plus émetteur (l'option la plus émettrice de chaque segment) : point de
+        # comparaison du voyage sélectionné. None si un segment n'a aucune option.
+        "plus_emetteur": voyage.calculer_plus_emetteur(segments),
+        # Voyage sélectionné : les modes demandés (ou, à défaut, les moins émetteurs), leur
+        # total, la phrase d'écart, et les modes demandés qui ne sont pas proposés.
+        "selection": voyage.decrire_selection(segments, modes_demandes),
         "attente_entre_segments_min": voyage.charger_attente_min(),
         # Échelle A à E (lettre, libellé, seuil) et budget annuel, pour la légende de la page.
         "niveaux": charger_niveaux(),

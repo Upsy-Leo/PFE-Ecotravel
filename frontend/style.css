@@ -189,6 +189,24 @@ main > section, main > form { margin-bottom: 2rem; }
 #resultats h2 { font-size: 1.125rem; line-height: 1.35; }
 .resume-ligne { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; }
 .lien-methode { display: inline-block; min-height: 1.5rem; line-height: 1.5rem; font-size: 0.875rem; }
+/* Fiche de voyage : « Copier le lien » et « Imprimer », puis la confirmation. */
+.actions-fiche { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0.25rem 0 1rem; }
+.actions-fiche .meta { margin: 0; flex: 1 1 14rem; font-weight: 700; color: var(--foret); }
+.lien-a-copier { flex: 1 1 100%; }
+.lien-a-copier label { display: block; font-size: 0.875rem; color: var(--gris-chaud); margin-bottom: 0.25rem; }
+.lien-a-copier input {
+  width: 100%; min-height: 3rem; padding: 0.6rem 0.9rem; font: inherit; color: var(--foret);
+  background: var(--blanc); border: 1px solid var(--bord-champ); border-radius: var(--rayon-champ);
+}
+/* Avis (un mode du lien n'est pas proposé) : encadré et écrit, pas seulement coloré. */
+.avis {
+  background: var(--vert-pale); border: 2px solid var(--foret); border-radius: var(--rayon-champ);
+  padding: 0.75rem 1rem; margin-bottom: 1rem; font-weight: 700; color: var(--foret);
+}
+.avis p { margin: 0; }
+.avis p + p { margin-top: 0.5rem; }
+/* La fiche imprimable n'existe qu'à l'impression (voir « @media print », en fin de fichier). */
+.fiche { display: none; }
 .resultats-grille { display: grid; gap: 1.5rem; }
 .resultats-principal { min-width: 0; }
 
@@ -477,4 +495,44 @@ tbody th { color: var(--foret); }
   .carte-vignette-outils button:hover, #carte-agrandir:hover { background: var(--lime); }
   #carte-agrandir { position: absolute; z-index: 1; top: 0.25rem; right: 0.25rem; }
   .voir-carte { display: none; }
+}
+
+/* --- Impression : la fiche de voyage ---
+   À l'impression, la page laisse la place à la fiche (#fiche, remplie par app.js) : ni
+   formulaire, ni carte, ni bouton. Tout y est en noir sur blanc ; les niveaux sont écrits
+   en lettres et en mots, donc lisibles sans couleur. */
+@media print {
+  @page { margin: 1.5cm; }
+  body { background: #FFFFFF; color: #000000; font-size: 10.5pt; }
+  .evitement, .entete, .pied, main > *:not(#fiche) { display: none !important; }
+  .largeur { max-width: none; padding: 0; }
+  .fiche { display: block; margin: 0; }
+  .fiche, .fiche * { color: #000000 !important; box-shadow: none !important; }
+  .fiche h2 { font-size: 16pt; margin-bottom: 0.25rem; }
+  .fiche h3 { font-size: 12pt; margin: 1rem 0 0.4rem; border-bottom: 1px solid #000000; break-after: avoid; }
+  .fiche h4 { font-size: 11pt; margin: 0 0 0.4rem; break-after: avoid; }
+  .fiche p, .fiche li { margin-bottom: 0.3rem; }
+  .fiche-tableau { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
+  .fiche-tableau caption { text-align: left; font-weight: 800; margin-bottom: 0.3rem; }
+  .fiche-tableau th, .fiche-tableau td { border: 1px solid #000000; padding: 0.3rem 0.45rem; text-align: left; vertical-align: top; }
+  .fiche-tableau thead th { border-bottom-width: 2px; }
+  .fiche-note { font-size: 9.5pt; }
+  .fiche-totaux, .fiche-sources { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; margin: 0.4rem 0; }
+  .fiche-totaux dt, .fiche-sources dt { font-weight: 800; }
+  .fiche-totaux dd, .fiche-sources dd { margin: 0; }
+  .fiche-sources { font-size: 9.5pt; border-top: 1px solid #000000; padding-top: 0.4rem; }
+  .fiche-ecart { font-weight: 800; }
+  .fiche-detail { border: 1px solid #000000; padding: 0.6rem 0.75rem; margin-bottom: 0.6rem; break-inside: avoid; }
+  .fiche-lien { font-size: 9pt; overflow-wrap: anywhere; }
+  .fiche a { text-decoration: underline; font-weight: 500; }
+  /* Lettre du niveau : un cadre et la lettre, sans aplat de couleur (illisible en noir et blanc). */
+  .fiche .lettre, .fiche .lettre.inactif { background: none; border: 1px solid #000000; }
+  /* Petite échelle A à E : le niveau de l'option a un cadre épais, les autres un cadre fin. */
+  .fiche .lettre.mini { border-width: 3px; }
+  .fiche .lettre.mini.inactif { border-width: 1px; font-weight: 500; }
+  .fiche .remarque { background: none; border: 1px solid #000000; border-left-width: 4px; border-radius: 0; }
+  .fiche .budget-barre { border-color: #000000; background: none; }
+  .fiche .budget-remplissage { background: #000000; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .fiche .chiffre { font-size: 14pt; }
+  .fiche .co2-grand .lettre { width: 2.5rem; height: 2.5rem; font-size: 1.25rem; }
 }

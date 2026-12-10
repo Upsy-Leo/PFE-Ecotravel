@@ -289,6 +289,19 @@ Faiblesses connues de la 4a :
 - « mesuré » pour la durée du train veut dire « tirée des horaires », pas chronométrée ;
 - les noms de gares sont ceux de la source, parfois en capitales.
 
+## Fiche de voyage (étape A, 10 décembre 2026)
+
+Première de trois étapes (A fiche de voyage, **faite** ; B nombre de voyageurs et C page « Pour les professionnels », **pas commencées** : une étape à la fois, sur validation de l'utilisateur).
+
+- **Lien partageable** : après une recherche, `app.js` réécrit l'adresse de la page (`history.replaceState`) avec les villes, leur position (`_point`), la date et, pour un voyage à étapes, `mode1` à `mode6` (le mode choisi par segment). Rien d'autre : aucune donnée personnelle. Un trajet simple n'a pas de mode choisi, donc pas de `mode1`.
+- **`/comparer` accepte `mode1` à `mode6`** (facultatifs) et renvoie deux clés de plus : `plus_emetteur` (total du voyage fait de l'option la plus émettrice de chaque segment) et `selection` (`modes`, `modes_refuses`, `total`, `ecart`). Sans mode demandé, la sélection est le voyage le moins émetteur. Un mode demandé qui n'est pas proposé : le défaut est gardé et `modes_refuses` porte une phrase, affichée en tête des résultats (`#avis-lien`). Un identifiant inconnu n'est jamais recopié dans la phrase.
+- **Phrase d'écart** (`voyage.phrase_d_ecart`, mêmes seuils que `reperes.py`) : le voyage sélectionné est comparé au plus émetteur ; le plus émetteur au moins émetteur ; 0 kg donne « N'émet pas de CO₂ à l'usage. » ; face à un voyage à 0 kg, pas de rapport calculé ; `None` si une seule combinaison existe. **Calculée par le serveur seulement** : quand l'utilisateur change de mode, la page redemande `/comparer` avec les modes (réponse depuis le cache, environ 0,6 s mesuré en local) et garde les phrases déjà reçues. Le total, lui, reste recalculé dans la page.
+- **« Copier le lien »** : `navigator.clipboard`, confirmation dans `#etat-lien` (`role="status"`). Si le navigateur refuse (site ouvert sans HTTPS ailleurs que sur `localhost`), le lien s'affiche dans un champ étiqueté, sélectionné.
+- **Fiche imprimable** : bouton « Imprimer ou enregistrer en PDF » (`window.print()`). La fiche est un bloc à part, `#fiche`, rempli par `construireFiche` et montré seulement par `@media print` (tout le reste est masqué). Contenu : itinéraire, tableau (une ligne par segment avec le mode choisi ; **pour un trajet simple, une ligne par option**, faute de mode choisi), totaux et niveau, phrase d'écart, détail déplié de chaque ligne, **source de chaque valeur en toutes lettres** (la règle de fiabilité n° 1 y est donc tenue), date des facteurs, mises en garde, date d'édition, lien. Noir sur blanc, niveaux en lettre et en mots.
+- Vérifié le 10 décembre 2026 dans Edge piloté par programme : lien rouvert (modes rétablis), mode refusé, copie et copie refusée, PDF produit, rendu « impression » en couleurs et en niveaux de gris, 320, 768 et 1 280 px, axe 4.14 sans violation. Captures dans `diagnostic/captures/fiche/`.
+
+Faiblesses connues : un lien dont la date est passée rouvre le formulaire en erreur (« Cette date est déjà passée ») ; le lien ne fige aucune valeur (les sources sont réinterrogées) ; la fiche d'un trajet simple déplie toutes les options et fait plusieurs pages (nombre de pages non compté de façon fiable) ; l'impression n'a été vue que par le rendu d'Edge, pas sur papier ; sans réponse du serveur au changement de mode, la phrase d'écart disparaît sans message.
+
 ## Marche et vélo (chantier 3b, décisions du 9 décembre 2026)
 
 Pour des voyageurs au long cours : randonnée, voyage à vélo sur plusieurs jours. Réglages dans `backend/donnees/disponibilites.json` (`marche_et_velo`), **tous « à valider »**. Fonction : `ors.option_marche_ou_velo`.

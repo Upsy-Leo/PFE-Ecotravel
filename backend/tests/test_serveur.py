@@ -103,6 +103,17 @@ class TestServeur(unittest.TestCase):
                 self.assertNotRegex(html, r"<style|\sstyle=")
                 self.assertNotRegex(html, r"(src|href)=\"(https?:)?//")
 
+    def test_fiche_de_voyage_lien_et_impression(self):
+        # Étape A : boutons « Copier le lien » et « Imprimer », confirmation lue par les lecteurs
+        # d'écran, fiche réservée à l'impression, et aucune phrase d'écart écrite dans la page.
+        html = (serveur.DOSSIER_FRONTEND / "index.html").read_text(encoding="utf-8")
+        for morceau in ('id="copier-lien"', 'id="imprimer"', 'id="etat-lien" class="meta" role="status"', 'id="fiche"', 'for="lien-voyage"'):
+            self.assertIn(morceau, html)
+        style = (serveur.DOSSIER_FRONTEND / "style.css").read_text(encoding="utf-8")
+        self.assertIn("@media print", style)
+        script = (serveur.DOSSIER_FRONTEND / "app.js").read_text(encoding="utf-8")
+        self.assertNotIn("fois moins", script)  # la phrase d'écart vient du serveur (voyage.py)
+
     def test_le_journal_n_ecrit_pas_l_adresse_du_visiteur(self):
         with mock.patch("sys.stderr", new=io.StringIO()) as journal:
             self.demander("/reference")

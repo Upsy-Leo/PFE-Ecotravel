@@ -131,6 +131,110 @@ class TestRaccourcis(unittest.TestCase):
         self.assertIsNone(voyage.calculer_raccourcis([SEGMENTS[0], {"options": []}], attente_min=60))
 
 
+def total_de(co2_kg, modes=("train", "bus")):
+    """Un total réduit à ce que lit la phrase d'écart."""
+    return {"co2_kg": co2_kg, "modes": list(modes)}
+
+
+class TestEcartAvecLePlusEmetteur(unittest.TestCase):
+    PLUS = total_de(150.0, ("avion", "voiture"))
+    MOINS = total_de(21.0)
+
+    def phrase(self, co2_kg, plus=None, moins=None):
+        return voyage.phrase_d_ecart(total_de(co2_kg), plus or self.PLUS, moins or self.MOINS)
+
+    def test_voyage_le_plus_emetteur_la_pire_option_de_chaque_segment(self):
+        plus = voyage.calculer_plus_emetteur(SEGMENTS, attente_min=60)
+        self.assertEqual(plus["modes"], ["avion", "voiture"])
+        self.assertAlmostEqual(plus["co2_kg"], 150.0)
+        self.assertEqual(plus["duree_min"], 300 + 360 + 60)
+        # Aucune combinaison n'émet davantage (ici 2 × 2).
+        tous = [voyage.totaliser([a, b], attente_min=60, budget=None) for a in SEGMENTS[0]["options"] for b in SEGMENTS[1]["options"]]
+        self.assertAlmostEqual(plus["co2_kg"], max(total["co2_kg"] for total in tous))
+        self.assertIsNone(voyage.calculer_plus_emetteur([SEGMENTS[0], {"options": []}], attente_min=60))
+
+    def test_n_fois_moins_a_partir_du_double(self):
+        self.assertEqual(self.phrase(21.0), "Émet 7,1 fois moins de CO₂ que le voyage le plus émetteur (l'avion, puis la voiture).")
+        self.assertEqual(self.phrase(75.0), "Émet 2 fois moins de CO₂ que le voyage le plus émetteur (l'avion, puis la voiture).")
+
+    def test_pourcentage_en_dessous_du_double(self):
+        self.assertEqual(self.phrase(100.0), "Émet 33 % de CO₂ en moins que le voyage le plus émetteur (l'avion, puis la voiture).")
+
+    def test_a_peu_pres_autant_sous_5_pour_cent(self):
+        self.assertEqual(self.phrase(145.0), "Émet à peu près autant de CO₂ que le voyage le plus émetteur (l'avion, puis la voiture).")
+
+    def test_le_plus_emetteur_est_compare_au_moins_emetteur(self):
+        self.assertEqual(self.phrase(150.0),
+                         "Voyage le plus émetteur parmi les modes proposés : 7,1 fois plus de CO₂ que le voyage le moins émetteur (le train, puis le car).")
+        self.assertEqual(self.phrase(150.0, moins=total_de(100.0)),
+                         "Voyage le plus émetteur parmi les modes proposés : 50 % de CO₂ en plus que le voyage le moins émetteur (le train, puis le car).")
+        self.assertEqual(self.phrase(150.0, moins=total_de(146.0)),
+                         "Émet à peu près autant de CO₂ que le voyage le moins émetteur (le train, puis le car).")
+
+    def test_voyage_a_zero_kg_regle_des_emissions_nulles(self):
+        # Marche ou vélo sur tous les segments : pas de rapport avec zéro.
+        self.assertEqual(self.phrase(0.0, moins=total_de(0.0, ("velo", "velo"))), "N'émet pas de CO₂ à l'usage.")
+
+    def test_le_plus_emetteur_face_a_un_voyage_a_zero_kg(self):
+        # On ne divise pas par zéro : la phrase dit seulement que l'autre voyage n'émet rien.
+        self.assertEqual(self.phrase(150.0, moins=total_de(0.0, ("velo", "marche"))),
+                         "Voyage le plus émetteur parmi les modes proposés ; le voyage le moins émetteur (le vélo, puis la marche) n'émet pas de CO₂ à l'usage.")
+
+    def test_une_seule_combinaison_rien_a_comparer(self):
+        self.assertIsNone(self.phrase(150.0, moins=total_de(150.0, ("avion", "voiture"))))
+
+    def test_la_phrase_ne_recommande_rien(self):
+        for co2_kg in (0.0, 21.0, 100.0, 145.0, 150.0):
+            phrase = self.phrase(co2_kg) or ""
+            for mot in ("préfér", "choisi", "conseil", "recommand", "mieux", "devriez"):
+                self.assertNotIn(mot, phrase.lower())
+
+
+class TestSelection(unittest.TestCase):
+    def test_sans_demande_le_moins_emetteur(self):
+        selection = voyage.decrire_selection(SEGMENTS, attente_min=60)
+        self.assertEqual(selection["modes"], ["train", "bus"])
+        self.assertEqual(selection["modes_refuses"], [])
+        self.assertAlmostEqual(selection["total"]["co2_kg"], 21.0)
+        self.assertIn("7,1 fois moins", selection["ecart"])
+
+    def test_modes_demandes_retablis(self):
+        selection = voyage.decrire_selection(SEGMENTS, ["avion", "bus"], attente_min=60)
+        self.assertEqual(selection["modes"], ["avion", "bus"])
+        self.assertAlmostEqual(selection["total"]["co2_kg"], 100.0)
+        self.assertEqual(selection["ecart"], "Émet 33 % de CO₂ en moins que le voyage le plus émetteur (l'avion, puis la voiture).")
+
+    def test_mode_qui_n_est_plus_propose_on_le_dit_et_on_garde_le_defaut(self):
+        segments = [{**SEGMENTS[0], "depart": {"ville": "Paris"}, "arrivee": {"ville": "Lyon"}}, SEGMENTS[1]]
+        selection = voyage.decrire_selection(segments, ["voiture", "voiture"], attente_min=60)
+        self.assertEqual(selection["modes"], ["train", "voiture"])  # le segment 2 garde le mode demandé
+        self.assertEqual(selection["modes_refuses"], [
+            "Le lien demandait la voiture pour Paris → Lyon : ce mode n'est pas proposé pour ce segment. "
+            "Le choix par défaut (le train) est gardé."])
+
+    def test_mode_inconnu_jamais_recopie_dans_la_phrase(self):
+        selection = voyage.decrire_selection(SEGMENTS, ["<script>", None], attente_min=60)
+        self.assertEqual(selection["modes"], ["train", "bus"])
+        self.assertIn("un mode inconnu", selection["modes_refuses"][0])
+        self.assertNotIn("script", selection["modes_refuses"][0])
+
+    def test_liste_trop_courte_ou_trop_longue(self):
+        self.assertEqual(voyage.decrire_selection(SEGMENTS, ["avion"], attente_min=60)["modes"], ["avion", "bus"])
+        self.assertEqual(voyage.decrire_selection(SEGMENTS, ["avion", "bus", "train"], attente_min=60)["modes"], ["avion", "bus"])
+
+    def test_voyage_entier_a_velo_phrase_des_emissions_nulles(self):
+        velo = option("velo", 500, 1800, 0, 0, 0.0, [0.0, 0.0])
+        segments = [{"options": [TRAIN_1, velo]}, {"options": [BUS_2, velo]}]
+        selection = voyage.decrire_selection(segments, ["velo", "velo"], attente_min=60)
+        self.assertEqual(selection["total"]["co2_kg"], 0.0)
+        self.assertEqual(selection["ecart"], "N'émet pas de CO₂ à l'usage.")
+        # Et le voyage le plus émetteur, face à lui, ne donne pas de division par zéro.
+        self.assertIn("n'émet pas de CO₂ à l'usage", voyage.decrire_selection(segments, ["train", "bus"], attente_min=60)["ecart"])
+
+    def test_segment_sans_option_pas_de_selection(self):
+        self.assertIsNone(voyage.decrire_selection([SEGMENTS[0], {"options": []}], attente_min=60))
+
+
 class TestComparerVoyage(TestAdaptateur):
     def test_deux_segments(self):
         self.simuler_sources(fausses_sources)
@@ -229,6 +333,36 @@ class TestRouteVoyage(TestAdaptateur):
         code, reponse = serveur.repondre_a_comparer(demande, CLES)
         self.assertEqual(code, 200)
         self.assertEqual([lieu["ville"] for lieu in reponse["etapes"]], ["Paris", "Lyon", "Marseille"])
+
+    def test_modes_du_lien_partage(self):
+        faux_appel = self.simuler_sources(fausses_sources)
+        etape = {"etape1": "Lyon, Rhône, France", "etape1_point": "4.8357,45.764"}
+        code, reponse = serveur.repondre_a_comparer(self.demande(**etape), CLES)
+        self.assertEqual(reponse["selection"]["modes"], ["train", "train"])  # sans demande : le moins émetteur
+        self.assertEqual(reponse["plus_emetteur"]["modes"], ["avion", "voiture"])
+        appels = faux_appel.call_count
+
+        code, reponse = serveur.repondre_a_comparer(self.demande(**etape, mode1="bus", mode2="voiture"), CLES)
+        self.assertEqual(code, 200)
+        selection = reponse["selection"]
+        self.assertEqual((selection["modes"], selection["modes_refuses"]), (["bus", "voiture"], []))
+        attendu = sum(next(o for o in segment["options"] if o["mode"] == mode)["co2_kg"]
+                      for segment, mode in zip(reponse["segments"], ["bus", "voiture"]))
+        self.assertAlmostEqual(selection["total"]["co2_kg"], attendu)
+        self.assertIn("le voyage le plus émetteur (l'avion, puis la voiture)", selection["ecart"])
+        # Changer de mode ne réinterroge aucune source : tout vient du cache.
+        self.assertEqual(faux_appel.call_count, appels)
+
+    def test_mode_du_lien_qui_n_est_pas_propose(self):
+        self.simuler_sources(fausses_sources)
+        etape = {"etape1": "Lyon, Rhône, France", "etape1_point": "4.8357,45.764"}
+        # Lyon–Marseille : pas d'avion (moins de 300 km). Le lien le demandait.
+        code, reponse = serveur.repondre_a_comparer(self.demande(**etape, mode1="avion", mode2="avion"), CLES)
+        self.assertEqual(code, 200)
+        self.assertEqual(reponse["selection"]["modes"], ["avion", "train"])
+        self.assertEqual(reponse["selection"]["modes_refuses"], [
+            "Le lien demandait l'avion pour Lyon → Marseille : ce mode n'est pas proposé pour ce segment. "
+            "Le choix par défaut (le train) est gardé."])
 
     def test_homonyme_la_question_porte_le_nom_du_champ(self):
         self.simuler_sources(fausses_sources)

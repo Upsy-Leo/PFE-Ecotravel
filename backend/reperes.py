@@ -61,7 +61,7 @@ def libelle_du_niveau(lettre, niveaux=None, co2_kg=None):
     raise ValueError(f"Niveau inconnu : « {lettre} ».")
 
 
-def _ecrire_nombre(valeur):
+def ecrire_nombre(valeur):
     """Écrit un nombre à la française : 5.6 -> « 5,6 », 88.3 -> « 88 », 3.0 -> « 3 »."""
     arrondi = round(valeur) if valeur >= 10 else round(valeur, 1)
     if arrondi == int(arrondi):
@@ -96,16 +96,16 @@ def phrase_de_comparaison(option, options):
         if rapport < ECART_NEGLIGEABLE:
             return f"Émet à peu près autant de CO₂ que {reference} sur ce trajet."
         if rapport < SEUIL_EN_FOIS:
-            return f"Option la plus émettrice : {_ecrire_nombre((rapport - 1) * 100)} % de CO₂ en plus que {reference} sur ce trajet."
-        return f"Option la plus émettrice : {_ecrire_nombre(rapport)} fois plus de CO₂ que {reference} sur ce trajet."
+            return f"Option la plus émettrice : {ecrire_nombre((rapport - 1) * 100)} % de CO₂ en plus que {reference} sur ce trajet."
+        return f"Option la plus émettrice : {ecrire_nombre(rapport)} fois plus de CO₂ que {reference} sur ce trajet."
 
     reference = modes.article(plus_emettrice["mode"])
     rapport = plus_emettrice["co2_kg"] / option["co2_kg"]
     if rapport < ECART_NEGLIGEABLE:
         return f"Émet à peu près autant de CO₂ que {reference} sur ce trajet."
     if rapport < SEUIL_EN_FOIS:
-        return f"Émet {_ecrire_nombre((1 - 1 / rapport) * 100)} % de CO₂ en moins que {reference} sur ce trajet."
-    return f"Émet {_ecrire_nombre(rapport)} fois moins de CO₂ que {reference} sur ce trajet."
+        return f"Émet {ecrire_nombre((1 - 1 / rapport) * 100)} % de CO₂ en moins que {reference} sur ce trajet."
+    return f"Émet {ecrire_nombre(rapport)} fois moins de CO₂ que {reference} sur ce trajet."
 
 
 def phrase_de_classement(rang, nombre):

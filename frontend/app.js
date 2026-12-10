@@ -4,6 +4,11 @@
 // (et etape1=…, etape2=… s'il y a des étapes). Au chargement, si ces paramètres sont
 // dans l'adresse, on lance la comparaison.
 //
+// L'adresse de la page décrit tout le voyage affiché : après la recherche, elle est
+// complétée par la position de chaque ville (depart_point…) et par le mode choisi pour
+// chaque segment (mode1, mode2…). C'est le lien partageable : l'ouvrir relance la
+// recherche et rétablit les modes. Elle ne contient aucune donnée personnelle.
+//
 // Un voyage est une suite de segments : Paris → Barcelone → Madrid en compte deux.
 // Pour chaque segment, le serveur renvoie les options ; l'utilisateur en choisit une
 // par segment et la page additionne le prix, la durée et le CO₂.
@@ -884,6 +889,9 @@ function afficherTotal(reponse) {
     `Total du voyage : ${ecrirePrix(total.prix_min, total.prix_max, "euros").toLowerCase()}, ${ecrireDuree(total.duree_min)}, ${total.co2_kg === 0 ? "aucune émission à l'usage" : `${ecrireKg(total.co2_kg)} de CO₂e`}, niveau ${total.niveau}.`;
   // La carte du voyage retrace le mode choisi pour chaque segment.
   carteDuVoyage.mettreAJour();
+  // L'adresse de la page suit le choix : c'est le lien partageable. Puis la phrase d'écart.
+  mettreAJourAdresse(reponse);
+  afficherEcart(reponse);
 }
 
 // Coche, dans chaque segment, le mode d'un raccourci (ou d'une liste de modes), puis met le total à jour.
@@ -918,9 +926,232 @@ function afficherVoyage(reponse) {
     bouton.addEventListener("click", () => appliquerModes(reponse.raccourcis[nom].modes, reponse));
     return bouton;
   }));
-  // Au départ, le voyage le moins émetteur est présélectionné.
-  appliquerModes(reponse.raccourcis.moins_emetteur.modes, reponse);
+  // Au départ : les modes du lien ouvert, s'il en donnait ; sinon le voyage le moins
+  // émetteur. C'est le serveur qui tranche (« selection »), et qui dit quels modes du
+  // lien ne sont pas proposés.
+  ecartsConnus.set(reponse.selection.modes.join(), reponse.selection.ecart);
+  appliquerModes(reponse.selection.modes, reponse);
 }
+
+// Si le lien ouvert demandait un mode qui n'est pas proposé pour un segment, on le dit
+// clairement, au-dessus des résultats. Les phrases viennent du serveur.
+function afficherAvisDuLien(reponse) {
+  const avis = document.getElementById("avis-lien");
+  const refus = (reponse.selection && reponse.segments.length > 1 && reponse.selection.modes_refuses) || [];
+  avis.replaceChildren(...refus.map((texte) => creer("p", "", texte)));
+  avis.hidden = refus.length === 0;
+}
+
+// --- Lien partageable ---
+
+// Les paramètres qui décrivent entièrement le voyage affiché : villes (nom complet et
+// position), date, et le mode choisi pour chaque segment d'un voyage à étapes.
+function adresseDuVoyage(reponse) {
+  const adresse = new URLSearchParams();
+  const dernier = reponse.etapes.length - 1;
+  reponse.etapes.forEach((lieu, rang) => {
+    const nom = rang === 0 ? "depart" : rang === dernier ? "arrivee" : `etape${rang}`;
+    adresse.set(nom, lieu.nom);
+    adresse.set(`${nom}_point`, `${lieu.lon},${lieu.lat}`);
+  });
+  adresse.set("date", reponse.date);
+  if (reponse.segments.length > 1 && reponse.raccourcis !== null) {
+    modesChoisis(reponse).forEach((mode, rang) => { if (mode) adresse.set(`mode${rang + 1}`, mode); });
+  }
+  return adresse;
+}
+
+// Écrit ces paramètres dans la barre d'adresse, sans recharger la page.
+function mettreAJourAdresse(reponse) {
+  history.replaceState(null, "", `${window.location.pathname}?${adresseDuVoyage(reponse)}`);
+  // Le lien affiché en secours (copie refusée) suit, s'il est ouvert.
+  document.getElementById("lien-voyage").value = window.location.href;
+}
+
+const etatLien = document.getElementById("etat-lien");
+
+document.getElementById("copier-lien").addEventListener("click", async () => {
+  const lien = window.location.href;
+  const secours = document.getElementById("lien-a-copier");
+  etatLien.textContent = ""; // vidé d'abord : un second clic est annoncé lui aussi
+  try {
+    await navigator.clipboard.writeText(lien);
+    secours.hidden = true;
+    etatLien.textContent = "Lien copié : il rouvre ce voyage, avec les modes choisis.";
+  } catch (erreur) {
+    // Copie refusée ou impossible (site ouvert sans connexion sécurisée, par exemple) :
+    // on montre le lien, déjà sélectionné, pour le copier à la main.
+    const champ = document.getElementById("lien-voyage");
+    champ.value = lien;
+    secours.hidden = false;
+    champ.focus();
+    champ.select();
+    etatLien.textContent = "La copie automatique n'a pas fonctionné : le lien est affiché et sélectionné, copiez-le avec Ctrl+C.";
+  }
+});
+
+// --- Écart avec le voyage le plus émetteur ---
+// La phrase est calculée par le serveur (backend/voyage.py), pas ici. Celle de la
+// sélection de départ arrive avec les résultats ; quand on change de mode, on la
+// redemande à /comparer, qui répond depuis son cache sans réinterroger les sources.
+const ecartsConnus = new Map(); // "train,bus" -> phrase (ou null s'il n'y a rien à comparer)
+let demandeDEcart = 0;
+
+function ecrireEcart(reponse, phrase) {
+  const zone = document.getElementById("ecart-voyage");
+  const reference = document.getElementById("ecart-reference");
+  zone.textContent = phrase || "";
+  zone.hidden = !phrase;
+  // Le voyage de comparaison, en clair : ses modes et son total.
+  const plus = reponse.plus_emetteur;
+  reference.hidden = !phrase || !plus || plus.co2_kg === 0;
+  if (!reference.hidden) {
+    reference.textContent = `Voyage le plus émetteur parmi les modes proposés : ${plus.modes.map((mode) => MODES[mode].article).join(", puis ")}, ${ecrireKg(plus.co2_kg)} de CO₂e. C'est un constat, pas un conseil.`;
+  }
+  construireFiche(reponse);
+}
+
+async function afficherEcart(reponse) {
+  const cle = modesChoisis(reponse).join();
+  demandeDEcart += 1;
+  const numero = demandeDEcart;
+  if (ecartsConnus.has(cle)) {
+    ecrireEcart(reponse, ecartsConnus.get(cle));
+    return;
+  }
+  ecrireEcart(reponse, null); // pas de phrase périmée pendant l'attente
+  try {
+    const donnees = await (await fetch(`/comparer?${adresseDuVoyage(reponse)}`)).json();
+    if (donnees.selection && donnees.selection.modes.join() === cle) ecartsConnus.set(cle, donnees.selection.ecart);
+  } catch (erreur) {
+    return; // sans réponse, pas de phrase : le total, lui, est déjà affiché
+  }
+  // Les réponses peuvent arriver dans le désordre : seule la dernière demande compte.
+  if (numero === demandeDEcart && ecartsConnus.has(cle)) ecrireEcart(reponse, ecartsConnus.get(cle));
+}
+
+// --- Fiche de voyage imprimable ---
+// La fiche est un bloc à part (#fiche), visible seulement à l'impression. Elle reprend le
+// voyage affiché : l'itinéraire, un tableau (une ligne par segment, avec le mode choisi ;
+// pour un trajet simple, une ligne par option), les totaux, la phrase d'écart, le détail
+// déplié de chaque ligne, les sources en toutes lettres et la date d'édition.
+// Tout y est écrit en mots : elle reste lisible en noir et blanc.
+
+function cellule(balise, texte, portee) {
+  const element = creer(balise, "", texte);
+  if (portee) element.scope = portee;
+  return element;
+}
+
+function construireFiche(reponse) {
+  const fiche = document.getElementById("fiche");
+  const plusieurs = reponse.segments.length > 1;
+  const villes = reponse.etapes.map((lieu) => lieu.ville).join(" → ");
+  const titre = creer("h2", "", `Fiche de voyage : ${villes}`);
+  titre.id = "titre-fiche";
+  const blocs = [titre, creer("p", "", `Voyage du ${ecrireDate(reponse.date)} · 1 personne · aller simple`)];
+
+  // L'itinéraire, avec le nom complet de chaque ville.
+  const itineraire = creer("ol", "liste");
+  reponse.etapes.forEach((lieu) => itineraire.append(creer("li", "", lieu.nom)));
+  blocs.push(creer("h3", "", "Itinéraire"), itineraire);
+
+  // Les lignes du tableau : le mode choisi de chaque segment, ou toutes les options d'un trajet simple.
+  let lignes = [];
+  if (plusieurs && reponse.raccourcis !== null) {
+    const modes = modesChoisis(reponse);
+    lignes = reponse.segments.map((segment, rang) => ({ segment, rang, option: segment.options.find((o) => o.mode === modes[rang]) }));
+  } else if (!plusieurs) {
+    const ordre = [...document.querySelectorAll("#segments .option")].map((carte) => carte.dataset.mode); // l'ordre du tri à l'écran
+    lignes = ordre.map((mode) => ({ segment: reponse.segments[0], rang: 0, option: reponse.segments[0].options.find((o) => o.mode === mode) }));
+  }
+  lignes = lignes.filter((ligne) => ligne.option);
+
+  if (plusieurs && reponse.raccourcis === null) {
+    blocs.push(creer("p", "", "Un des segments n'a aucune option : la fiche de ce voyage ne peut pas être établie."));
+  } else {
+    const tableau = creer("table", "fiche-tableau");
+    tableau.append(creer("caption", "", plusieurs ? "Mode choisi pour chaque segment" : "Options comparées pour ce trajet"));
+    const tete = creer("tr");
+    const colonnes = [...(plusieurs ? ["Segment"] : []), "Mode", "Distance", "Durée", "Prix (fourchette)", "CO₂e", "Niveau CO₂"];
+    colonnes.forEach((nom) => tete.append(cellule("th", nom, "col")));
+    const entete = creer("thead");
+    entete.append(tete);
+    const corps = creer("tbody");
+    for (const { segment, rang, option } of lignes) {
+      const ligne = creer("tr");
+      if (plusieurs) ligne.append(cellule("th", `${rang + 1}. ${segment.depart.ville} → ${segment.arrivee.ville}`, "row"));
+      ligne.append(
+        cellule(plusieurs ? "td" : "th", MODES[option.mode].nom, plusieurs ? null : "row"),
+        cellule("td", `${nombre(option.distance_km)} km`),
+        cellule("td", ecrireDuree(option.duree_min)),
+        cellule("td", ecrirePrix(option.prix_min, option.prix_max)),
+        cellule("td", ecrireCo2(option.co2_kg)),
+        cellule("td", `${option.niveau}, ${(option.reperes || {}).niveau_libelle || ""}`),
+      );
+      corps.append(ligne);
+    }
+    tableau.append(entete, corps);
+    blocs.push(tableau, creer("p", "fiche-note", "Prix indicatifs : ce sont des fourchettes, pas des tarifs à la date demandée. Valeurs par personne, pour un aller simple."));
+  }
+
+  if (plusieurs && lignes.length) {
+    const total = totaliser(lignes.map((ligne) => ligne.option), reponse);
+    const totaux = creer("dl", "fiche-totaux");
+    const ajouter = (nom, valeur) => totaux.append(creer("dt", "", nom), creer("dd", "", valeur));
+    ajouter("Prix total", `${ecrirePrix(total.prix_min, total.prix_max)}${total.prix_min === 0 && total.prix_max === 0 ? "" : " (indicatif, par personne)"}`);
+    ajouter("Durée totale", `${ecrireDuree(total.duree_min)}, dont ${ecrireDuree(total.attente_totale_min)} d'attente entre les segments (estimation)`
+      + (total.jours_d_etape > 0 ? `. Cette durée additionne des temps d'effort à pied ou à vélo, sans les nuits ni les pauses : environ ${nombre(total.jours_d_etape)} jour${total.jours_d_etape > 1 ? "s" : ""} d'étape pour ces segments` : ""));
+    ajouter("CO₂ total par personne", ecrireCo2(total.co2_kg));
+    ajouter("Niveau du voyage", `${total.niveau}, ${total.niveau_libelle} (${nombre(total.intensite_g_pkm, 1)} g par km en moyenne)`);
+    const fourchette = ecrireFourchette(total.incertitude, null);
+    if (fourchette) ajouter("Incertitude", fourchette.replace("Fourchette : ", ""));
+    blocs.push(creer("h3", "", "Total du voyage"), totaux);
+    // La phrase d'écart et le voyage de comparaison, tels qu'ils sont à l'écran.
+    for (const id of ["ecart-voyage", "ecart-reference"]) {
+      const source = document.getElementById(id);
+      if (!source.hidden) blocs.push(creer("p", id === "ecart-voyage" ? "fiche-ecart" : "", source.textContent));
+    }
+  }
+
+  // Le détail déplié de chaque ligne, puis ses sources en toutes lettres.
+  if (lignes.length) blocs.push(creer("h3", "", plusieurs ? "Détail des modes choisis" : "Détail des options"));
+  for (const { segment, rang, option } of lignes) {
+    const trajet = `${segment.depart.ville} → ${segment.arrivee.ville}`;
+    const bloc = creer("div", "fiche-detail");
+    bloc.append(
+      creer("h4", "", plusieurs ? `Segment ${rang + 1} : ${trajet}, ${MODES[option.mode].nom.toLowerCase()}` : MODES[option.mode].nom),
+      construireDetail(option, reponse, { depart: segment.depart.ville, arrivee: segment.arrivee.ville }),
+    );
+    const sources = creer("dl", "fiche-sources");
+    const noms = { distance: "distance", duree: "durée", prix: "prix", co2: "CO₂" };
+    for (const [cle, nom] of Object.entries(noms)) {
+      sources.append(creer("dt", "", `Source : ${nom}`), creer("dd", "", option.source[cle] || "non précisée"));
+    }
+    if (option.co2_indicatif) sources.append(creer("dt", "", "Source : valeur indicative"), creer("dd", "", option.co2_indicatif.source));
+    bloc.append(sources);
+    blocs.push(bloc);
+  }
+
+  // Mentions : facteurs, mises en garde, date d'édition, lien du voyage.
+  const mentions = creer("ul", "liste");
+  if (reponse.facteurs) mentions.append(creer("li", "", `Facteurs d'émission : ${reponse.facteurs.source}, récupérés le ${ecrireJour(reponse.facteurs.date)}.`));
+  (reponse.avertissements || []).forEach((texte) => mentions.append(creer("li", "", texte)));
+  if (plusieurs) mentions.append(creer("li", "", `La durée totale compte ${ecrireDuree(reponse.attente_entre_segments_min)} d'attente entre deux segments (convention à valider).`));
+  mentions.append(creer("li", "", "Démonstrateur réalisé dans le cadre d'un projet de fin d'études : le site ne vend ni ne réserve aucun billet."));
+  blocs.push(
+    creer("h3", "", "À savoir sur ces chiffres"), mentions,
+    creer("p", "fiche-edition", `Fiche éditée le ${ecrireJour(aujourdhui())} sur [NOM].`),
+    creer("p", "fiche-lien", `Lien de ce voyage : ${window.location.href}`),
+  );
+  fiche.replaceChildren(...blocs);
+}
+
+let reponseAffichee = null; // la dernière réponse affichée, pour refaire la fiche juste avant l'impression
+
+document.getElementById("imprimer").addEventListener("click", () => window.print());
+// Juste avant l'impression (bouton ou Ctrl+P) : la fiche est refaite, avec la date du jour.
+window.addEventListener("beforeprint", () => { if (reponseAffichee) construireFiche(reponseAffichee); });
 
 // --- Tri des options ---
 
@@ -938,6 +1169,7 @@ function trierOptions() {
 choixDuTri.addEventListener("change", () => {
   trierOptions();
   carteDuVoyage.mettreAJour(); // trajet simple : la carte trace la première ligne de la liste
+  if (reponseAffichee) construireFiche(reponseAffichee); // la fiche d'un trajet simple suit l'ordre du tri
   // Annonce pour les lecteurs d'écran : l'ordre des cartes vient de changer.
   etat.textContent = `Options triées par : ${choixDuTri.selectedOptions[0].textContent.toLowerCase()}.`;
 });
@@ -1040,7 +1272,14 @@ function afficherResultats(reponse) {
     ...reponse.segments.map((segment, rang) => construireSegment(segment, rang, reponse)),
   );
   trierOptions(); // applique le critère de tri déjà choisi, s'il y en a un
+  reponseAffichee = reponse;
+  ecartsConnus.clear();
+  document.getElementById("etat-lien").textContent = "";
+  document.getElementById("lien-a-copier").hidden = true;
+  mettreAJourAdresse(reponse); // lien partageable : villes, positions, date (les modes suivent dans afficherTotal)
+  construireFiche(reponse);
   afficherVoyage(reponse);
+  afficherAvisDuLien(reponse);
   afficherEchelle(reponse);
   afficherBarre(reponse);
   carteDuVoyage.preparer(reponse); // carte.js : liste des segments, petite carte sur grand écran
@@ -1143,6 +1382,13 @@ if (parametres.has("depart") || parametres.has("arrivee") || parametres.has("dat
   if (verifierFormulaire() === null) {
     // On envoie le formulaire tel qu'il est maintenant : les étapes y sont renumérotées
     // sans trou, même si l'adresse en sautait une.
-    comparer(new URLSearchParams(new FormData(formulaire)).toString());
+    const demande = new URLSearchParams(new FormData(formulaire));
+    // Lien partagé : le mode voulu pour chaque segment (mode1, mode2…) part avec la demande.
+    // Le serveur dit lesquels sont proposés ; un mode qui ne l'est plus est signalé.
+    for (let numero = 1; numero <= ETAPES_MAX + 1; numero += 1) {
+      const mode = (parametres.get(`mode${numero}`) || "").trim();
+      if (mode) demande.set(`mode${numero}`, mode);
+    }
+    comparer(demande.toString());
   }
 }
