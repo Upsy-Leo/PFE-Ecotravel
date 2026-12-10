@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibilité · [NOM]</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="reglages.js"></script>
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+
+  <header class="entete">
+    <div class="largeur entete-ligne">
+      <a class="logo" href="index.html">
+        <svg aria-hidden="true" width="32" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 26V8a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v8"/>
+          <path d="M9 21h20M23 15l6 6-6 6"/>
+        </svg>
+        <span>[NOM]</span>
+      </a>
+      <nav aria-label="Navigation principale">
+        <ul class="menu">
+          <li><a href="index.html">Comparer</a></li>
+          <li><a href="methode.html">Méthode et limites</a></li>
+          <li><a href="pro.html">Pour les professionnels</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="largeur">
+    <div class="texte">
+      <p class="surtitre">Ce qui a été testé, et ce qui ne l'a pas été</p>
+      <h1>Accessibilité</h1>
+      <p class="chapeau">Le site vise le niveau AA des règles internationales d'accessibilité (WCAG 2.2). Cette page dit ce qui a été testé, pas davantage : un contrôle automatique ne trouve qu'une partie des problèmes, et plusieurs essais restent à faire.</p>
+
+      <h2 id="verifie">Ce qui a été vérifié</h2>
+      <p>Dernière vérification : le 10 décembre 2026, dans le navigateur Microsoft Edge piloté par programme, sur un ordinateur.</p>
+      <ul class="liste">
+        <li><strong>Contrôle automatique</strong> avec l'outil axe (version 4.14) sur les états du site : accueil, formulaire en erreur, question « quelle ville ? », ville introuvable, résultats d'un trajet et d'un voyage à étapes (détails ouverts, carte agrandie, plusieurs voyageurs), pages « Méthode et limites », « Pour les professionnels » et celle-ci, bulle de réglages fermée puis ouverte. Aucune erreur signalée.</li>
+        <li><strong>Clavier seul</strong>, avec de vraies touches : une recherche complète, le choix entre deux villes du même nom, le tri, l'ajout d'une étape, le choix d'un mode par segment, la carte, la bulle de réglages et la lecture des pages se font sans souris. Le contour de l'élément actif est toujours visible.</li>
+        <li><strong>Contrastes calculés</strong> : au moins 4,5 pour 1 pour tous les textes (le plus faible : 4,5 pour la lettre A sur son fond vert), 4,4 pour 1 pour le contour des champs, plus de 4,5 pour celui de l'élément actif.</li>
+        <li><strong>La couleur n'est jamais seule</strong> : le niveau CO₂ est une lettre et un mot, une erreur est un texte, un choix actif porte une coche, un mode se reconnaît sur la carte au dessin de son trait et à son pictogramme.</li>
+        <li><strong>Petits écrans</strong> : aucune barre de défilement horizontale à 320 pixels de large. Seuls les tableaux défilent dans leur cadre.</li>
+        <li><strong>Formulaires</strong> : chaque champ a une étiquette visible ; une erreur est écrite sous le champ, et annoncée avec lui.</li>
+        <li><strong>La carte du voyage</strong> n'est jamais nécessaire : une liste donne chaque segment, son mode, sa distance, sa durée et son CO₂. La carte se manie aussi au clavier et avec des boutons.</li>
+        <li><strong>Réglages d'affichage</strong> : chacun, puis tous ensemble, sur les pages du site à 320 et 1 280 pixels de large ; le détail des mesures est plus bas.</li>
+      </ul>
+
+      <h2 id="non-verifie">Ce qui n'a pas été vérifié</h2>
+      <ul class="liste">
+        <li>La lecture avec un lecteur d'écran (NVDA, VoiceOver, TalkBack).</li>
+        <li>L'usage au doigt, sur un vrai téléphone.</li>
+        <li>D'autres navigateurs que Microsoft Edge.</li>
+        <li>Des essais avec des personnes concernées.</li>
+        <li>Les réglages de l'appareil eux-mêmes (contraste élevé, animations réduites) : le site est écrit pour les suivre, mais l'essai n'a été fait qu'en les simulant dans le navigateur.</li>
+      </ul>
+
+      <h2 id="limites">Limites connues</h2>
+      <ul class="liste">
+        <li><strong>Le menu de villes</strong> proposé pendant la frappe est celui du navigateur : il n'est pas restitué de la même façon par tous les lecteurs d'écran. Il n'est jamais obligatoire : on peut taper le nom en entier, et si plusieurs villes le portent, le site pose la question avec des boutons à cocher.</li>
+        <li><strong>Les boutons vert clair</strong> se détachent peu du fond par leur seule couleur (1,2 à 1,3 pour 1) ; c'est leur texte, bien contrasté, qui les signale. Le réglage « Contraste renforcé » leur donne un contour foncé.</li>
+        <li><strong>Le fond de la carte</strong> est une image sans description : les pays n'y sont pas nommés. Ses couleurs ne changent pas avec le contraste renforcé.</li>
+        <li><strong>La bulle de réglages</strong> est le dernier élément atteint au clavier, après le pied de page. Elle ne flotte en bas à droite que sur grand écran ; sur un téléphone, une tablette ou avec un fort zoom, elle est rangée à la fin de la page, pour ne pas passer au-dessus des options.</li>
+        <li><strong>Texte à 200 % sur un écran de téléphone</strong> : tout reste lisible sur une colonne, mais un mot long peut être coupé en deux.</li>
+        <li><strong>La fiche imprimable</strong> garde sa taille de texte, même quand le texte de l'écran est agrandi.</li>
+        <li><strong>Le nom du site</strong> n'est pas encore choisi : « [NOM] » est lu tel quel.</li>
+      </ul>
+
+      <h2 id="bulle">La bulle « Réglages d'affichage »</h2>
+      <p>Un bouton rond, en bas à droite de la page sur grand écran et à la fin de la page ailleurs, ouvre des réglages de confort. <strong>Ils s'ajoutent à ceux de votre appareil, ils ne les remplacent pas</strong> : sans y toucher, le site suit déjà la taille de texte de votre navigateur, et les réglages « contraste élevé » et « animations réduites » de votre appareil.</p>
+      <ul class="liste">
+        <li><strong>Taille du texte</strong> : 100, 125, 150 ou 200 % de la taille choisie dans votre navigateur. Quand le texte agrandi manque de place, la page passe à sa mise en page de téléphone, comme avec le zoom du navigateur.</li>
+        <li><strong>Contraste renforcé</strong> : textes plus foncés sur fond blanc, contours plus marqués.</li>
+        <li><strong>Espacement du texte</strong> : interligne de 1,5 fois la taille du texte, paragraphes espacés de 2 fois, lettres de 0,12 fois et mots de 0,16 fois.</li>
+        <li><strong>Liens soulignés</strong> : tous les liens, y compris ceux du menu.</li>
+        <li><strong>Animations réduites</strong> : la carte change de vue sans mouvement.</li>
+        <li><strong>Réinitialiser</strong> revient aux réglages de votre appareil.</li>
+      </ul>
+      <p>Vos choix sont gardés dans votre navigateur seulement : ils ne sont jamais envoyés au site. Si votre navigateur refuse de les garder, ils valent pour la page en cours. La bulle peut être masquée ; le lien « Réglages d'affichage », en bas de chaque page, la fait revenir. Elle ne s'imprime pas.</p>
+
+      <h3 id="mesures">Ce qui a été mesuré avec les réglages</h3>
+      <ul class="liste" id="mesures-reglages">
+        <li><strong>Chaque réglage, puis tous ensemble</strong>, à 320 et 1 280 pixels de large, sur un trajet simple et un voyage à étapes (détail ouvert), et sur les pages « Méthode et limites » et « Pour les professionnels » : pas de défilement horizontal de la page, aucun texte coupé par son cadre, aucune colonne superposée à une autre. Sur grand écran, la bulle ne recouvre ni la carte, ni une ligne d'option, ni l'élément actif au clavier.</li>
+        <li><strong>Contraste renforcé</strong>, contrastes calculés : textes à 10 pour 1 au moins ; lettres A à E à 10 pour 1 au moins (4,5 à 9,3 sans le réglage) ; contour des boutons vert clair à 12,9 pour 1 sur le fond (sans le réglage, ces boutons n'ont pas de contour et leur fond est à 1,2 ou 1,3 pour 1) ; contour des champs à 10 pour 1 (4,4 sans le réglage).</li>
+        <li><strong>Texte à 200 %, et zoom du navigateur à 400 %</strong> : une recherche et la lecture des résultats restent possibles. La bulle est alors rangée à la fin de la page.</li>
+      </ul>
+
+      <p><a href="index.html">Revenir à la comparaison</a></p>
+    </div>
+  </main>
+
+  <footer class="pied">
+    <div class="largeur">
+      <p>[NOM] · Prix, durée, CO₂. Projet étudiant : prix indicatifs et estimations de CO₂e par personne, pour un aller simple.</p>
+      <ul class="pied-liens">
+        <li><a href="accessibilite.html" aria-current="page">Accessibilité</a></li>
+        <li><a href="accessibilite.html#bulle" data-reglages>Réglages d'affichage</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

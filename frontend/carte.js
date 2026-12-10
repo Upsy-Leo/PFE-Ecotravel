@@ -15,6 +15,12 @@
 
 const carteDuVoyage = (() => {
   const GRAND_ECRAN_CARTE = window.matchMedia("(min-width: 64rem)"); // même seuil que style.css
+  // Grand écran : la fenêtre est assez large pour la petite carte. Avec un texte agrandi par la
+  // bulle « Réglages d'affichage », reglages.js pose la classe « etroit-64 » tant qu'elle ne l'est pas.
+  const grandEcran = () => GRAND_ECRAN_CARTE.matches && !document.documentElement.classList.contains("etroit-64");
+  // Animations réduites : demandé par l'appareil, ou par la bulle « Réglages d'affichage ».
+  const MOUVEMENT_REDUIT = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const sansMouvement = () => MOUVEMENT_REDUIT.matches || document.documentElement.classList.contains("animations-reduites");
   // Tracé approximatif (ligne droite, raccord jusqu'à une gare ou un aéroport) : des points espacés.
   const POINTS_ESPACES = "0.1 10";
   // Au-delà de cet écart entre une étape et le bout du tracé, on dessine un raccord.
@@ -168,6 +174,11 @@ const carteDuVoyage = (() => {
       boxZoom: grandeVue,
       // Petite carte : la molette fait défiler la page, sauf après un clic sur la carte.
       scrollWheelZoom: grandeVue,
+      // Animations réduites : la carte change de vue d'un coup, sans glissement ni fondu.
+      zoomAnimation: !sansMouvement(),
+      fadeAnimation: !sansMouvement(),
+      markerZoomAnimation: !sansMouvement(),
+      inertia: !sansMouvement(),
     });
     if (!grandeVue) {
       carte.on("click", () => carte.scrollWheelZoom.enable());
@@ -483,7 +494,7 @@ const carteDuVoyage = (() => {
   // --- La petite carte (grand écran) ---
 
   async function montrerVignette() {
-    if (!reponse || !GRAND_ECRAN_CARTE.matches) return;
+    if (!reponse || !grandEcran()) return;
     vignette.hidden = false;
     try {
       await charger();
@@ -499,7 +510,9 @@ const carteDuVoyage = (() => {
 
   // La fenêtre passe sous le seuil : la petite carte disparaît (style.css), le bouton
   // « Voir la carte » la remplace. Au retour, Leaflet doit remesurer sa place.
-  GRAND_ECRAN_CARTE.addEventListener("change", () => { if (GRAND_ECRAN_CARTE.matches) montrerVignette(); });
+  GRAND_ECRAN_CARTE.addEventListener("change", () => { if (grandEcran()) montrerVignette(); });
+  // Même chose quand un réglage d'affichage change la place disponible (taille du texte).
+  document.addEventListener("reglages-affichage", () => { if (grandEcran()) montrerVignette(); });
 
   // --- La carte agrandie : une fenêtre par-dessus la page ---
 
@@ -532,12 +545,12 @@ const carteDuVoyage = (() => {
   // les flèches et les touches + et −, et de quoi déplacer la carte sans la faire glisser.
   const PAS = 120; // pixels par appui
   const ACTIONS = {
-    "zoom-avant": (vue) => vue.carte.zoomIn(1),
-    "zoom-arriere": (vue) => vue.carte.zoomOut(1),
-    gauche: (vue) => vue.carte.panBy([-PAS, 0]),
-    droite: (vue) => vue.carte.panBy([PAS, 0]),
-    haut: (vue) => vue.carte.panBy([0, -PAS]),
-    bas: (vue) => vue.carte.panBy([0, PAS]),
+    "zoom-avant": (vue) => vue.carte.zoomIn(1, { animate: !sansMouvement() }),
+    "zoom-arriere": (vue) => vue.carte.zoomOut(1, { animate: !sansMouvement() }),
+    gauche: (vue) => vue.carte.panBy([-PAS, 0], { animate: !sansMouvement() }),
+    droite: (vue) => vue.carte.panBy([PAS, 0], { animate: !sansMouvement() }),
+    haut: (vue) => vue.carte.panBy([0, -PAS], { animate: !sansMouvement() }),
+    bas: (vue) => vue.carte.panBy([0, PAS], { animate: !sansMouvement() }),
     ensemble: (vue) => cadrer(vue), // retour à la vue de départ
   };
   function brancherOutils(selecteur, laVue) {
@@ -569,7 +582,7 @@ const carteDuVoyage = (() => {
   function mettreAJour() {
     if (!reponse) return;
     ecrireListes(optionsTracees());
-    if (petite && !vignette.hidden && GRAND_ECRAN_CARTE.matches) dessiner(petite);
+    if (petite && !vignette.hidden && grandEcran()) dessiner(petite);
     if (grande && fenetre.open) dessiner(grande);
   }
 

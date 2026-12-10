@@ -292,7 +292,7 @@ Faiblesses connues de la 4a :
 
 ## Fiche de voyage (étape A, 10 décembre 2026)
 
-Trois étapes : A fiche de voyage et B nombre de voyageurs (**faites le 10 décembre 2026**), C page « Pour les professionnels » (**pas commencée** : une étape à la fois, sur validation de l'utilisateur).
+Trois étapes : A fiche de voyage et B nombre de voyageurs (**faites le 10 décembre 2026**), C page « Pour les professionnels » (**faite le 10 décembre 2026**, voir la section de ce nom).
 
 - **Lien partageable** : après une recherche, `app.js` réécrit l'adresse de la page (`history.replaceState`) avec les villes, leur position (`_point`), la date, `voyageurs` et `mode1` à `mode6` (le mode choisi par segment). Rien d'autre : aucune donnée personnelle.
 - **Un mode par segment, y compris sur un trajet simple** (correction du 10 décembre 2026) : chaque ligne a son bouton radio « Choisir ». Voyage à étapes : le mode coché au départ est le moins émetteur. **Trajet simple : aucun mode n'est retenu au départ** ; la carte « Votre choix » le dit, et la petite carte trace alors la première ligne de la liste.
@@ -319,7 +319,49 @@ Champ « Voyageurs » du formulaire (1 à 9, 1 par défaut), paramètre `voyageu
 - Valeur fausse (0, 10, « deux », « 2,5 ») : le formulaire affiche « Indiquez un nombre de voyageurs entre 1 et 9, en chiffres. » ; le serveur répond 400 avant d'interroger une source.
 - Tests : `backend/tests/test_groupe.py` (un, deux, cinq et six voyageurs, sources simulées).
 
-Faiblesses connues : ni tarif de groupe, ni réduction, ni carte de transport ; pas de voiture de plus de cinq places ni de minibus ; le poids des passagers sur la consommation n'est pas compté ; tous les voyageurs prennent le même mode ; le texte du facteur dans `facteurs_emission.json` (« Le nombre de passagers n'est pas encore pris en compte par le moteur ») est réécrit par `actualiser_facteurs.py` et n'a pas été retouché ; la phrase de comparaison d'une option dit toujours « sur ce trajet » sans rappeler qu'elle vaut par personne ; à deux, la précision sous chaque chiffre passe sur trois lignes dans les colonnes étroites.
+Faiblesses connues : ni tarif de groupe, ni réduction, ni carte de transport ; pas de voiture de plus de cinq places ni de minibus ; le poids des passagers sur la consommation n'est pas compté ; tous les voyageurs prennent le même mode ; la phrase de comparaison d'une option dit toujours « sur ce trajet » sans rappeler qu'elle vaut par personne ; à deux, la précision sous chaque chiffre passe sur trois lignes dans les colonnes étroites.
+
+## Page « Pour les professionnels » (étape C, 10 décembre 2026)
+
+`frontend/pro.html` et `frontend/pro.js`, dans le menu des trois pages. **Seul le front change** : aucune route nouvelle, aucun calcul.
+
+- **Mention visible en tête** : « Démonstrateur réalisé dans le cadre d'un projet de fin d'études. Les prix sont indicatifs. Le site n'est pas destiné à un usage commercial en l'état. »
+- **Contenu** : ce que l'outil permet (comparer, calculer pour un groupe, lien partageable, fiche imprimable, écart avec le plus émetteur), lien vers la page Méthode, conditions d'usage des données, description de `/comparer`, limites à connaître. **Ni formulaire de contact, ni inscription, ni collecte.**
+- **Description de `/comparer`** : paramètres, trois cas de réponse (comparaison, question entre homonymes `a_preciser`, erreur avec son code), clés de la réponse, champs d'une option. **C'est une documentation, pas une API ouverte** : la page écrit que la route n'est pas garantie et que rien ne protège les quotas des sources.
+- **La description suit le code** : `backend/tests/test_pro.py` compare les noms écrits dans la page (`<code>…</code>`) aux clés d'une vraie réponse, aux champs d'une option, à `SEGMENTS_MAX`, à `LONGUEUR_MAXIMUM` et au plafond de voyageurs. **Ajouter une clé à la réponse fait échouer ce test tant que la page n'en parle pas.**
+- **Pas de liste de modes dans la page** : le tableau des identifiants et le plafond de voyageurs sont lus dans `/reference` par `pro.js`.
+- **Conditions d'usage** : « Transitous, un service réservé aux usages non lucratifs » (formule donnée par l'utilisateur ; la page Méthode disait « libre pour un usage non commercial » et a été alignée). **Les conditions de Transitous n'ont pas été relues à cette occasion : à vérifier par l'équipe.**
+- **Note du facteur voiture** (`facteurs_emission.json`, `a_verifier`) : elle disait que le nombre de passagers n'était pas pris en compte ; corrigée. `actualiser_facteurs.py` **ne réécrit pas** ce champ, il le recopie (testé).
+- Vérifié le 10 décembre 2026 dans Edge piloté par programme : axe 4.14 sans violation sur la page et sur tous les autres états ; parcours au clavier (contour de focus partout, tableaux atteignables) ; 320, 360, 768 et 1 280 px sans défilement horizontal ; aucune violation de la politique de sécurité. Captures dans `diagnostic/captures/pro/`.
+
+Faiblesses connues : le texte des tableaux est écrit à la main (le test contrôle que chaque nom y figure, pas que sa description est juste) ; le nombre d'étapes et de caractères est écrit dans la page et contrôlé par le test, pas lu dans le code ; sur téléphone, les tableaux défilent dans leur cadre ; pas d'essai avec un lecteur d'écran.
+
+## Réglages d'affichage et page Accessibilité (10 décembre 2026)
+
+Un **complément de confort** : la bulle ne remplace aucune règle d'accessibilité du code. Sans elle, le site suit déjà l'appareil : taille de texte du navigateur (tout est en rem), `prefers-contrast: more` et `prefers-reduced-motion: reduce` (blocs `@media` de `style.css`). **Aucune page ne dit que le site est « conforme »** (un test le vérifie) : on écrit ce qui a été testé.
+
+- **`frontend/reglages.js`**, chargé dans l'en-tête des quatre pages. Chaque réglage pose une **classe sur `<html>`** ; tout le reste est dans `style.css` (aucun style écrit dans la page, la politique de sécurité de contenu reste `default-src 'self'`). Préférences gardées dans `localStorage` (clé `reglages-affichage`), **jamais envoyées au serveur** ; si le navigateur refuse, elles valent pour la page en cours et le panneau le dit.
+- **Réglages** : taille du texte 100, 125, 150, 200 % (`texte-125`…) ; contraste renforcé (`contraste-renforce`) ; espacement du texte aux valeurs du critère WCAG 1.4.12 (`espacement-texte` : interligne 1,5, paragraphes 2, lettres 0,12, mots 0,16) ; liens soulignés (`liens-soulignes`) ; animations réduites (`animations-reduites`, lue aussi par `carte.js` pour Leaflet) ; « Réinitialiser » ; « Masquer la bulle ».
+- **Panneau** : boutons radio et cases à cocher étiquetés, annonce de chaque changement (`#reglages-etat`, `role="status"`), ouverture au clavier, Échap ferme et rend le focus à la bulle, focus sur le titre à l'ouverture. Une case dont le réglage est déjà demandé par l'appareil le dit dans sa phrase d'aide.
+- **Place de la bulle** (décision prise en codant, **à valider**) : **fixe en bas à droite seulement sur grand écran** (64 rem de large et 25 rem de haut au moins, texte pas trop agrandi), où elle tient dans la marge ou sous la petite carte ; une bande de 72 px est réservée en bas de page et `scroll-padding` garde l'élément actif au-dessus d'elle. **Ailleurs (téléphone, tablette, zoom fort), elle ne flotte pas** : une bulle fixe passait au-dessus des lignes d'options (constaté à 768 et 320 px). Elle est rangée à la fin de la page, après le pied. Bouton de 48 px, nom « Réglages d'affichage » (`aria-label`, pictogramme seul à l'écran).
+- **Lien « Réglages d'affichage » du pied de page** (`a[data-reglages]`) : fait revenir une bulle masquée et ouvre le panneau ; sans JavaScript, il mène à `accessibilite.html#bulle`.
+- **Texte agrandi et mise en page** : les requêtes `@media` en rem ne suivent pas la taille choisie dans la bulle. `reglages.js` pose donc `etroit-44` et `etroit-64` quand la fenêtre est trop étroite pour le texte agrandi, et les règles « grand écran » de `style.css` sont écrites `html:not(.etroit-44) …` : la page garde alors sa mise en page de téléphone, comme avec le zoom du navigateur. La petite carte demande 72 rem × la taille (et non 64) : à 125 % sur 1 280 px, la colonne du nom devenait trop étroite. Classe `serre` sous 24 rem × la taille (200 % sur téléphone) : marges réduites, tout sur une colonne, mots longs coupés. **Toute nouvelle règle « grand écran » doit porter ce préfixe** (un test le vérifie).
+- **Contraste renforcé** : variables de couleur redéfinies, **deux blocs identiques** dans `style.css` (la case et `prefers-contrast`, un test les compare) ; fond blanc, contour autour des cartes, contour forêt sur les boutons vert clair.
+- **Impression** : la bulle est cachée et la taille du texte revient à 100 % (la fiche est réglée en points).
+- **Page `accessibilite.html`**, liée dans le pied des quatre pages : vérifié, non vérifié, limites connues, rôle de la bulle, mesures. La section « Accessibilité » de la page Méthode n'est plus qu'un renvoi.
+- **Corrections faites au passage dans `style.css`**, utiles sans la bulle : un champ ne peut plus élargir la page (`.champs`, `.champ`), un mot trop long est coupé (`overflow-wrap: break-word`), les colonnes prix, durée, CO₂ peuvent rétrécir.
+- Tests : `backend/tests/test_reglages.py` (présence sur toutes les pages, rien d'envoyé, stockage protégé, classes connues du style, contrastes **calculés** depuis les couleurs de `style.css`, préfixe des règles « grand écran », aucune page « conforme »).
+
+Vérifié le 10 décembre 2026 dans Edge piloté par programme (captures dans `diagnostic/captures/reglages/`) :
+
+- chaque réglage puis tous ensemble, à 320 et 1 280 px, sur un trajet simple et un voyage à étapes (détails ouverts), Méthode, Professionnels et Accessibilité (90 combinaisons) : pas de défilement horizontal, aucun texte coupé par son cadre, aucune colonne superposée, aucun mot perdu ;
+- contrastes mesurés à l'écran avec le contraste renforcé : textes 10:1 au moins ; lettres A 10,3, B 11,7, C 13,7, D 10,6, E 10,6 (4,5 ; 6,9 ; 9,3 ; 6,4 ; 4,8 sans) ; contour des boutons vert clair 12,9:1 (sans : pas de contour, fond à 1,2 ou 1,3:1) ; contour des champs 10,1 (4,4 sans). Mêmes valeurs en simulant le réglage de l'appareil ;
+- zoom à 400 % (fenêtre de 320 × 200 px) sur les cinq pages, détail ouvert au clavier ; recherche complète au clavier avec le texte à 200 %, à 1 280 et 320 px ;
+- axe 4.14, bulle fermée puis ouverte, sans réglage, avec tous, avec le contraste : aucune violation (30 états) ;
+- clavier avec de vraies touches : la bulle est le dernier arrêt, contour visible partout, aucun élément actif sous la bulle ; panneau, Échap, « Masquer », lien du pied ; stockage refusé à l'écriture puis à la lecture : aucune erreur ;
+- sur grand écran (1 280, 1 024 px), la bulle ne recouvre ni la petite carte, ni une ligne d'option, ni un bouton, à cinq hauteurs de défilement.
+
+Faiblesses connues : la bulle est le **dernier** élément atteint au clavier ; elle ne flotte pas sur téléphone (il faut aller en bas de page) ; son nom n'est pas écrit à l'écran (pictogramme, `aria-label` et infobulle) ; avec 200 % sur un téléphone, des mots sont coupés en deux ; le fond de la carte et les couleurs des tracés ne changent pas avec le contraste renforcé ; l'animation de zoom de Leaflet est réglée à la création de la carte (un changement du réglage vaut pleinement après rechargement) ; la fiche imprimée garde sa taille de texte ; `prefers-contrast` et `prefers-reduced-motion` n'ont été essayés qu'en les simulant ; le mode « couleurs forcées » de Windows n'a pas été regardé ; aucun essai avec un lecteur d'écran (l'annonce des changements repose sur `role="status"`, non entendue).
 
 ## Marche et vélo (chantier 3b, décisions du 9 décembre 2026)
 
@@ -356,7 +398,7 @@ Les étapes 1 à 8 de `PLAN_SUITE.md` sont faites, ainsi qu'une étape 8 bis de 
 
 **Chantier 2 (carte interactive), 2a et 2b faites le 9 décembre 2026** : fond de carte, tracés de chaque option, carte du voyage avec Leaflet hébergé sur le site, distance du train et du car mesurée sur le tracé, cache refait (voir « Carte interactive » et « Cache »). La 2c attend l'accord de l'utilisateur.
 
-**Fiche de voyage et nombre de voyageurs (étapes A et B), faites le 10 décembre 2026** : lien partageable, écart avec le voyage le plus émetteur, fiche imprimable, calcul pour un groupe de 1 à 9 voyageurs (voir les deux sections de ce nom). Reste l'étape C, une page « Pour les professionnels ».
+**Fiche de voyage et nombre de voyageurs (étapes A et B), faites le 10 décembre 2026** : lien partageable, écart avec le voyage le plus émetteur, fiche imprimable, calcul pour un groupe de 1 à 9 voyageurs (voir les deux sections de ce nom). **Étape C faite le 10 décembre 2026** : page « Pour les professionnels » (`frontend/pro.html`).
 
 Ce qui fonctionne : recherche d'un trajet, six modes (la marche et le vélo sous leur plafond), prix, durée, kg de CO₂e, niveau A–E, source de chaque valeur, page « Méthode et limites ».
 
@@ -375,7 +417,7 @@ Accessibilité, état au 9 décembre 2026 (étape 14) :
 - **non vérifié** : lecteur d'écran (NVDA, VoiceOver, TalkBack), autres navigateurs qu'Edge, vrai téléphone, agrandissement du texte seul et espacements ;
 - limites connues : le menu de villes est un `<datalist>` du navigateur, inégalement restitué par les lecteurs d'écran (jamais obligatoire) ; les boutons lime se détachent peu du fond (1,3:1), c'est leur texte qui les signale ;
 - axe n'est pas dans le dépôt (aucune dépendance). Pour refaire un audit sans rien installer : outils de développement d'Edge ou de Chrome (F12), onglet « Lighthouse », catégorie « Accessibilité », sur l'accueil, une page de résultats et la page Méthode ;
-- la page « Méthode et limites » porte ce bilan (section « Accessibilité »), ainsi que les trajets de contrôle et la date de chaque donnée.
+- depuis le 10 décembre 2026, ce bilan est sur la page « Accessibilité » (`accessibilite.html`, voir « Réglages d'affichage et page Accessibilité ») ; la page « Méthode et limites » y renvoie et garde les trajets de contrôle et la date de chaque donnée.
 
 Mise en ligne, état au 9 décembre 2026 (étape 15) :
 
@@ -442,6 +484,9 @@ frontend/
   carte.js             # carte du voyage (Leaflet chargé à la demande), liste des segments, légende
   leaflet/             # Leaflet 1.9.4 (BSD 2 clauses) : leaflet.js, leaflet.css, LICENSE
   methode.html, methode.js  # page « Méthode et limites », tableaux lus dans /reference
+  pro.html, pro.js     # page « Pour les professionnels » : usages, conditions, description de /comparer
+  accessibilite.html   # page « Accessibilité » : ce qui a été testé, ce qui ne l'a pas été, limites, rôle de la bulle
+  reglages.js          # bulle « Réglages d'affichage », chargée dans l'en-tête de toutes les pages
   style.css, polices/  # styles de la DA, police Manrope (licence OFL)
   donnees/fond_de_carte.json  # contours des pays (Natural Earth, domaine public), chargé quand la carte est dépliée
 scripts/

@@ -51,6 +51,8 @@ body {
   line-height: 1.5;
   color: var(--texte);
   background: var(--creme);
+  /* Un mot plus large que sa colonne est coupé plutôt que de déborder (texte agrandi ou espacé). */
+  overflow-wrap: break-word;
 }
 
 .largeur { max-width: 70rem; margin: 0 auto; padding: 0 1.5rem; }
@@ -115,7 +117,9 @@ main > section, main > form { margin-bottom: 2rem; }
 
 /* --- Formulaire de recherche --- */
 .recherche { padding: 1.5rem; }
-.champs { display: grid; gap: 1rem; margin-bottom: 1.25rem; }
+/* minmax(0, 1fr) : un champ ne peut pas élargir la page, même avec un texte très agrandi. */
+.champs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+.champ { min-width: 0; }
 .champ label { display: block; font-size: 0.875rem; color: var(--gris-chaud); margin-bottom: 0.25rem; }
 .champ input {
   width: 100%; min-height: 3rem; padding: 0.6rem 0.9rem;
@@ -249,7 +253,7 @@ main > section, main > form { margin-bottom: 2rem; }
 .alerte svg { flex: none; }
 
 /* Prix, durée, CO₂ : trois colonnes de même largeur sur toutes les lignes. */
-.option-valeurs { margin: 0; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0.5rem; align-items: start; }
+.option-valeurs { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: space-between; gap: 0.5rem; align-items: start; }
 .option-valeurs .valeur { border: 0; padding: 0; min-width: 0; }
 .option-valeurs dt { font-size: 0.6875rem; }
 .option-valeurs .chiffre { font-size: 1.0625rem; display: block; }
@@ -271,7 +275,7 @@ main > section, main > form { margin-bottom: 2rem; }
 
 /* Contenu d'un détail, déplié sous la ligne : trois blocs (CO₂, trajet, provenance), côte à
    côte dès que la place le permet, pour que la zone reste courte. */
-.detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: 0.25rem 1.75rem; align-items: start; }
+.detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13.5rem, 100%), 1fr)); gap: 0.25rem 1.75rem; align-items: start; }
 .detail > div > * { margin-top: 0; margin-bottom: 0.6rem; }
 .detail .detail-titre { margin-top: 0; }
 .co2-grand .lettre { width: 3.5rem; height: 3.5rem; font-size: 1.75rem; border-radius: 12px; }
@@ -297,6 +301,8 @@ main > section, main > form { margin-bottom: 2rem; }
 .precision { display: block; font-size: 0.875rem; color: var(--gris-chaud); }
 
 .co2 { display: flex; align-items: center; gap: 0.75rem; }
+/* Le texte à côté de la lettre peut passer à la ligne au lieu d'élargir sa colonne. */
+.co2 > * { min-width: 0; }
 .lettre {
   flex: none; width: 2.5rem; height: 2.5rem; border-radius: 8px;
   display: grid; place-items: center;
@@ -371,7 +377,7 @@ h4 { color: var(--foret); font-weight: 800; font-size: 1.125rem; line-height: 1.
 .echelle .lettre { width: 2rem; height: 2rem; font-size: 1rem; }
 
 /* Repères de l'accueil */
-.reperes { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; }
+.reperes { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 1rem; }
 .reperes strong { display: block; color: var(--foret); font-weight: 800; }
 .reperes span { font-size: 0.875rem; color: var(--gris-chaud); }
 
@@ -385,6 +391,12 @@ h4 { color: var(--foret); font-weight: 800; font-size: 1.125rem; line-height: 1.
   padding: 1rem 1.25rem; margin: 0 0 1rem;
 }
 .note p:last-child { margin-bottom: 0; }
+/* Noms de paramètres et exemple d'adresse (page « Pour les professionnels ») : une longue
+   adresse passe à la ligne plutôt que de faire défiler la page. */
+code { font-family: Consolas, "Courier New", monospace; font-size: 0.9375em; overflow-wrap: anywhere; }
+/* Dans un tableau, un nom de clé ne se coupe pas : c'est le tableau qui défile dans son cadre. */
+th code { overflow-wrap: normal; white-space: nowrap; }
+.exemple { background: var(--blanc); border: 1px solid var(--filet); border-radius: var(--rayon-champ); padding: 0.75rem 1rem; }
 
 /* Un tableau large défile dans son cadre, sans faire défiler toute la page. */
 .cadre-tableau { overflow-x: auto; margin: 0 0 1rem; background: var(--blanc); border-radius: var(--rayon-champ); border: 1px solid var(--filet); }
@@ -451,55 +463,173 @@ tbody th { color: var(--foret); }
 }
 .leaflet-container .carte-badge a:focus-visible { outline: 3px solid var(--encre-co2); outline-offset: 2px; border-radius: 50%; }
 
-/* --- Écrans plus larges --- */
+/* --- Écrans plus larges ---
+   « html:not(.etroit-44) » : avec un texte agrandi par la bulle « Réglages d'affichage », la
+   fenêtre doit être plus large d'autant pour passer à cette mise en page. reglages.js pose la
+   classe « etroit-44 » (ou « etroit-64 » plus bas) tant qu'elle ne l'est pas : la page garde
+   alors sa mise en page de téléphone, comme avec le zoom du navigateur. */
 @media (min-width: 44rem) {
-  h1 { font-size: 2.75rem; }
+  html:not(.etroit-44) h1 { font-size: 2.75rem; }
   /* Départ, étapes, arrivée et date se partagent la ligne ; le champ « Voyageurs », court, ferme la rangée. */
-  .champs { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
-  .bouton-principal { width: auto; min-width: 14rem; }
-  .aide { text-align: left; }
+  html:not(.etroit-44) .champs { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+  html:not(.etroit-44) .bouton-principal { width: auto; min-width: 14rem; }
+  html:not(.etroit-44) .aide { text-align: left; }
   /* Une option tient sur une ligne : pictogramme, mode, puis prix, durée et CO₂ en colonnes
      de largeur fixe, donc alignées d'une ligne à l'autre. */
-  .option, .option.avec-choix {
+  html:not(.etroit-44) .option, html:not(.etroit-44) .option.avec-choix {
     grid-template-columns: 2.5rem minmax(0, 1fr) 20.5rem auto;
     grid-template-areas: "picto nom valeurs bouton" "detail detail detail detail";
     padding: 0.85rem 1rem; column-gap: 1rem;
   }
-  .option.avec-choix {
+  html:not(.etroit-44) .option.avec-choix {
     grid-template-columns: auto 2.5rem minmax(0, 1fr) 20.5rem auto;
     grid-template-areas: "choix picto nom valeurs bouton" "detail detail detail detail detail";
   }
-  .option > .picto { align-self: center; }
-  .option-valeurs { grid-template-columns: 6.75rem 4.75rem 8rem; justify-content: start; }
-  .option-valeurs .chiffre { font-size: 1.125rem; }
+  html:not(.etroit-44) .option > .picto { align-self: center; }
+  html:not(.etroit-44) .option-valeurs { grid-template-columns: 6.75rem 4.75rem 8rem; justify-content: start; }
+  html:not(.etroit-44) .option-valeurs .chiffre { font-size: 1.125rem; }
   /* Sur une ligne, « Prix », « Durée », « CO₂ » restent écrits pour les lecteurs d'écran seulement. */
-  .option-valeurs dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .choisir { flex-direction: column; gap: 0.1rem; font-size: 0.75rem; background: none; padding: 0.25rem; }
-  .totaux { grid-template-columns: repeat(3, 1fr); column-gap: 1.5rem; }
-  .carte-fond, .carte-fond.leaflet-container { height: min(26rem, 50vh); }
-  .carte-legende { grid-template-columns: repeat(2, 1fr); }
+  html:not(.etroit-44) .option-valeurs dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html:not(.etroit-44) .choisir { flex-direction: column; gap: 0.1rem; font-size: 0.75rem; background: none; padding: 0.25rem; }
+  html:not(.etroit-44) .totaux { grid-template-columns: repeat(3, 1fr); column-gap: 1.5rem; }
+  html:not(.etroit-44) .carte-fond, html:not(.etroit-44) .carte-fond.leaflet-container { height: min(26rem, 50vh); }
+  html:not(.etroit-44) .carte-legende { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* --- Grand écran : la petite carte du voyage dans une colonne à droite --- */
 @media (min-width: 64rem) {
-  .resultats-grille { grid-template-columns: minmax(0, 1fr) 17rem; align-items: start; }
+  html:not(.etroit-64) .resultats-grille { grid-template-columns: minmax(0, 1fr) 17rem; align-items: start; }
   /* En haut de sa colonne, elle reste visible quand la page défile. */
-  .carte-vignette:not([hidden]) { display: block; position: sticky; top: 1rem; margin-top: 0.75rem; }
-  .carte-vignette-fond, .carte-vignette-fond.leaflet-container {
+  html:not(.etroit-64) .carte-vignette:not([hidden]) { display: block; position: sticky; top: 1rem; margin-top: 0.75rem; }
+  html:not(.etroit-64) .carte-vignette-fond, html:not(.etroit-64) .carte-vignette-fond.leaflet-container {
     width: 100%; height: 16rem; background: transparent; font: inherit; z-index: 0; border-radius: 4px; cursor: grab;
   }
-  .carte-vignette-fond:focus-visible { outline-offset: 2px; }
+  html:not(.etroit-64) .carte-vignette-fond:focus-visible { outline-offset: 2px; }
   /* Boutons posés sur la carte : 28 px, plus que les 24 px demandés pour une cible. */
-  .carte-vignette-outils { position: absolute; z-index: 1; top: 0.25rem; left: 0.25rem; display: grid; gap: 0.25rem; }
-  .carte-vignette-outils button, #carte-agrandir {
+  html:not(.etroit-64) .carte-vignette-outils { position: absolute; z-index: 1; top: 0.25rem; left: 0.25rem; display: grid; gap: 0.25rem; }
+  html:not(.etroit-64) .carte-vignette-outils button, html:not(.etroit-64) #carte-agrandir {
     display: grid; place-items: center; width: 1.75rem; height: 1.75rem; padding: 0;
     font: 800 1rem/1 "Manrope", system-ui, sans-serif; color: var(--foret);
     background: var(--blanc); border: 1px solid var(--bord-champ); border-radius: 6px; cursor: pointer;
   }
-  .carte-vignette-outils button:hover, #carte-agrandir:hover { background: var(--lime); }
-  #carte-agrandir { position: absolute; z-index: 1; top: 0.25rem; right: 0.25rem; }
-  .voir-carte { display: none; }
+  html:not(.etroit-64) .carte-vignette-outils button:hover, html:not(.etroit-64) #carte-agrandir:hover { background: var(--lime); }
+  html:not(.etroit-64) #carte-agrandir { position: absolute; z-index: 1; top: 0.25rem; right: 0.25rem; }
+  html:not(.etroit-64) .voir-carte { display: none; }
 }
+
+/* --- Réglages d'affichage (reglages.js) ---
+   Chaque réglage est une classe posée sur <html>. Sans la bulle, le site suit déjà l'appareil :
+   taille de texte du navigateur (tout est en rem), « prefers-contrast » et
+   « prefers-reduced-motion » (blocs @media ci-dessous). */
+
+/* Taille du texte : un pourcentage de la taille choisie dans le navigateur. */
+html.texte-125 { font-size: 125%; }
+html.texte-150 { font-size: 150%; }
+html.texte-200 { font-size: 200%; }
+
+/* Texte agrandi dans une fenêtre très étroite (classe « serre », posée par reglages.js quand la
+   fenêtre fait moins de 24 fois la taille du texte : par exemple 200 % sur un téléphone). Les
+   marges se resserrent, tout s'empile sur une colonne, et un mot trop long peut être coupé
+   plutôt que de faire défiler la page de côté. */
+html.serre body { overflow-wrap: anywhere; }
+html.serre .largeur { padding: 0 0.5rem; }
+html.serre .carte, html.serre .recherche, html.serre .choix, html.serre .note { padding: 0.5rem; }
+html.serre .option { grid-template-columns: minmax(0, 1fr); grid-template-areas: "picto" "nom" "valeurs" "bouton" "detail"; }
+html.serre .option.avec-choix { grid-template-columns: minmax(0, 1fr); grid-template-areas: "picto" "nom" "valeurs" "choix" "bouton" "detail"; }
+html.serre .option > .choisir { justify-self: start; }
+html.serre .option-valeurs, html.serre .natures, html.serre .totaux { grid-template-columns: minmax(0, 1fr); }
+html.serre .co2, html.serre .mini-echelle, html.serre .echelle li, html.serre .champ-ligne { flex-wrap: wrap; }
+html.serre .reglages { margin: 0 0.5rem 1rem; }
+html.serre .reglages-aide { margin-left: 0; }
+html.serre th, html.serre td, html.serre caption { padding: 0.4rem 0.5rem; }
+
+/* Contraste renforcé. Contrastes calculés (tests/test_reglages.py) : textes à 7:1 au moins,
+   lettres A à E à 10:1 au moins, contours des champs et des boutons à 4,5:1 au moins.
+   LES DEUX BLOCS QUI SUIVENT DOIVENT RESTER IDENTIQUES (un test le vérifie) : le premier sert
+   la case de la bulle, le second le réglage « contraste élevé » de l'appareil. */
+html.contraste-renforce {
+    --foret: #12382B; --foret-survol: #0B1A14; --creme: #FFFFFF; --gris-chaud: #3A443E; --texte: #0B1A14;
+    --filet: #8A938C; --bord-champ: #3A443E; --focus: #0B1A14; --erreur: #8A1F2B; --encre-co2: #000000;
+    --niveau-a: #5CC998; --niveau-b: #A6CF5C; --niveau-c: #EBD04A; --niveau-d: #F7A65C; --niveau-e: #F0A3AD;
+}
+/* Fond blanc partout : les cartes et les boutons vert clair se détachent par un contour. */
+html.contraste-renforce .carte { outline: 1px solid var(--bord-champ); }
+html.contraste-renforce .bouton-secondaire { border-color: var(--foret); }
+html.contraste-renforce .badge, html.contraste-renforce .choisir { outline: 1px solid var(--foret); }
+@media (prefers-contrast: more) {
+  :root {
+    --foret: #12382B; --foret-survol: #0B1A14; --creme: #FFFFFF; --gris-chaud: #3A443E; --texte: #0B1A14;
+    --filet: #8A938C; --bord-champ: #3A443E; --focus: #0B1A14; --erreur: #8A1F2B; --encre-co2: #000000;
+    --niveau-a: #5CC998; --niveau-b: #A6CF5C; --niveau-c: #EBD04A; --niveau-d: #F7A65C; --niveau-e: #F0A3AD;
+  }
+  .carte { outline: 1px solid var(--bord-champ); }
+  .bouton-secondaire { border-color: var(--foret); }
+  .badge, .choisir { outline: 1px solid var(--foret); }
+}
+
+/* Espacement du texte : les valeurs du critère WCAG 1.4.12 (interligne 1,5 ; paragraphes 2 ;
+   lettres 0,12 ; mots 0,16, en multiples de la taille du texte). */
+html.espacement-texte body, html.espacement-texte body * {
+  line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important;
+}
+html.espacement-texte p { margin-bottom: 2em !important; }
+
+/* Liens soulignés, partout (menu et logo compris). */
+html.liens-soulignes a { text-decoration: underline !important; text-decoration-thickness: 0.08em; }
+
+/* Animations réduites : aucune transition ni animation (celles de la carte sont aussi coupées
+   dans carte.js). */
+html.animations-reduites *, html.animations-reduites *::before, html.animations-reduites *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* La bulle. Par défaut (téléphone, tablette, fenêtre très basse, texte très agrandi), elle ne
+   flotte pas : une bulle fixe passerait au-dessus des lignes d'options. Elle est rangée à la fin
+   de la page, après le pied, dont le lien « Réglages d'affichage » l'ouvre. */
+.reglages { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 1.5rem 1.5rem; }
+/* Grand écran : fixe, en bas à droite, dans la marge de la page ou sous la petite carte. Sa taille
+   est en pixels pour tenir dans cette marge. Une bande vide est réservée en bas de page
+   (« avec-bulle ») : la fin de la page n'est jamais dessous, et un élément qui reçoit le focus
+   est amené au-dessus d'elle (scroll-padding). 64rem : même seuil que la petite carte. */
+@media (min-width: 64rem) and (min-height: 25rem) {
+  html.avec-bulle:not(.etroit-64) { scroll-padding-bottom: 72px; }
+  html.avec-bulle:not(.etroit-64) body { padding-bottom: 72px; }
+  html:not(.etroit-64) .reglages { position: fixed; right: 12px; bottom: 12px; z-index: 30; align-items: flex-end; margin: 0; }
+  html:not(.etroit-64) .reglages-panneau { max-height: calc(100vh - 84px); overflow-y: auto; }
+}
+.reglages-bulle {
+  flex: none; width: 48px; height: 48px; padding: 0; display: grid; place-items: center;
+  color: var(--blanc); background: var(--foret); border: 2px solid var(--blanc); border-radius: 50%;
+  box-shadow: 0 2px 8px #10261D59; cursor: pointer;
+}
+.reglages-bulle:hover { background: var(--foret-survol); }
+/* Panneau ouvert : la bulle le dit aussi par un anneau, pas seulement par aria-expanded. */
+.reglages-bulle[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--blanc), 0 0 0 6px var(--foret); }
+.reglages-bulle:focus-visible { border-radius: 50%; }
+.reglages-panneau {
+  width: min(21rem, 100%, calc(100vw - 24px));
+  background: var(--blanc); color: var(--texte); border: 2px solid var(--foret); border-radius: var(--rayon-carte);
+  padding: 1rem; box-shadow: 0 4px 24px #10261D40;
+}
+.reglages-panneau h2 { font-size: 1.125rem; line-height: 1.35; margin-bottom: 0.5rem; }
+.reglages-panneau h2:focus-visible { outline-offset: 2px; }
+.reglages-panneau .meta { margin-bottom: 0.75rem; }
+.reglages-groupe { border: 0; padding: 0; margin: 0 0 0.75rem; min-width: 0; }
+.reglages-groupe legend { font-weight: 800; color: var(--foret); padding: 0; }
+.reglages-tailles { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.reglages-tailles label { flex: none; white-space: nowrap; }
+.reglages-aide { margin: -0.25rem 0 0.35rem 2.1rem; }
+.reglages-etat { min-height: 1.5rem; margin: 0 0 0.75rem; font-size: 0.875rem; font-weight: 700; color: var(--foret); }
+.reglages-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+.reglages-actions .bouton { width: auto; min-height: 2.75rem; padding: 0.4rem 0.9rem; }
+.reglages-bouton { background: var(--blanc); color: var(--foret); border: 1px solid var(--bord-champ); }
+.reglages-bouton:hover { border-color: var(--foret); background: var(--pastille); }
+/* Liens du pied de page : 24 px de haut au moins, comme toute cible. */
+.pied-liens { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; list-style: none; margin: 0; padding: 0; }
+.pied-liens a { display: inline-block; min-height: 1.5rem; line-height: 1.5rem; }
 
 /* --- Impression : la fiche de voyage ---
    À l'impression, la page laisse la place à la fiche (#fiche, remplie par app.js) : ni
@@ -509,6 +639,10 @@ tbody th { color: var(--foret); }
   @page { margin: 1.5cm; }
   body { background: #FFFFFF; color: #000000; font-size: 10pt; line-height: 1.35; }
   .evitement, .entete, .pied, main > *:not(#fiche) { display: none !important; }
+  /* La bulle ne s'imprime pas ; la fiche garde sa taille en points, même avec un texte agrandi. */
+  .reglages { display: none !important; }
+  html { font-size: 100% !important; }
+  html.avec-bulle body { padding-bottom: 0 !important; }
   .largeur { max-width: none; padding: 0; }
   .fiche { display: block; margin: 0; }
   .fiche, .fiche * { color: #000000 !important; box-shadow: none !important; }

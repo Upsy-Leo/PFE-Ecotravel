@@ -96,7 +96,7 @@ class TestServeur(unittest.TestCase):
     def test_le_site_ne_charge_rien_d_un_autre_site(self):
         # Condition pour que l'en-tête « default-src 'self' » ne casse rien, et garantie de
         # vie privée : ni script ni style écrit dans la page, ni adresse extérieure chargée.
-        for page in ("index.html", "methode.html"):
+        for page in ("index.html", "methode.html", "pro.html", "accessibilite.html"):
             with self.subTest(page=page):
                 html = (serveur.DOSSIER_FRONTEND / page).read_text(encoding="utf-8")
                 self.assertNotRegex(html, r"<script(?![^>]*\bsrc=)")  # pas de script écrit dans la page

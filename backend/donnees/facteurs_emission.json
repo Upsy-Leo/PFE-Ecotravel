@@ -101,7 +101,7 @@
       "source": "Impact CO2 (ADEME), récupéré le 2026-12-09",
       "statut": "à valider",
       "a_verifier": [
-        "Valeur pour UNE personne dans la voiture. À deux, le CO2 par passager est divisé par deux (55,3). Le nombre de passagers n'est pas encore pris en compte par le moteur.",
+        "Valeur pour UNE personne dans la voiture. C'est donc le facteur du véhicule entier. À plusieurs, le site compte par véhicule et partage entre les voyageurs (voir « Voyager à plusieurs ») : à deux dans une voiture, 55,3 par personne.",
         "Avec la construction du véhicule, le même relevé donne 142,3.",
         "Voiture thermique uniquement (électrique : 12,1 dans le même relevé)."
       ]

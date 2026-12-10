@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pour les professionnels · [NOM]</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="reglages.js"></script>
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+
+  <header class="entete">
+    <div class="largeur entete-ligne">
+      <a class="logo" href="index.html">
+        <svg aria-hidden="true" width="32" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 26V8a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v8"/>
+          <path d="M9 21h20M23 15l6 6-6 6"/>
+        </svg>
+        <span>[NOM]</span>
+      </a>
+      <nav aria-label="Navigation principale">
+        <ul class="menu">
+          <li><a href="index.html">Comparer</a></li>
+          <li><a href="methode.html">Méthode et limites</a></li>
+          <li><a href="pro.html" aria-current="page">Pour les professionnels</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="largeur">
+    <div class="texte">
+      <p class="surtitre">Agences, associations, organisateurs de voyages</p>
+      <h1>Pour les professionnels</h1>
+      <p class="chapeau">Ce que l'outil permet de faire quand on prépare un voyage pour quelqu'un d'autre, et ce qu'il ne garantit pas.</p>
+
+      <div class="note">
+        <p><strong>Démonstrateur réalisé dans le cadre d'un projet de fin d'études. Les prix sont indicatifs. Le site n'est pas destiné à un usage commercial en l'état.</strong></p>
+      </div>
+
+      <h2 id="usages">Ce que l'outil permet</h2>
+      <ul class="liste">
+        <li><strong>Comparer</strong>, pour un trajet ou un voyage en plusieurs étapes, <span id="liste-modes">les modes de transport proposés</span> sur trois critères : le prix, la durée et les émissions de CO₂e.</li>
+        <li><strong>Calculer pour un groupe</strong> de 1 à <span id="voyageurs-max">9</span> voyageurs : le total du groupe et la valeur par personne. La voiture est comptée par véhicule.</li>
+        <li><strong>Partager un voyage par un lien</strong> : l'adresse de la page contient les villes, la date, le nombre de voyageurs et le mode choisi pour chaque segment. Elle ne contient aucune donnée personnelle : ni nom de client, ni titre libre.</li>
+        <li><strong>Remettre une fiche</strong> : le bouton « Imprimer ou enregistrer en PDF » produit une fiche du voyage, avec la source de chaque valeur du mode choisi.</li>
+        <li><strong>Montrer l'écart</strong> entre le voyage choisi et le voyage le plus émetteur parmi les modes proposés.</li>
+      </ul>
+      <p>Le site ne vend rien, ne réserve rien, ne crée pas de compte et n'enregistre aucune donnée personnelle. Il ne donne ni horaires ni billets : ce sont des ordres de grandeur pour comparer.</p>
+      <p><a href="index.html">Faire une comparaison</a></p>
+
+      <h2 id="methode">D'où viennent les chiffres</h2>
+      <p>Les sources, les formules, les valeurs encore « à valider » et tout ce qui n'est pas compté sont détaillés sur la page <a href="methode.html">Méthode et limites</a>. À lire avant de reprendre un chiffre dans un devis ou un document remis à un client.</p>
+
+      <h2 id="conditions">Conditions d'usage des données</h2>
+      <p>Les durées en train et en car viennent de <strong>Transitous, un service réservé aux usages non lucratifs</strong>. Les autres sources ont chacune leur licence, détaillée sur la page Méthode, dans <a href="methode.html#sources">Sources et licences</a>. Un usage commercial du site demanderait donc d'autres sources ou d'autres accords.</p>
+
+      <h2 id="comparer">La route <code>/comparer</code></h2>
+      <div class="note">
+        <p><strong>Ceci est une documentation, pas une API ouverte.</strong> La route <code>/comparer</code> sert la page de comparaison de ce site. Elle n'est pas garantie : ses paramètres, sa réponse et sa disponibilité peuvent changer sans préavis. <strong>Rien ne protège les quotas</strong> des sources que le serveur interroge : des appels automatiques répétés les épuiseraient, et le site ne donnerait alors plus que des estimations par barème, pour tout le monde.</p>
+      </div>
+      <p>La page envoie une demande <code>GET</code> et reçoit du JSON. Exemple :</p>
+      <p class="exemple"><code>/comparer?depart=Paris&amp;etape1=Barcelone&amp;arrivee=Madrid&amp;date=2026-12-16&amp;voyageurs=2&amp;mode1=train&amp;mode2=avion</code></p>
+
+      <h3>Paramètres</h3>
+      <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-parametres">
+        <table>
+          <caption id="legende-parametres">Paramètres de la demande</caption>
+          <thead><tr><th scope="col">Paramètre</th><th scope="col">Obligatoire</th><th scope="col">Contenu</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>depart</code>, <code>arrivee</code></th><td>Oui</td><td>Nom de la ville, 100 caractères au plus.</td></tr>
+            <tr><th scope="row"><code>date</code></th><td>Oui</td><td>Jour du voyage, au format AAAA-MM-JJ, aujourd'hui ou plus tard. Une seule date pour tout le voyage.</td></tr>
+            <tr><th scope="row"><code>etape1</code> à <code>etape5</code></th><td>Non</td><td>Villes d'étape, dans l'ordre. Une étape vide est ignorée. Un voyage compte au plus 6 segments.</td></tr>
+            <tr><th scope="row"><code>depart_point</code>, <code>etape1_point</code>…, <code>arrivee_point</code></th><td>Non</td><td>Position de la ville, « longitude,latitude ». Évite de chercher la ville une seconde fois et lève le doute entre deux villes du même nom.</td></tr>
+            <tr><th scope="row"><code>voyageurs</code></th><td>Non</td><td>Nombre entier de voyageurs, de 1 à <span id="voyageurs-max-parametre">9</span>. 1 par défaut.</td></tr>
+            <tr><th scope="row"><code>mode1</code> à <code>mode6</code></th><td>Non</td><td>Mode choisi pour chaque segment, par son identifiant (tableau ci-dessous). Sans lui : le mode le moins émetteur de chaque segment pour un voyage à étapes, aucun mode pour un trajet simple.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-modes">
+        <table>
+          <caption id="legende-modes">Identifiants des modes</caption>
+          <thead><tr><th scope="col">Identifiant</th><th scope="col">Mode</th></tr></thead>
+          <tbody id="tableau-modes"><tr><td colspan="2">Chargement…</td></tr></tbody>
+        </table>
+      </div>
+
+      <h3>Réponse</h3>
+      <p>Trois cas :</p>
+      <ul class="liste">
+        <li><strong>La comparaison</strong> (code 200) : l'objet décrit dans le tableau qui suit.</li>
+        <li><strong>Une question</strong> (code 200) : quand un nom désigne plusieurs villes, la réponse ne contient que <code>a_preciser</code> (les villes possibles pour chaque champ concerné) et <code>date</code>. Il faut redemander avec la position choisie dans le paramètre <code>…_point</code>.</li>
+        <li><strong>Une erreur</strong> : un objet <code>{"erreur": "…"}</code> avec une phrase en français. Code 400 pour une demande incomplète ou fausse, 404 pour une ville introuvable, 503 quand le service qui situe les villes ne répond pas, 500 pour une erreur interne.</li>
+      </ul>
+      <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-reponse">
+        <table>
+          <caption id="legende-reponse">Contenu de la comparaison</caption>
+          <thead><tr><th scope="col">Clé</th><th scope="col">Contenu</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>etapes</code></th><td>Les villes du voyage, dans l'ordre, avec leur nom complet et leur position.</td></tr>
+            <tr><th scope="row"><code>date</code></th><td>La date demandée.</td></tr>
+            <tr><th scope="row"><code>voyageurs</code>, <code>places_par_vehicule</code></th><td>Le nombre de voyageurs, et le nombre de places compté par véhicule (convention à valider).</td></tr>
+            <tr><th scope="row"><code>segments</code></th><td>Un segment entre deux villes qui se suivent : <code>depart</code>, <code>arrivee</code>, <code>options</code> (une option par mode proposé) et <code>sans_option</code> (les modes absents, avec la raison).</td></tr>
+            <tr><th scope="row"><code>raccourcis</code></th><td>Les totaux de trois voyages tout faits : le moins émetteur, le plus rapide, le moins cher.</td></tr>
+            <tr><th scope="row"><code>plus_emetteur</code></th><td>Le total du voyage fait de l'option la plus émettrice de chaque segment.</td></tr>
+            <tr><th scope="row"><code>selection</code></th><td>Le voyage choisi : <code>modes</code>, <code>modes_refuses</code> (modes demandés qui ne sont pas proposés), <code>total</code> et <code>ecart</code> (la phrase de comparaison avec le plus émetteur).</td></tr>
+            <tr><th scope="row"><code>attente_entre_segments_min</code></th><td>L'attente ajoutée à la durée entre deux segments (convention à valider).</td></tr>
+            <tr><th scope="row"><code>niveaux</code>, <code>libelle_sans_emission</code></th><td>L'échelle A à E : lettre, libellé et seuil de chaque niveau ; le libellé d'un total sans émission.</td></tr>
+            <tr><th scope="row"><code>budget_carbone</code></th><td>Le budget carbone annuel de référence, vide tant que l'équipe n'a pas fourni la valeur et sa source.</td></tr>
+            <tr><th scope="row"><code>facteurs</code></th><td>La source et la date de récupération des facteurs d'émission.</td></tr>
+            <tr><th scope="row"><code>avertissements</code></th><td>Les mises en garde à afficher sous les résultats.</td></tr>
+            <tr><th scope="row"><code>modes</code></th><td>La liste des modes du site : identifiant, nom, ordre d'affichage, pictogramme, dessin du trait sur la carte.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Une option</h3>
+      <p>Toutes les valeurs d'une option sont <strong>par personne et pour un aller simple</strong>, sauf celles de <code>groupe</code>.</p>
+      <div class="cadre-tableau" tabindex="0" role="region" aria-labelledby="legende-option">
+        <table>
+          <caption id="legende-option">Champs d'une option</caption>
+          <thead><tr><th scope="col">Champ</th><th scope="col">Contenu</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>mode</code></th><td>Identifiant du mode.</td></tr>
+            <tr><th scope="row"><code>distance_km</code>, <code>duree_min</code></th><td>Distance et durée du segment.</td></tr>
+            <tr><th scope="row"><code>prix_min</code>, <code>prix_max</code>, <code>type_prix</code></th><td>Fourchette de prix en euros. <code>type_prix</code> vaut aujourd'hui toujours <code>indicatif</code> : le site n'a aucune source de prix réel.</td></tr>
+            <tr><th scope="row"><code>co2_kg</code>, <code>incertitude</code></th><td>Émissions en kg de CO₂e et fourchette autour de cette valeur.</td></tr>
+            <tr><th scope="row"><code>intensite_g_pkm</code>, <code>niveau</code></th><td>Grammes de CO₂e par passager et par kilomètre, et lettre A à E qui en découle.</td></tr>
+            <tr><th scope="row"><code>source</code></th><td>L'origine de chaque valeur, en toutes lettres : <code>distance</code>, <code>duree</code>, <code>prix</code>, <code>co2</code>.</td></tr>
+            <tr><th scope="row"><code>co2_indicatif</code></th><td>Avion : seconde estimation par le Travel Impact Model, pour information. Elle ne sert ni au niveau, ni au classement, ni aux totaux.</td></tr>
+            <tr><th scope="row"><code>remarques</code></th><td>Mises en garde sur l'option : vol direct non vérifié, précision dégradée quand une source est en panne, horaires pas encore publiés…</td></tr>
+            <tr><th scope="row"><code>trajet</code></th><td>Train et car : gares, correspondances, heure du trajet retenu.</td></tr>
+            <tr><th scope="row"><code>aeroports</code>, <code>verification</code></th><td>Avion : aéroports possibles de chaque ville, paire qui a servi au calcul, lien Google Flights pour vérifier qu'un vol existe.</td></tr>
+            <tr><th scope="row"><code>effort</code></th><td>Marche et vélo : temps d'effort traduit en jours d'étape.</td></tr>
+            <tr><th scope="row"><code>reperes</code></th><td>Repères de lecture du CO₂ : niveau en mots, classement, phrase de comparaison, part du budget annuel si elle est disponible.</td></tr>
+            <tr><th scope="row"><code>groupe</code></th><td>Valeurs pour tout le groupe : voyageurs, véhicules, prix, CO₂, fourchette.</td></tr>
+            <tr><th scope="row"><code>trace</code>, <code>positions</code></th><td>Tracé et points utiles à la carte. Ils ne servent à aucun calcul.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="limites">Ce qu'il faut savoir avant de s'en servir</h2>
+      <ul class="liste">
+        <li>Tous les prix sont des fourchettes indicatives, sans tarif de groupe ni réduction.</li>
+        <li>Le site ne sait pas si un vol existe entre deux villes : l'option avion le dit et donne un lien pour vérifier.</li>
+        <li>Les facteurs d'émission, les seuils des niveaux et les barèmes sont encore « à valider » par l'équipe.</li>
+        <li>Un lien partagé ne fige aucune valeur : les sources sont réinterrogées à chaque ouverture, et les chiffres peuvent changer.</li>
+      </ul>
+      <p>Le détail est sur la page <a href="methode.html#limites">Méthode et limites</a>. Cette page ne propose ni formulaire de contact, ni inscription : le site ne collecte rien.</p>
+    </div>
+  </main>
+
+  <footer class="pied">
+    <div class="largeur">
+      <p>[NOM] · Prix, durée, CO₂. Projet étudiant : prix indicatifs et estimations de CO₂e par personne, pour un aller simple.</p>
+      <ul class="pied-liens">
+        <li><a href="accessibilite.html">Accessibilité</a></li>
+        <li><a href="accessibilite.html#bulle" data-reglages>Réglages d'affichage</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="pro.js"></script>
+</body>
+</html>

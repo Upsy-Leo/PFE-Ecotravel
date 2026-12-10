@@ -65,6 +65,15 @@ class TestActualiser(unittest.TestCase):
                 self.assertEqual(nouveaux["modes"][mode]["statut"], "à valider")  # récupéré ne veut pas dire validé
         self.assertEqual(FACTEURS["modes"]["avion"]["tranches"][0]["jusqu_a_km"], 1000)  # l'original n'est pas modifié
 
+    def test_la_note_de_la_voiture_parle_du_groupe_et_le_reste_apres_actualisation(self):
+        # Depuis l'étape B, le site compte la voiture par véhicule : la note ne doit plus dire
+        # le contraire, ni avant ni après une actualisation (le script recopie « a_verifier »).
+        nouveaux, _ = outil.actualiser(FACTEURS, fausse_api, False, "2099-01-15")
+        for facteurs in (FACTEURS, nouveaux):
+            note = " ".join(facteurs["modes"]["voiture"]["a_verifier"])
+            self.assertNotIn("pas encore pris en compte", note)
+            self.assertIn("compte par véhicule", note)
+
     def test_les_changements_sont_listes(self):
         def api_modifiee(km, sans_trainees):
             reponse = fausse_api(km, sans_trainees)
