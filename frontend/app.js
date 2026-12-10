@@ -46,6 +46,7 @@ const champs = {
   depart: document.getElementById("depart"),
   arrivee: document.getElementById("arrivee"),
   date: document.getElementById("date"),
+  voyageurs: document.getElementById("voyageurs"),
 };
 const etat = document.getElementById("etat");
 const encartErreur = document.getElementById("erreur");
@@ -110,7 +111,28 @@ function ecrirePrix(mini, maxi, unite = "€") {
 function ecrireFourchette(incertitude, texteSiAbsente) {
   if (!incertitude) return texteSiAbsente;
   if (incertitude[0] === 0 && incertitude[1] === 0) return null;
-  return `Fourchette : ${ecrireKg(incertitude[0])} à ${ecrireKg(incertitude[1])} selon les hypothèses`;
+  return `Fourchette${enGroupe() ? " pour le groupe" : ""} : ${ecrireKg(incertitude[0])} à ${ecrireKg(incertitude[1])} selon les hypothèses`;
+}
+
+// --- Nombre de voyageurs ---
+// Chaque option porte ses valeurs par personne (prix_min, co2_kg…) et, dans « groupe », les
+// mêmes valeurs pour tout le groupe : c'est le serveur qui les calcule (backend/groupe.py).
+// Avec un seul voyageur, les deux sont égales et l'affichage ne parle que d'une personne.
+let VOYAGEURS = 1; // nombre de voyageurs de la réponse affichée
+const VOYAGEURS_MAX = 9; // même plafond que le serveur
+
+function enGroupe() {
+  return VOYAGEURS > 1;
+}
+
+// Valeurs d'une option (ou d'un total) pour tout le groupe.
+function duGroupe(valeurs) {
+  return valeurs.groupe || valeurs;
+}
+
+// « 1 personne », « 3 voyageurs ».
+function ecrireVoyageurs() {
+  return enGroupe() ? `${VOYAGEURS} voyageurs` : "1 personne";
 }
 
 function ecrireDate(date) {
@@ -176,6 +198,9 @@ function verifierFormulaire() {
   } else if (champs.date.value < aujourdhui()) {
     erreurs.date = "Cette date est déjà passée.";
   }
+  // Voyageurs : un nombre entier de 1 à 9 (le serveur applique la même règle).
+  const voyageurs = champs.voyageurs.value.trim();
+  erreurs.voyageurs = /^[1-9]$/.test(voyageurs) ? "" : `Indiquez un nombre de voyageurs entre 1 et ${VOYAGEURS_MAX}, en chiffres.`;
   let premier = null;
   for (const nom of Object.keys(erreurs)) {
     montrerErreurChamp(nom, erreurs[nom]);
@@ -513,6 +538,13 @@ function construireAlerte(texte) {
   return alerte;
 }
 
+// La note d'un mode (« Une personne à bord, voiture thermique »). À plusieurs, pour un mode
+// compté par véhicule, elle est remplacée par le nombre de voyageurs et de véhicules.
+function noteDuMode(option) {
+  const vehicules = enGroupe() && option.groupe ? option.groupe.vehicules : null;
+  return vehicules ? `${VOYAGEURS} voyageurs dans ${vehicules} véhicule${vehicules > 1 ? "s" : ""}` : MODES[option.mode].note;
+}
+
 // La précision courte d'une ligne, d'après ce que l'option contient :
 // gares et correspondances (train, car), aéroports de calcul (avion), jours d'étape
 // (marche, vélo), sinon la distance et la note du mode (voiture).
@@ -531,7 +563,7 @@ function precisionCourte(option) {
     const jours = option.effort.jours;
     return `${distance} · ${jours ? `environ ${nombre(jours)} jour${jours > 1 ? "s" : ""} d'étape` : "moins d'une journée d'effort"}`;
   }
-  return `${distance} · ${MODES[option.mode].note.toLowerCase()}`;
+  return `${distance} · ${noteDuMode(option).toLowerCase()}`;
 }
 
 // « Mesuré » ou « estimé » : ce que le détail garde de la provenance de chaque valeur.
@@ -564,19 +596,22 @@ function construireDetail(option, reponse, villes) {
   // Le CO₂ en grand : la lettre, les kg, le niveau en mots (jamais la couleur seule).
   const co2 = creer("div", "co2 co2-grand");
   const texteCo2 = creer("div");
+  const groupe = duGroupe(option);
   texteCo2.append(
-    creer("span", "chiffre", ecrireCo2(option.co2_kg)),
-    creer("span", "precision", "par personne, aller simple"),
+    creer("span", "chiffre", ecrireCo2(groupe.co2_kg)),
+    creer("span", "precision", enGroupe() ? `pour ${VOYAGEURS} voyageurs, aller simple` : "par personne, aller simple"),
   );
   co2.append(construireLettre(option.niveau), texteCo2);
+  detail.append(co2);
+  if (enGroupe() && option.co2_kg !== 0) detail.append(creer("p", "precision", `Soit ${ecrireKg(option.co2_kg)} de CO₂e par personne.`));
   detail.append(
-    co2,
-    creer("p", "precision", `Niveau ${option.niveau}, ${reperes.niveau_libelle} · ${nombre(option.intensite_g_pkm, 1)} g par km`),
+    // Le niveau est celui d'une personne : les grammes par km et par voyageur.
+    creer("p", "precision", `Niveau ${option.niveau}, ${reperes.niveau_libelle} · ${nombre(option.intensite_g_pkm, 1)} g par km${enGroupe() ? " et par personne" : ""}`),
     construireEchelle(option.niveau, reponse.niveaux),
   );
   if (reperes.comparaison) detail.append(creer("p", "comparaison", reperes.comparaison));
   if (reperes.classement) detail.append(creer("p", "precision", reperes.classement));
-  const fourchette = ecrireFourchette(option.incertitude, "Fourchette d'incertitude non disponible pour cette valeur");
+  const fourchette = ecrireFourchette(groupe.incertitude, "Fourchette d'incertitude non disponible pour cette valeur");
   if (fourchette) detail.append(creer("p", "precision", fourchette));
   // Part du budget carbone annuel : seulement si l'équipe a fourni ce budget et sa source.
   if (reponse.budget_carbone && reperes.part_budget_pct !== null && reperes.part_budget_pct !== undefined) {
@@ -584,13 +619,16 @@ function construireDetail(option, reponse, villes) {
   }
   if (option.co2_indicatif) {
     // Seconde estimation, par une autre méthode : affichée pour information seulement.
+    const indicatif = enGroupe() && groupe.co2_indicatif_kg !== undefined && groupe.co2_indicatif_kg !== null
+      ? `${ecrireKg(groupe.co2_indicatif_kg)} pour le groupe (${ecrireKg(option.co2_indicatif.co2_kg)} par personne)`
+      : ecrireKg(option.co2_indicatif.co2_kg);
     detail.append(creer("p", "precision",
-      `À titre indicatif : ${ecrireKg(option.co2_indicatif.co2_kg)} selon ${sourceCourte(option.co2_indicatif.source)}. Cette valeur ne sert ni au niveau ni au classement.`));
+      `À titre indicatif : ${indicatif} selon ${sourceCourte(option.co2_indicatif.source)}. Cette valeur ne sert ni au niveau ni au classement.`));
   }
 
   // Durée : ce qu'elle couvre, et le trajet dont elle est tirée (train, car) ou les jours d'étape.
   const duree = creer("p", "detail-bloc");
-  duree.append(creer("strong", "", "Durée : "), `${ecrireDuree(option.duree_min)}. ${mode.note}.`);
+  duree.append(creer("strong", "", "Durée : "), `${ecrireDuree(option.duree_min)}. ${noteDuMode(option)}.`);
   if (option.effort && option.effort.texte) duree.append(` ${option.effort.texte}.`);
   blocTrajet.append(duree);
   const trajet = decrireTrajet(option.trajet);
@@ -671,9 +709,15 @@ function construireOption(option, badges, reponse, choix, villes, rang) {
   // valeur est écrit pour les lecteurs d'écran (et affiché sur téléphone).
   const valeurs = creer("dl", "option-valeurs");
   const gratuit = option.prix_min === 0 && option.prix_max === 0;
-  const prix = [creer("span", "chiffre", ecrirePrix(option.prix_min, option.prix_max))];
+  // À plusieurs : le total du groupe en grand, la valeur par personne dessous.
+  const groupe = duGroupe(option);
+  const prix = [creer("span", "chiffre", ecrirePrix(groupe.prix_min, groupe.prix_max))];
   // Une fourchette indicative n'est jamais présentée comme un prix ferme.
-  if (!gratuit) prix.push(creer("span", "precision", option.type_prix === "reel" ? "prix réel" : "indicatif"));
+  if (!gratuit) {
+    const nature = option.type_prix === "reel" ? "prix réel" : "indicatif";
+    prix.push(creer("span", "precision", enGroupe() ? `${nature}, pour ${VOYAGEURS}` : nature));
+    if (enGroupe()) prix.push(creer("span", "precision", `${ecrirePrix(option.prix_min, option.prix_max)} par personne`));
+  }
   const duree = [creer("span", "chiffre", ecrireDuree(option.duree_min))];
   if (estEstimee(option.source.duree)) duree.push(creer("span", "precision", "estimation"));
   const co2 = creer("div", "co2");
@@ -681,10 +725,12 @@ function construireOption(option, badges, reponse, choix, villes, rang) {
   // À 0 kg, la règle du site s'applique : « Aucune émission à l'usage », jamais « 0 kg ».
   const texteCo2 = creer("div");
   texteCo2.append(
-    creer("span", "chiffre", option.co2_kg === 0 ? "Aucune" : ecrireKg(option.co2_kg)),
-    creer("span", "precision", option.co2_kg === 0 ? "émission à l'usage" : "CO₂e"),
-    creer("span", "visuellement-cache", `, niveau ${option.niveau}, ${(option.reperes || {}).niveau_libelle || ""}`),
+    creer("span", "chiffre", option.co2_kg === 0 ? "Aucune" : ecrireKg(groupe.co2_kg)),
+    creer("span", "precision", option.co2_kg === 0 ? "émission à l'usage" : enGroupe() ? `CO₂e pour ${VOYAGEURS}` : "CO₂e"),
   );
+  if (enGroupe() && option.co2_kg !== 0) texteCo2.append(creer("span", "precision", `${ecrireKg(option.co2_kg)} par personne`));
+  // La lettre vient toujours de l'intensité par personne.
+  texteCo2.append(creer("span", "visuellement-cache", `, niveau ${option.niveau}, ${(option.reperes || {}).niveau_libelle || ""}`));
   co2.append(construireLettre(option.niveau), texteCo2);
   valeurs.append(
     construireValeur("Prix", prix),
@@ -824,6 +870,15 @@ function totaliser(options, reponse) {
       ? [somme((o) => o.incertitude[0]), somme((o) => o.incertitude[1])]
       : null,
     part_budget_pct: budget ? co2 / budget.valeur_kg_par_an * 100 : null,
+    // Les mêmes sommes pour tout le groupe (égales aux précédentes avec un seul voyageur).
+    groupe: {
+      prix_min: somme((o) => duGroupe(o).prix_min),
+      prix_max: somme((o) => duGroupe(o).prix_max),
+      co2_kg: somme((o) => duGroupe(o).co2_kg),
+      incertitude: options.every((o) => duGroupe(o).incertitude)
+        ? [somme((o) => duGroupe(o).incertitude[0]), somme((o) => duGroupe(o).incertitude[1])]
+        : null,
+    },
   };
 }
 
@@ -835,80 +890,105 @@ function modesChoisis(reponse) {
   });
 }
 
-// Recalcule et réécrit le total du voyage d'après les modes choisis.
+// Met à jour tout ce qui dépend des modes choisis : la ligne encadrée, le total d'un voyage
+// à étapes, le rappel des modes, l'adresse de la page, la carte, la phrase d'écart, la fiche.
+// Sur un trajet simple, aucun mode n'est retenu au départ : la carte « Votre choix » le dit.
 function afficherTotal(reponse) {
   const modes = modesChoisis(reponse);
-  const options = reponse.segments.map((segment, rang) => segment.options.find((o) => o.mode === modes[rang]));
-  const total = totaliser(options, reponse);
+  const plusieurs = reponse.segments.length > 1;
+  const complet = modes.every(Boolean);
 
-  // La carte choisie de chaque segment est encadrée.
+  // La ligne choisie de chaque segment est encadrée.
   document.querySelectorAll("#segments .option").forEach((carte) => {
     carte.classList.toggle("selectionnee", carte.querySelector(".choisir input").checked);
   });
-  // Un raccourci est « enfoncé » quand la sélection actuelle est exactement la sienne.
-  for (const bouton of document.querySelectorAll("#raccourcis button")) {
-    const cible = reponse.raccourcis[bouton.dataset.raccourci].modes;
-    bouton.setAttribute("aria-pressed", String(cible.join() === modes.join()));
+  document.getElementById("choix-vide").hidden = complet;
+  document.getElementById("voyage-recap").hidden = !complet;
+  document.getElementById("ecart-indisponible").textContent = "";
+  carteDuVoyage.mettreAJour(); // la carte retrace le mode choisi pour chaque segment
+  mettreAJourAdresse(reponse); // l'adresse de la page suit le choix : c'est le lien partageable
+  if (!complet) {
+    demandeDEcart += 1; // une réponse encore attendue ne doit plus s'afficher
+    ecrireEcart(reponse, null);
+    return;
   }
 
-  const valeurs = document.getElementById("totaux");
-  const co2 = creer("div", "co2");
-  const texteCo2 = creer("div");
-  texteCo2.append(
-    creer("span", "chiffre", ecrireCo2(total.co2_kg)),
-    creer("span", "precision", `Niveau ${total.niveau}, ${total.niveau_libelle} · ${nombre(total.intensite_g_pkm, 1)} g par km en moyenne`),
-  );
-  co2.append(construireLettre(total.niveau), texteCo2);
-  const blocCo2 = [co2];
-  const fourchette = ecrireFourchette(total.incertitude, "Fourchette d'incertitude non disponible pour ce total");
-  if (fourchette) blocCo2.push(creer("span", "precision", fourchette));
-  if (reponse.budget_carbone && total.part_budget_pct !== null) {
-    blocCo2.push(construireBudget(total.part_budget_pct, reponse.budget_carbone));
+  const options = reponse.segments.map((segment, rang) => segment.options.find((o) => o.mode === modes[rang]));
+  const total = totaliser(options, reponse);
+  const groupe = total.groupe;
+  const co2Ecrit = total.co2_kg === 0 ? "aucune émission à l'usage" : `${ecrireKg(groupe.co2_kg)} de CO₂e`;
+  const pour = enGroupe() ? ` pour ${VOYAGEURS} voyageurs` : "";
+  if (plusieurs) {
+    // Un raccourci est « enfoncé » quand la sélection actuelle est exactement la sienne.
+    for (const bouton of document.querySelectorAll("#raccourcis button")) {
+      const cible = reponse.raccourcis[bouton.dataset.raccourci].modes;
+      bouton.setAttribute("aria-pressed", String(cible.join() === modes.join()));
+    }
+    const gratuit = total.prix_min === 0 && total.prix_max === 0;
+    const co2 = creer("div", "co2");
+    const texteCo2 = creer("div");
+    texteCo2.append(
+      creer("span", "chiffre", ecrireCo2(groupe.co2_kg)),
+      ...(enGroupe() && total.co2_kg !== 0 ? [creer("span", "precision", `Soit ${ecrireKg(total.co2_kg)} par personne`)] : []),
+      creer("span", "precision", `Niveau ${total.niveau}, ${total.niveau_libelle} · ${nombre(total.intensite_g_pkm, 1)} g par km${enGroupe() ? " et par personne" : ""} en moyenne`),
+    );
+    co2.append(construireLettre(total.niveau), texteCo2);
+    const blocCo2 = [co2];
+    const fourchette = ecrireFourchette(groupe.incertitude, "Fourchette d'incertitude non disponible pour ce total");
+    if (fourchette) blocCo2.push(creer("span", "precision", fourchette));
+    if (reponse.budget_carbone && total.part_budget_pct !== null) {
+      blocCo2.push(construireBudget(total.part_budget_pct, reponse.budget_carbone));
+    }
+    document.getElementById("totaux").replaceChildren(
+      construireValeur("Prix total", [
+        creer("span", "chiffre", ecrirePrix(groupe.prix_min, groupe.prix_max)),
+        // Un total gratuit n'a rien d'indicatif.
+        ...(gratuit ? [] : [creer("span", "precision", enGroupe() ? `Prix indicatif, pour ${VOYAGEURS} voyageurs` : "Prix indicatif, par personne")]),
+        ...(gratuit || !enGroupe() ? [] : [creer("span", "precision", `Soit ${ecrirePrix(total.prix_min, total.prix_max)} par personne`)]),
+      ]),
+      construireValeur("Durée totale", [
+        creer("span", "chiffre", ecrireDuree(total.duree_min)),
+        creer("span", "precision", `Dont ${ecrireDuree(total.attente_totale_min)} d'attente entre les segments (estimation)`),
+        // La marche et le vélo comptent en temps d'effort : la durée totale n'est pas un nombre de jours de voyage.
+        ...(total.jours_d_etape > 0 ? [creer("span", "precision",
+          `Cette durée additionne des temps d'effort à pied ou à vélo : ni les nuits ni les pauses n'y sont. Comptez environ ${nombre(total.jours_d_etape)} jour${total.jours_d_etape > 1 ? "s" : ""} d'étape pour ces segments.`)] : []),
+      ]),
+      construireValeur(enGroupe() ? `CO₂ total pour ${VOYAGEURS} voyageurs` : "CO₂ total par personne", blocCo2),
+    );
   }
-  valeurs.replaceChildren(
-    construireValeur("Prix total", [
-      creer("span", "chiffre", ecrirePrix(total.prix_min, total.prix_max)),
-      // Un total gratuit n'a rien d'indicatif.
-      ...(total.prix_min === 0 && total.prix_max === 0 ? [] : [creer("span", "precision", "Prix indicatif, par personne")]),
-    ]),
-    construireValeur("Durée totale", [
-      creer("span", "chiffre", ecrireDuree(total.duree_min)),
-      creer("span", "precision", `Dont ${ecrireDuree(total.attente_totale_min)} d'attente entre les segments (estimation)`),
-      // La marche et le vélo comptent en temps d'effort : la durée totale n'est pas un nombre de jours de voyage.
-      ...(total.jours_d_etape > 0 ? [creer("span", "precision",
-        `Cette durée additionne des temps d'effort à pied ou à vélo : ni les nuits ni les pauses n'y sont. Comptez environ ${nombre(total.jours_d_etape)} jour${total.jours_d_etape > 1 ? "s" : ""} d'étape pour ces segments.`)] : []),
-    ]),
-    construireValeur("CO₂ total par personne", blocCo2),
-  );
 
   // Rappel des modes choisis, segment par segment, et annonce pour les lecteurs d'écran.
   const recap = reponse.segments.map((segment, rang) =>
     `${segment.depart.ville} → ${segment.arrivee.ville} : ${MODES[modes[rang]].nom.toLowerCase()}`);
   document.getElementById("recap-voyage").replaceChildren(...recap.map((texte) => creer("li", "", texte)));
-  document.getElementById("annonce-total").textContent =
-    `Total du voyage : ${ecrirePrix(total.prix_min, total.prix_max, "euros").toLowerCase()}, ${ecrireDuree(total.duree_min)}, ${total.co2_kg === 0 ? "aucune émission à l'usage" : `${ecrireKg(total.co2_kg)} de CO₂e`}, niveau ${total.niveau}.`;
-  // La carte du voyage retrace le mode choisi pour chaque segment.
-  carteDuVoyage.mettreAJour();
-  // L'adresse de la page suit le choix : c'est le lien partageable. Puis la phrase d'écart.
-  mettreAJourAdresse(reponse);
+  document.getElementById("annonce-total").textContent = plusieurs
+    ? `Total du voyage${pour} : ${ecrirePrix(groupe.prix_min, groupe.prix_max, "euros").toLowerCase()}, ${ecrireDuree(total.duree_min)}, ${co2Ecrit}, niveau ${total.niveau}.`
+    : `Mode retenu : ${MODES[modes[0]].article}, ${co2Ecrit}${pour}, niveau ${total.niveau}.`;
   afficherEcart(reponse);
 }
 
 // Coche, dans chaque segment, le mode d'un raccourci (ou d'une liste de modes), puis met le total à jour.
+// Les modes viennent du serveur (raccourcis, sélection) : ce sont des identifiants de modes.json.
 function appliquerModes(modes, reponse) {
   modes.forEach((mode, rang) => {
-    const bouton = document.querySelector(`input[name="segment-${rang}"][value="${mode}"]`);
+    const bouton = mode && document.querySelector(`input[name="segment-${rang}"][value="${mode}"]`);
     if (bouton) bouton.checked = true;
   });
   afficherTotal(reponse);
 }
 
-// Prépare la carte « Votre voyage » : les trois raccourcis, puis le total.
+// Prépare la carte « Votre voyage » (plusieurs segments : raccourcis et total) ou « Votre
+// choix » (trajet simple : le mode retenu, s'il y en a un).
 function afficherVoyage(reponse) {
   const carte = document.getElementById("voyage");
   const plusieurs = reponse.segments.length > 1;
-  carte.hidden = !plusieurs;
-  if (!plusieurs) return;
+  // Un trajet simple sans aucune option n'a rien à choisir.
+  carte.hidden = !plusieurs && reponse.raccourcis === null;
+  if (carte.hidden) return;
+  document.getElementById("titre-voyage").textContent = plusieurs ? "Votre voyage" : "Votre choix";
+  document.getElementById("titre-recap").textContent = plusieurs ? "Modes choisis" : "Mode retenu";
+  document.getElementById("voyage-plusieurs").hidden = !plusieurs;
+  document.getElementById("note-voyage").hidden = !plusieurs;
 
   const impossible = document.getElementById("voyage-impossible");
   const contenu = document.getElementById("voyage-contenu");
@@ -918,7 +998,7 @@ function afficherVoyage(reponse) {
   if (reponse.raccourcis === null) return;
 
   const zone = document.getElementById("raccourcis");
-  zone.replaceChildren(...Object.entries(RACCOURCIS).map(([nom, libelle]) => {
+  zone.replaceChildren(...(plusieurs ? Object.entries(RACCOURCIS) : []).map(([nom, libelle]) => {
     const bouton = creer("button", "bouton bouton-secondaire", libelle);
     bouton.type = "button";
     bouton.dataset.raccourci = nom;
@@ -926,10 +1006,10 @@ function afficherVoyage(reponse) {
     bouton.addEventListener("click", () => appliquerModes(reponse.raccourcis[nom].modes, reponse));
     return bouton;
   }));
-  // Au départ : les modes du lien ouvert, s'il en donnait ; sinon le voyage le moins
-  // émetteur. C'est le serveur qui tranche (« selection »), et qui dit quels modes du
-  // lien ne sont pas proposés.
-  ecartsConnus.set(reponse.selection.modes.join(), reponse.selection.ecart);
+  // Au départ : les modes du lien ouvert, s'il en donnait ; sinon le voyage le moins émetteur
+  // (plusieurs segments) ou aucun mode (trajet simple). C'est le serveur qui tranche
+  // (« selection »), et qui dit quels modes du lien ne sont pas proposés.
+  if (reponse.selection.total) ecartsConnus.set(reponse.selection.modes.join(), reponse.selection.ecart);
   appliquerModes(reponse.selection.modes, reponse);
 }
 
@@ -937,7 +1017,7 @@ function afficherVoyage(reponse) {
 // clairement, au-dessus des résultats. Les phrases viennent du serveur.
 function afficherAvisDuLien(reponse) {
   const avis = document.getElementById("avis-lien");
-  const refus = (reponse.selection && reponse.segments.length > 1 && reponse.selection.modes_refuses) || [];
+  const refus = (reponse.selection && reponse.selection.modes_refuses) || [];
   avis.replaceChildren(...refus.map((texte) => creer("p", "", texte)));
   avis.hidden = refus.length === 0;
 }
@@ -945,7 +1025,7 @@ function afficherAvisDuLien(reponse) {
 // --- Lien partageable ---
 
 // Les paramètres qui décrivent entièrement le voyage affiché : villes (nom complet et
-// position), date, et le mode choisi pour chaque segment d'un voyage à étapes.
+// position), date, nombre de voyageurs, et le mode choisi pour chaque segment.
 function adresseDuVoyage(reponse) {
   const adresse = new URLSearchParams();
   const dernier = reponse.etapes.length - 1;
@@ -955,9 +1035,9 @@ function adresseDuVoyage(reponse) {
     adresse.set(`${nom}_point`, `${lieu.lon},${lieu.lat}`);
   });
   adresse.set("date", reponse.date);
-  if (reponse.segments.length > 1 && reponse.raccourcis !== null) {
-    modesChoisis(reponse).forEach((mode, rang) => { if (mode) adresse.set(`mode${rang + 1}`, mode); });
-  }
+  adresse.set("voyageurs", String(VOYAGEURS));
+  // Le mode retenu pour chaque segment, s'il y en a un (un trajet simple peut n'en avoir aucun).
+  modesChoisis(reponse).forEach((mode, rang) => { if (mode) adresse.set(`mode${rang + 1}`, mode); });
   return adresse;
 }
 
@@ -1004,37 +1084,54 @@ function ecrireEcart(reponse, phrase) {
   zone.hidden = !phrase;
   // Le voyage de comparaison, en clair : ses modes et son total.
   const plus = reponse.plus_emetteur;
-  reference.hidden = !phrase || !plus || plus.co2_kg === 0;
+  // Inutile quand le voyage affiché est lui-même le plus émetteur : la phrase le dit déjà.
+  reference.hidden = !phrase || !plus || plus.co2_kg === 0 || plus.modes.join() === modesChoisis(reponse).join();
   if (!reference.hidden) {
-    reference.textContent = `Voyage le plus émetteur parmi les modes proposés : ${plus.modes.map((mode) => MODES[mode].article).join(", puis ")}, ${ecrireKg(plus.co2_kg)} de CO₂e. C'est un constat, pas un conseil.`;
+    const co2 = enGroupe() ? `${ecrireKg(duGroupe(plus).co2_kg)} de CO₂e pour ${VOYAGEURS} voyageurs` : `${ecrireKg(plus.co2_kg)} de CO₂e`;
+    reference.textContent = `${reponse.segments.length > 1 ? "Voyage le plus émetteur" : "Option la plus émettrice"} parmi les modes proposés : ${plus.modes.map((mode) => MODES[mode].article).join(", puis ")}, ${co2}. C'est un constat, pas un conseil.`;
   }
   construireFiche(reponse);
 }
+
+// Le serveur n'a pas répondu : on le dit, au lieu de laisser la phrase disparaître sans raison.
+const ECART_INDISPONIBLE = "La comparaison avec le plus émetteur n'a pas pu être calculée : le serveur ne répond pas. Les autres valeurs affichées restent justes. Choisissez de nouveau un mode pour réessayer.";
 
 async function afficherEcart(reponse) {
   const cle = modesChoisis(reponse).join();
   demandeDEcart += 1;
   const numero = demandeDEcart;
+  const indisponible = document.getElementById("ecart-indisponible");
+  indisponible.textContent = "";
   if (ecartsConnus.has(cle)) {
     ecrireEcart(reponse, ecartsConnus.get(cle));
     return;
   }
   ecrireEcart(reponse, null); // pas de phrase périmée pendant l'attente
+  let recu = false;
   try {
-    const donnees = await (await fetch(`/comparer?${adresseDuVoyage(reponse)}`)).json();
-    if (donnees.selection && donnees.selection.modes.join() === cle) ecartsConnus.set(cle, donnees.selection.ecart);
+    const reponseDuServeur = await fetch(`/comparer?${adresseDuVoyage(reponse)}`);
+    const donnees = await reponseDuServeur.json();
+    if (reponseDuServeur.ok && donnees.selection && donnees.selection.modes.join() === cle) {
+      ecartsConnus.set(cle, donnees.selection.ecart);
+      recu = true;
+    }
   } catch (erreur) {
-    return; // sans réponse, pas de phrase : le total, lui, est déjà affiché
+    console.error("Phrase d'écart : appel de /comparer impossible :", erreur);
   }
   // Les réponses peuvent arriver dans le désordre : seule la dernière demande compte.
-  if (numero === demandeDEcart && ecartsConnus.has(cle)) ecrireEcart(reponse, ecartsConnus.get(cle));
+  if (numero !== demandeDEcart) return;
+  if (recu) ecrireEcart(reponse, ecartsConnus.get(cle));
+  else indisponible.textContent = ECART_INDISPONIBLE;
 }
 
 // --- Fiche de voyage imprimable ---
 // La fiche est un bloc à part (#fiche), visible seulement à l'impression. Elle reprend le
-// voyage affiché : l'itinéraire, un tableau (une ligne par segment, avec le mode choisi ;
-// pour un trajet simple, une ligne par option), les totaux, la phrase d'écart, le détail
-// déplié de chaque ligne, les sources en toutes lettres et la date d'édition.
+// voyage affiché, au plus court :
+// - l'itinéraire ; pour un voyage à étapes, le mode choisi de chaque segment et le total ;
+// - par segment, un tableau compact de toutes les options (prix, durée, CO₂, niveau) ;
+// - le détail complet du seul mode choisi, avec la source de chaque valeur en toutes lettres ;
+//   sans mode choisi (trajet simple), les sources de toutes les options, en petit ;
+// - la phrase d'écart, les mises en garde, la date d'édition et le lien.
 // Tout y est écrit en mots : elle reste lisible en noir et blanc.
 
 function cellule(balise, texte, portee) {
@@ -1043,101 +1140,141 @@ function cellule(balise, texte, portee) {
   return element;
 }
 
+// Prix et CO₂ d'une option (ou d'un total) dans la fiche : le groupe, puis la part d'une personne.
+function prixDeLaFiche(valeurs) {
+  const groupe = duGroupe(valeurs);
+  const gratuit = valeurs.prix_min === 0 && valeurs.prix_max === 0;
+  return enGroupe() && !gratuit
+    ? `${ecrirePrix(groupe.prix_min, groupe.prix_max)} (${ecrirePrix(valeurs.prix_min, valeurs.prix_max)} par personne)`
+    : ecrirePrix(groupe.prix_min, groupe.prix_max);
+}
+
+function co2DeLaFiche(valeurs) {
+  const groupe = duGroupe(valeurs);
+  return enGroupe() && valeurs.co2_kg !== 0
+    ? `${ecrireCo2(groupe.co2_kg)} (${ecrireKg(valeurs.co2_kg)} par personne)`
+    : ecrireCo2(groupe.co2_kg);
+}
+
+// construireTableau("Titre", ["Mode", …], [[cellules], …]) : la première cellule de chaque
+// ligne est son en-tête.
+function construireTableau(titre, colonnes, lignes) {
+  const tableau = creer("table", "fiche-tableau");
+  tableau.append(creer("caption", "", titre));
+  const tete = creer("tr");
+  colonnes.forEach((nom) => tete.append(cellule("th", nom, "col")));
+  const entete = creer("thead");
+  entete.append(tete);
+  const corps = creer("tbody");
+  for (const cellules of lignes) {
+    const ligne = creer("tr");
+    cellules.forEach((texte, rang) => ligne.append(cellule(rang === 0 ? "th" : "td", texte, rang === 0 ? "row" : null)));
+    corps.append(ligne);
+  }
+  tableau.append(entete, corps);
+  return tableau;
+}
+
+// Les sources d'une option, en toutes lettres : [["distance", texte], …].
+function sourcesDeLOption(option) {
+  const noms = { distance: "distance", duree: "durée", prix: "prix", co2: "CO₂" };
+  const sources = Object.entries(noms).map(([cle, nom]) => [nom, option.source[cle] || "non précisée"]);
+  if (option.co2_indicatif) sources.push(["valeur indicative", option.co2_indicatif.source]);
+  return sources;
+}
+
 function construireFiche(reponse) {
   const fiche = document.getElementById("fiche");
   const plusieurs = reponse.segments.length > 1;
   const villes = reponse.etapes.map((lieu) => lieu.ville).join(" → ");
   const titre = creer("h2", "", `Fiche de voyage : ${villes}`);
   titre.id = "titre-fiche";
-  const blocs = [titre, creer("p", "", `Voyage du ${ecrireDate(reponse.date)} · 1 personne · aller simple`)];
+  const blocs = [
+    titre,
+    creer("p", "", `Voyage du ${ecrireDate(reponse.date)} · ${ecrireVoyageurs()} · aller simple`),
+    creer("p", "", `Itinéraire : ${reponse.etapes.map((lieu) => lieu.nom).join(" → ")}`),
+  ];
+  const noteValeurs = enGroupe()
+    ? `Prix indicatifs : ce sont des fourchettes, pas des tarifs à la date demandée. Prix et CO₂ sont donnés pour les ${VOYAGEURS} voyageurs, puis par personne entre parenthèses ; le niveau est celui d'une personne. Aller simple.`
+    : "Prix indicatifs : ce sont des fourchettes, pas des tarifs à la date demandée. Valeurs par personne, pour un aller simple.";
 
-  // L'itinéraire, avec le nom complet de chaque ville.
-  const itineraire = creer("ol", "liste");
-  reponse.etapes.forEach((lieu) => itineraire.append(creer("li", "", lieu.nom)));
-  blocs.push(creer("h3", "", "Itinéraire"), itineraire);
+  const modes = modesChoisis(reponse);
+  const choisies = reponse.segments.map((segment, rang) => segment.options.find((o) => o.mode === modes[rang]) || null);
+  const complet = choisies.every(Boolean);
+  // La phrase d'écart et le voyage de comparaison, tels qu'ils sont à l'écran.
+  const ecart = ["ecart-voyage", "ecart-reference"].map((id) => document.getElementById(id))
+    .filter((source) => !source.hidden).map((source) => creer("p", source.id === "ecart-voyage" ? "fiche-ecart" : "", source.textContent));
 
-  // Les lignes du tableau : le mode choisi de chaque segment, ou toutes les options d'un trajet simple.
-  let lignes = [];
-  if (plusieurs && reponse.raccourcis !== null) {
-    const modes = modesChoisis(reponse);
-    lignes = reponse.segments.map((segment, rang) => ({ segment, rang, option: segment.options.find((o) => o.mode === modes[rang]) }));
-  } else if (!plusieurs) {
-    const ordre = [...document.querySelectorAll("#segments .option")].map((carte) => carte.dataset.mode); // l'ordre du tri à l'écran
-    lignes = ordre.map((mode) => ({ segment: reponse.segments[0], rang: 0, option: reponse.segments[0].options.find((o) => o.mode === mode) }));
-  }
-  lignes = lignes.filter((ligne) => ligne.option);
-
-  if (plusieurs && reponse.raccourcis === null) {
-    blocs.push(creer("p", "", "Un des segments n'a aucune option : la fiche de ce voyage ne peut pas être établie."));
-  } else {
-    const tableau = creer("table", "fiche-tableau");
-    tableau.append(creer("caption", "", plusieurs ? "Mode choisi pour chaque segment" : "Options comparées pour ce trajet"));
-    const tete = creer("tr");
-    const colonnes = [...(plusieurs ? ["Segment"] : []), "Mode", "Distance", "Durée", "Prix (fourchette)", "CO₂e", "Niveau CO₂"];
-    colonnes.forEach((nom) => tete.append(cellule("th", nom, "col")));
-    const entete = creer("thead");
-    entete.append(tete);
-    const corps = creer("tbody");
-    for (const { segment, rang, option } of lignes) {
-      const ligne = creer("tr");
-      if (plusieurs) ligne.append(cellule("th", `${rang + 1}. ${segment.depart.ville} → ${segment.arrivee.ville}`, "row"));
-      ligne.append(
-        cellule(plusieurs ? "td" : "th", MODES[option.mode].nom, plusieurs ? null : "row"),
-        cellule("td", `${nombre(option.distance_km)} km`),
-        cellule("td", ecrireDuree(option.duree_min)),
-        cellule("td", ecrirePrix(option.prix_min, option.prix_max)),
-        cellule("td", ecrireCo2(option.co2_kg)),
-        cellule("td", `${option.niveau}, ${(option.reperes || {}).niveau_libelle || ""}`),
-      );
-      corps.append(ligne);
-    }
-    tableau.append(entete, corps);
-    blocs.push(tableau, creer("p", "fiche-note", "Prix indicatifs : ce sont des fourchettes, pas des tarifs à la date demandée. Valeurs par personne, pour un aller simple."));
-  }
-
-  if (plusieurs && lignes.length) {
-    const total = totaliser(lignes.map((ligne) => ligne.option), reponse);
+  if (plusieurs && !complet) {
+    blocs.push(creer("p", "", "Un des segments n'a aucune option : le total de ce voyage ne peut pas être calculé."));
+  } else if (plusieurs) {
+    // Le voyage composé : le mode choisi de chaque segment, puis le total.
+    blocs.push(construireTableau("Mode choisi pour chaque segment",
+      ["Segment", "Mode", "Distance", "Durée", "Prix (fourchette)", "CO₂e", "Niveau CO₂"],
+      reponse.segments.map((segment, rang) => {
+        const option = choisies[rang];
+        return [`${rang + 1}. ${segment.depart.ville} → ${segment.arrivee.ville}`, MODES[option.mode].nom, `${nombre(option.distance_km)} km`,
+          ecrireDuree(option.duree_min), prixDeLaFiche(option), co2DeLaFiche(option), `${option.niveau}, ${(option.reperes || {}).niveau_libelle || ""}`];
+      })));
+    const total = totaliser(choisies, reponse);
     const totaux = creer("dl", "fiche-totaux");
     const ajouter = (nom, valeur) => totaux.append(creer("dt", "", nom), creer("dd", "", valeur));
-    ajouter("Prix total", `${ecrirePrix(total.prix_min, total.prix_max)}${total.prix_min === 0 && total.prix_max === 0 ? "" : " (indicatif, par personne)"}`);
+    const gratuit = total.prix_min === 0 && total.prix_max === 0;
+    ajouter("Prix total", `${prixDeLaFiche(total)}${gratuit ? "" : enGroupe() ? " (indicatif)" : " (indicatif, par personne)"}`);
     ajouter("Durée totale", `${ecrireDuree(total.duree_min)}, dont ${ecrireDuree(total.attente_totale_min)} d'attente entre les segments (estimation)`
       + (total.jours_d_etape > 0 ? `. Cette durée additionne des temps d'effort à pied ou à vélo, sans les nuits ni les pauses : environ ${nombre(total.jours_d_etape)} jour${total.jours_d_etape > 1 ? "s" : ""} d'étape pour ces segments` : ""));
-    ajouter("CO₂ total par personne", ecrireCo2(total.co2_kg));
-    ajouter("Niveau du voyage", `${total.niveau}, ${total.niveau_libelle} (${nombre(total.intensite_g_pkm, 1)} g par km en moyenne)`);
-    const fourchette = ecrireFourchette(total.incertitude, null);
-    if (fourchette) ajouter("Incertitude", fourchette.replace("Fourchette : ", ""));
-    blocs.push(creer("h3", "", "Total du voyage"), totaux);
-    // La phrase d'écart et le voyage de comparaison, tels qu'ils sont à l'écran.
-    for (const id of ["ecart-voyage", "ecart-reference"]) {
-      const source = document.getElementById(id);
-      if (!source.hidden) blocs.push(creer("p", id === "ecart-voyage" ? "fiche-ecart" : "", source.textContent));
-    }
+    ajouter(enGroupe() ? `CO₂ total pour ${VOYAGEURS} voyageurs` : "CO₂ total par personne", co2DeLaFiche(total));
+    ajouter("Niveau du voyage", `${total.niveau}, ${total.niveau_libelle} (${nombre(total.intensite_g_pkm, 1)} g par km${enGroupe() ? " et par personne" : ""} en moyenne)`);
+    const fourchette = ecrireFourchette(total.groupe.incertitude, null);
+    if (fourchette) ajouter("Incertitude", fourchette.replace(/^Fourchette[^:]*: /, ""));
+    blocs.push(creer("h3", "", "Total du voyage"), totaux, ...ecart);
   }
 
-  // Le détail déplié de chaque ligne, puis ses sources en toutes lettres.
-  if (lignes.length) blocs.push(creer("h3", "", plusieurs ? "Détail des modes choisis" : "Détail des options"));
-  for (const { segment, rang, option } of lignes) {
+  // Par segment : toutes les options dans un tableau compact, puis le détail du seul mode choisi.
+  const blocsDeLignes = document.querySelectorAll("#segments .segment");
+  reponse.segments.forEach((segment, rang) => {
     const trajet = `${segment.depart.ville} → ${segment.arrivee.ville}`;
-    const bloc = creer("div", "fiche-detail");
-    bloc.append(
-      creer("h4", "", plusieurs ? `Segment ${rang + 1} : ${trajet}, ${MODES[option.mode].nom.toLowerCase()}` : MODES[option.mode].nom),
-      construireDetail(option, reponse, { depart: segment.depart.ville, arrivee: segment.arrivee.ville }),
-    );
-    const sources = creer("dl", "fiche-sources");
-    const noms = { distance: "distance", duree: "durée", prix: "prix", co2: "CO₂" };
-    for (const [cle, nom] of Object.entries(noms)) {
-      sources.append(creer("dt", "", `Source : ${nom}`), creer("dd", "", option.source[cle] || "non précisée"));
+    // Les options dans l'ordre affiché à l'écran (celui du tri).
+    const ordre = blocsDeLignes[rang] ? [...blocsDeLignes[rang].querySelectorAll(".option")].map((ligne) => ligne.dataset.mode) : [];
+    const options = ordre.map((mode) => segment.options.find((o) => o.mode === mode)).filter(Boolean);
+    if (!options.length) return;
+    const choisie = choisies[rang];
+    blocs.push(construireTableau(plusieurs ? `Segment ${rang + 1} : ${trajet}, options comparées` : `Options comparées pour ${trajet}`,
+      ["Mode", "Prix (fourchette)", "Durée", "CO₂e", "Niveau CO₂"],
+      options.map((option) => [
+        `${MODES[option.mode].nom}${option === choisie ? " (mode choisi)" : ""}`, prixDeLaFiche(option), ecrireDuree(option.duree_min),
+        co2DeLaFiche(option), `${option.niveau}, ${(option.reperes || {}).niveau_libelle || ""}`,
+      ])));
+    if (!plusieurs) blocs.push(...ecart);
+    if (choisie) {
+      const bloc = creer("div", "fiche-detail");
+      bloc.append(
+        creer("h3", "", `Détail du mode choisi : ${MODES[choisie.mode].nom.toLowerCase()}, ${trajet}`),
+        construireDetail(choisie, reponse, { depart: segment.depart.ville, arrivee: segment.arrivee.ville }),
+      );
+      const sources = creer("dl", "fiche-sources");
+      for (const [nom, texte] of sourcesDeLOption(choisie)) sources.append(creer("dt", "", `Source : ${nom}`), creer("dd", "", texte));
+      bloc.append(sources);
+      blocs.push(bloc);
+    } else {
+      // Aucun mode choisi : pas de détail, mais la source de chaque valeur reste écrite.
+      const sources = creer("ul", "fiche-sources-compactes");
+      for (const option of options) {
+        const ligne = creer("li");
+        ligne.append(creer("strong", "", `${MODES[option.mode].nom} : `), sourcesDeLOption(option).map(([nom, texte]) => `${nom} : ${texte}`).join(" ; "));
+        sources.append(ligne);
+      }
+      blocs.push(creer("h3", "", "Sources des valeurs"), sources);
     }
-    if (option.co2_indicatif) sources.append(creer("dt", "", "Source : valeur indicative"), creer("dd", "", option.co2_indicatif.source));
-    bloc.append(sources);
-    blocs.push(bloc);
-  }
+  });
 
   // Mentions : facteurs, mises en garde, date d'édition, lien du voyage.
-  const mentions = creer("ul", "liste");
+  const mentions = creer("ul", "liste fiche-mentions");
+  mentions.append(creer("li", "", noteValeurs));
   if (reponse.facteurs) mentions.append(creer("li", "", `Facteurs d'émission : ${reponse.facteurs.source}, récupérés le ${ecrireJour(reponse.facteurs.date)}.`));
-  (reponse.avertissements || []).forEach((texte) => mentions.append(creer("li", "", texte)));
+  (reponse.avertissements || []).filter((texte) => !/^Les prix sont indicatifs/.test(texte)).forEach((texte) => mentions.append(creer("li", "", texte)));
   if (plusieurs) mentions.append(creer("li", "", `La durée totale compte ${ecrireDuree(reponse.attente_entre_segments_min)} d'attente entre deux segments (convention à valider).`));
+  if (!complet && !plusieurs) mentions.append(creer("li", "", "Aucun mode n'est retenu sur cette fiche : le détail d'une option s'imprime quand on la choisit sur la page."));
   mentions.append(creer("li", "", "Démonstrateur réalisé dans le cadre d'un projet de fin d'études : le site ne vend ni ne réserve aucun billet."));
   blocs.push(
     creer("h3", "", "À savoir sur ces chiffres"), mentions,
@@ -1192,14 +1329,16 @@ function construireSegment(segment, rang, reponse) {
   titre.tabIndex = -1; // la carte du voyage y amène le focus (clic ou Entrée sur un segment)
   bloc.setAttribute("aria-labelledby", titre.id);
   bloc.append(titre);
-  if (plusieurs) bloc.append(creer("p", "meta", "Choisissez un mode pour ce segment : le total du voyage se met à jour."));
+  bloc.append(creer("p", "meta", plusieurs
+    ? "Choisissez un mode pour ce segment : le total du voyage se met à jour."
+    : "Vous pouvez retenir un mode avec « Choisir » : il sera repris dans le lien, sur la carte et sur la fiche."));
 
   const liste = creer("ul", "options");
-  liste.append(...options.map((option) => construireOption(option, badges[option.mode], reponse, plusieurs ? {
+  liste.append(...options.map((option) => construireOption(option, badges[option.mode], reponse, {
     groupe: `segment-${rang}`,
     libelle: `${MODES[option.mode].article} pour ${trajet}`,
     surChoix: () => afficherTotal(reponse),
-  } : null, { depart: segment.depart.ville, arrivee: segment.arrivee.ville }, rang)));
+  }, { depart: segment.depart.ville, arrivee: segment.arrivee.ville }, rang)));
   bloc.append(liste);
 
   // Modes sans option : on le dit, avec la raison.
@@ -1231,7 +1370,7 @@ function afficherBarre(reponse) {
   });
   // Date courte, pour tenir sur une ligne : « mer. 16 déc. 2026 » (la date complète est sous le titre).
   const dateCourte = new Date(`${reponse.date}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-  cases.push(["Aller", dateCourte]);
+  cases.push(["Aller", dateCourte], ["Voyageurs", String(VOYAGEURS)]);
   document.getElementById("barre-lieux").replaceChildren(...cases.map(([nom, valeur]) => {
     const bloc = creer("div");
     bloc.append(creer("dt", "", nom), creer("dd", "", valeur));
@@ -1250,6 +1389,8 @@ boutonModifier.addEventListener("click", () => {
 
 function afficherResultats(reponse) {
   enregistrerModes(reponse.modes);
+  VOYAGEURS = reponse.voyageurs || 1;
+  champs.voyageurs.value = String(VOYAGEURS);
   const villes = reponse.etapes.map((lieu) => lieu.ville).join(" → ");
   const nombreDeSegments = reponse.segments.length;
   const titre = document.getElementById("titre-resultats");
@@ -1257,8 +1398,8 @@ function afficherResultats(reponse) {
   document.title = `${villes} · [NOM]`;
   const nombreOptions = reponse.segments[0].options.length;
   document.getElementById("resume").textContent = nombreDeSegments > 1
-    ? `${ecrireDate(reponse.date)} · 1 personne · aller simple · ${nombreDeSegments} segments`
-    : `${ecrireDate(reponse.date)} · 1 personne · aller simple · ${nombreOptions} option${nombreOptions > 1 ? "s" : ""}`;
+    ? `${ecrireDate(reponse.date)} · ${ecrireVoyageurs()} · aller simple · ${nombreDeSegments} segments`
+    : `${ecrireDate(reponse.date)} · ${ecrireVoyageurs()} · aller simple · ${nombreOptions} option${nombreOptions > 1 ? "s" : ""}`;
 
   // Le lieu retenu s'affiche en toutes lettres (ville, région, pays) dans les champs du
   // haut : c'est là qu'on le lit, et là qu'on le modifie. Sa position est gardée, pour
@@ -1276,9 +1417,9 @@ function afficherResultats(reponse) {
   ecartsConnus.clear();
   document.getElementById("etat-lien").textContent = "";
   document.getElementById("lien-a-copier").hidden = true;
-  mettreAJourAdresse(reponse); // lien partageable : villes, positions, date (les modes suivent dans afficherTotal)
   construireFiche(reponse);
-  afficherVoyage(reponse);
+  afficherVoyage(reponse); // coche les modes de départ ; l'adresse (lien partageable), la carte et la fiche suivent
+  if (reponse.raccourcis === null) mettreAJourAdresse(reponse); // aucun mode à choisir : l'adresse garde villes, date et voyageurs
   afficherAvisDuLien(reponse);
   afficherEchelle(reponse);
   afficherBarre(reponse);
@@ -1376,6 +1517,9 @@ if (parametres.has("depart") || parametres.has("arrivee") || parametres.has("dat
   for (const nom of ["depart", "arrivee", "date"]) {
     champs[nom].value = parametres.get(nom) || "";
   }
+  // Un lien sans nombre de voyageurs vaut pour une personne ; une valeur fausse reste dans le
+  // champ, où le message d'erreur l'explique.
+  if (parametres.has("voyageurs")) champs.voyageurs.value = parametres.get("voyageurs");
   for (const nom of ["depart", "arrivee"]) {
     if (parametres.get(`${nom}_point`)) memoriserPosition(nom, parametres.get(`${nom}_point`));
   }

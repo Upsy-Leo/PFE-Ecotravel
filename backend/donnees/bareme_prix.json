@@ -1,6 +1,6 @@
 {
   "statut": "à valider",
-  "avertissement": "Prix INDICATIFS et PROVISOIRES, en euros par km et par voyageur, aller simple. Ils donnent un ordre de grandeur, pas un tarif : toujours afficher la fourchette, jamais une valeur unique. Chaque mode précise d'où viennent ses chiffres et ce qui n'a pas été vérifié.",
+  "avertissement": "Prix INDICATIFS et PROVISOIRES, en euros par km et par voyageur (par véhicule pour la voiture), aller simple. Ils donnent un ordre de grandeur, pas un tarif : toujours afficher la fourchette, jamais une valeur unique. Chaque mode précise d'où viennent ses chiffres et ce qui n'a pas été vérifié.",
   "methode": "prix minimum = distance × prix_min_eur_km ; prix maximum = distance × prix_max_eur_km, arrondis à l'euro. Comme pour les facteurs d'émission, un mode peut avoir plusieurs tranches de distance.",
   "releve_le": "2026-11-12",
   "modes": {
@@ -9,7 +9,7 @@
         { "jusqu_a_km": null, "prix_min_eur_km": 0.10, "prix_max_eur_km": 0.28 }
       ],
       "hypotheses": [
-        "Une seule personne dans la voiture (comme pour le facteur d'émission) : elle paie tout.",
+        "Une seule personne dans la voiture (comme pour le facteur d'émission) : elle paie tout. C'est donc le prix d'un véhicule : à plusieurs voyageurs, il est multiplié par le nombre de véhicules puis partagé (bareme.json, « groupe »).",
         "Seuls le carburant et les péages sont comptés. Ni usure, ni assurance, ni stationnement, ni location.",
         "Carburant : 2,00 à 2,20 €/L. RELEVÉ le 2026-11-12 (moyenne nationale E10, SP95 et gazole, données ouvertes prix-carburants, data.economie.gouv.fr).",
         "Consommation : 5 à 8 L/100 km. NON VÉRIFIÉ, ordre de grandeur.",

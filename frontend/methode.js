@@ -163,6 +163,10 @@ function afficher(reference) {
   const bareme = reference.bareme;
   document.getElementById("attente-segments").textContent =
     `${nombre(bareme.voyage.attente_entre_segments_min)} minutes par changement de segment`;
+  // Voyage à plusieurs : plafond du formulaire et places par véhicule (bareme.json, « à valider »).
+  document.getElementById("voyageurs-max").textContent = nombre(bareme.groupe.voyageurs_max);
+  document.getElementById("places-par-vehicule").textContent = Object.entries(bareme.groupe.places_par_vehicule)
+    .map(([mode, places]) => `${nombre(places)} places par ${(NOMS_MODES[mode] || mode).toLowerCase()}, conducteur compris`).join(" ; ");
 
   // Budget carbone annuel : affiché seulement si l'équipe a fourni la valeur et sa source.
   const budget = reference.budget_carbone;

@@ -36,7 +36,7 @@ Chaque option de transport, quelle que soit sa source, contient :
 | duree_min | durée estimée |
 | prix_min, prix_max | fourchette en euros, jamais une valeur unique si le prix est indicatif |
 | type_prix | `reel` ou `indicatif` |
-| co2_kg | émissions totales par passager |
+| co2_kg | émissions totales par passager (en voiture à plusieurs : la part d'un voyageur) |
 | intensite_g_pkm | g CO₂e par passager·km |
 | niveau | lettre A à E déduite de l'intensité |
 | incertitude | fourchette autour du CO₂ |
@@ -49,6 +49,7 @@ Chaque option de transport, quelle que soit sa source, contient :
 | reperes | repères de lecture du CO₂, ajoutés par `backend/reperes.py` quand les options d'un trajet sont réunies : `niveau_libelle` (le niveau en mots), `rang_co2` et `classement`, `comparaison` (phrase calculée), `part_budget_pct` (vide tant que le budget n'est pas fourni) |
 | effort | marche et vélo : temps d'effort traduit en jours d'étape (`jours`, `heures_par_jour`, `texte` : « 98 h de marche, soit environ 16 jours à 6 h par jour ») ; `jours` et `texte` vides si le trajet tient dans une journée d'effort ; vide pour les autres modes |
 | trace | tracé du segment pour la carte (chantier 2a) : `points` (liste de `[longitude, latitude]`, allégée), `nature` (`itineraire`, `arc` pour l'avion, `ligne_droite` en repli), `approximatif` (vrai pour une ligne droite), `source`. **Jamais vide** : sans tracé d'une source, ligne droite entre les deux villes. Ne sert à aucun calcul |
+| groupe | valeurs pour tout le groupe de voyageurs (étape B, `backend/groupe.py`) : `voyageurs`, `vehicules` (nombre de véhicules pour la voiture, vide pour les autres modes), `places_par_vehicule`, `prix_min`, `prix_max`, `co2_kg`, `incertitude`, `co2_indicatif_kg`. **Tous les autres champs restent des valeurs par personne.** Avec un seul voyageur, `groupe` répète les valeurs de l'option |
 | positions | points utiles à la carte : gares ou arrêts de départ et d'arrivée (train, car), aéroports de la paire de calcul (avion) ; chacun avec `role`, `sorte`, `nom`, `lon`, `lat` (vide sinon) |
 
 Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre.
@@ -62,7 +63,7 @@ Voyage en plusieurs segments (étape 12, `backend/voyage.py`) :
 - une seule date pour tout le voyage ;
 - un segment à pied ou à vélo compte pour son **temps d'effort** (la seule durée mesurée ; aucun mode ne compte les nuits), dans le total comme pour « le plus rapide » ; le total donne à part `jours_d_etape` et l'écran rappelle que la durée totale n'est pas un nombre de jours de voyage ;
 - la marche et le vélo, gratuits et à 0 kg, gagnent toujours « le moins émetteur » et « le moins cher » là où ils sont proposés ;
-- route : `/comparer?depart=Paris&etape1=Barcelone&arrivee=Madrid&date=…` (étapes `etape1` à `etape5`, chacune avec son `_point` facultatif). La réponse contient toujours `etapes`, `segments` et `raccourcis`, même pour un trajet simple ;
+- route : `/comparer?depart=Paris&etape1=Barcelone&arrivee=Madrid&date=…` (étapes `etape1` à `etape5`, chacune avec son `_point` facultatif ; `mode1` à `mode6` et `voyageurs`, facultatifs). La réponse contient toujours `etapes`, `segments`, `raccourcis`, `plus_emetteur`, `selection`, `voyageurs` et `places_par_vehicule`, même pour un trajet simple ;
 - les segments sont calculés trois à la fois (fils d'exécution), toutes les réponses passent par le cache.
 
 État réel : `type_prix` vaut toujours `indicatif` (aucune source de prix réel).
@@ -266,7 +267,7 @@ Faiblesses connues :
 
 Cible : `DA/maquette_resultats_bureau.png`. **Seul le front change.** Principe : moins d'informations sur la page, les plus importantes d'abord ; le reste à la demande, jamais supprimé. Trois sous-étapes : 4a recherche et lignes d'options (**faite le 10 décembre 2026**), 4b carte, tri et bas de page (**petite carte à droite et bas de page faits le 10 décembre 2026**, voir « Affichage (2b) » ; tri et cases des modes à gauche : pas commencés), 4c vérifications (**pas commencée**).
 
-À ne pas reproduire de la maquette (décision de l'utilisateur) : le champ « Voyageurs », le sélecteur « FR · € », le tri « Meilleur équilibre », la part du budget carbone tant que sa valeur manque, les horaires précis de vol, le lien « À propos ». Le nom du site reste « [NOM] ».
+À ne pas reproduire de la maquette (décision de l'utilisateur) : le sélecteur « FR · € », le tri « Meilleur équilibre », la part du budget carbone tant que sa valeur manque, les horaires précis de vol, le lien « À propos ». Le nom du site reste « [NOM] ». Le champ « Voyageurs », d'abord écarté, existe depuis l'étape B (10 décembre 2026).
 
 4a, ce qui est fait (`app.js`, `index.html`, `style.css`) :
 
@@ -291,16 +292,34 @@ Faiblesses connues de la 4a :
 
 ## Fiche de voyage (étape A, 10 décembre 2026)
 
-Première de trois étapes (A fiche de voyage, **faite** ; B nombre de voyageurs et C page « Pour les professionnels », **pas commencées** : une étape à la fois, sur validation de l'utilisateur).
+Trois étapes : A fiche de voyage et B nombre de voyageurs (**faites le 10 décembre 2026**), C page « Pour les professionnels » (**pas commencée** : une étape à la fois, sur validation de l'utilisateur).
 
-- **Lien partageable** : après une recherche, `app.js` réécrit l'adresse de la page (`history.replaceState`) avec les villes, leur position (`_point`), la date et, pour un voyage à étapes, `mode1` à `mode6` (le mode choisi par segment). Rien d'autre : aucune donnée personnelle. Un trajet simple n'a pas de mode choisi, donc pas de `mode1`.
-- **`/comparer` accepte `mode1` à `mode6`** (facultatifs) et renvoie deux clés de plus : `plus_emetteur` (total du voyage fait de l'option la plus émettrice de chaque segment) et `selection` (`modes`, `modes_refuses`, `total`, `ecart`). Sans mode demandé, la sélection est le voyage le moins émetteur. Un mode demandé qui n'est pas proposé : le défaut est gardé et `modes_refuses` porte une phrase, affichée en tête des résultats (`#avis-lien`). Un identifiant inconnu n'est jamais recopié dans la phrase.
-- **Phrase d'écart** (`voyage.phrase_d_ecart`, mêmes seuils que `reperes.py`) : le voyage sélectionné est comparé au plus émetteur ; le plus émetteur au moins émetteur ; 0 kg donne « N'émet pas de CO₂ à l'usage. » ; face à un voyage à 0 kg, pas de rapport calculé ; `None` si une seule combinaison existe. **Calculée par le serveur seulement** : quand l'utilisateur change de mode, la page redemande `/comparer` avec les modes (réponse depuis le cache, environ 0,6 s mesuré en local) et garde les phrases déjà reçues. Le total, lui, reste recalculé dans la page.
+- **Lien partageable** : après une recherche, `app.js` réécrit l'adresse de la page (`history.replaceState`) avec les villes, leur position (`_point`), la date, `voyageurs` et `mode1` à `mode6` (le mode choisi par segment). Rien d'autre : aucune donnée personnelle.
+- **Un mode par segment, y compris sur un trajet simple** (correction du 10 décembre 2026) : chaque ligne a son bouton radio « Choisir ». Voyage à étapes : le mode coché au départ est le moins émetteur. **Trajet simple : aucun mode n'est retenu au départ** ; la carte « Votre choix » le dit, et la petite carte trace alors la première ligne de la liste.
+- **`/comparer` accepte `mode1` à `mode6`** (facultatifs) et renvoie `plus_emetteur` (total fait de l'option la plus émettrice de chaque segment) et `selection` (`modes`, `modes_refuses`, `total`, `ecart`). Un mode demandé qui n'est pas proposé : le défaut est gardé (aucun mode sur un trajet simple) et `modes_refuses` porte une phrase, affichée en tête des résultats (`#avis-lien`). Un identifiant inconnu n'est jamais recopié dans la phrase.
+- **Phrase d'écart** (`voyage.phrase_d_ecart`, mêmes seuils que `reperes.py`) : le voyage sélectionné est comparé au plus émetteur ; le plus émetteur au moins émetteur ; 0 kg donne « N'émet pas de CO₂ à l'usage. » ; face à un voyage à 0 kg, pas de rapport calculé ; `None` si une seule combinaison existe. Sur un trajet simple, elle parle d'« option » et non de « voyage ». **Calculée par le serveur seulement** : quand l'utilisateur change de mode, la page redemande `/comparer` avec les modes (réponse depuis le cache, environ 0,6 s mesuré en local) et garde les phrases déjà reçues. **Si le serveur ne répond pas**, un message le dit (`#ecart-indisponible`, `role="status"`) ; le total, recalculé dans la page, reste affiché.
 - **« Copier le lien »** : `navigator.clipboard`, confirmation dans `#etat-lien` (`role="status"`). Si le navigateur refuse (site ouvert sans HTTPS ailleurs que sur `localhost`), le lien s'affiche dans un champ étiqueté, sélectionné.
-- **Fiche imprimable** : bouton « Imprimer ou enregistrer en PDF » (`window.print()`). La fiche est un bloc à part, `#fiche`, rempli par `construireFiche` et montré seulement par `@media print` (tout le reste est masqué). Contenu : itinéraire, tableau (une ligne par segment avec le mode choisi ; **pour un trajet simple, une ligne par option**, faute de mode choisi), totaux et niveau, phrase d'écart, détail déplié de chaque ligne, **source de chaque valeur en toutes lettres** (la règle de fiabilité n° 1 y est donc tenue), date des facteurs, mises en garde, date d'édition, lien. Noir sur blanc, niveaux en lettre et en mots.
-- Vérifié le 10 décembre 2026 dans Edge piloté par programme : lien rouvert (modes rétablis), mode refusé, copie et copie refusée, PDF produit, rendu « impression » en couleurs et en niveaux de gris, 320, 768 et 1 280 px, axe 4.14 sans violation. Captures dans `diagnostic/captures/fiche/`.
+- **Fiche imprimable** : bouton « Imprimer ou enregistrer en PDF » (`window.print()`). La fiche est un bloc à part, `#fiche`, rempli par `construireFiche` et montré seulement par `@media print`. Contenu : itinéraire ; pour un voyage à étapes, le mode choisi de chaque segment et le total ; par segment, **un tableau compact de toutes les options** (mode, prix, durée, CO₂, niveau en lettre et en mots) ; **le détail complet du seul mode choisi**, avec la source de chaque valeur en toutes lettres ; sans mode choisi (trajet simple), le tableau et les sources de chaque option en petit ; phrase d'écart, date des facteurs, mises en garde, date d'édition, lien. Noir sur blanc.
+- **Nombre de pages** (PDF produit par Edge, A4, 10 décembre 2026) : Paris–Lyon sans mode choisi 1 page ; avec l'avion choisi (le détail le plus long) 2 pages ; Paris–Barcelone–Madrid (train puis avion) 3 pages.
+- Vérifié le 10 décembre 2026 dans Edge piloté par programme : lien rouvert (modes et voyageurs rétablis), mode refusé, copie et copie refusée, serveur coupé puis rétabli, PDF, rendu « impression » en couleurs et en niveaux de gris, 320, 768 et 1 280 px, axe 4.14 sans violation. Captures dans `diagnostic/captures/fiche/`.
 
-Faiblesses connues : un lien dont la date est passée rouvre le formulaire en erreur (« Cette date est déjà passée ») ; le lien ne fige aucune valeur (les sources sont réinterrogées) ; la fiche d'un trajet simple déplie toutes les options et fait plusieurs pages (nombre de pages non compté de façon fiable) ; l'impression n'a été vue que par le rendu d'Edge, pas sur papier ; sans réponse du serveur au changement de mode, la phrase d'écart disparaît sans message.
+Faiblesses connues : un lien dont la date est passée rouvre le formulaire en erreur (« Cette date est déjà passée ») ; le lien ne fige aucune valeur (les sources sont réinterrogées) ; l'impression n'a été vue que par le rendu d'Edge, pas sur papier ; un mode choisi sur un trajet simple ne peut plus être « déchoisi » sans relancer la recherche ; dans la fiche, seul le mode choisi a ses sources (les autres options renvoient à la page Méthode).
+
+## Nombre de voyageurs (étape B, 10 décembre 2026)
+
+Champ « Voyageurs » du formulaire (1 à 9, 1 par défaut), paramètre `voyageurs` de `/comparer`, repris dans le lien partageable. Calcul dans `backend/groupe.py`, réglages dans `bareme.json` (`groupe` : `voyageurs_max`, `places_par_vehicule`), **« à valider »**.
+
+- **Aucun appel de plus aux sources** : les options sont calculées pour une personne comme avant (même cache), puis `groupe.appliquer` en déduit les valeurs du groupe, avant les repères.
+- **Avion, train, car, vélo, marche** : groupe = valeur d'une personne × nombre de voyageurs. La valeur par personne ne change pas.
+- **Voiture : comptée par véhicule.** Vérifié dans `facteurs_emission.json` (« Voiture thermique, une personne à bord », 110,56 g/km) et `bareme_prix.json` (« Une seule personne dans la voiture : elle paie tout ») : le facteur et le prix sont ceux du véhicule entier. Nombre de véhicules = voyageurs ÷ places, arrondi au supérieur ; groupe = un véhicule × nombre de véhicules ; par personne = groupe ÷ voyageurs. **5 places par voiture, conducteur compris : convention choisie par l'utilisateur le 10 décembre 2026, sans source, à valider.**
+- **Le niveau A à E reste par personne.** En voiture il peut changer : Paris–Lyon (465 km, 51 kg par voiture) donne 110,6 g/km et C seul, 55,3 g/km et C à deux, 22,1 g/km et B à cinq ; à six, deux voitures, 36,9 g/km et B.
+- **Champs touchés** : `prix_min`, `prix_max`, `co2_kg`, `intensite_g_pkm`, `niveau`, `incertitude` de la voiture (par personne) ; ses textes `source.co2` et `source.prix` (complétés par « 1 véhicule pour 5 voyageurs… ») ; une remarque de plus sur la voiture ; `groupe` sur toutes les options (dont `co2_indicatif_kg` pour l'avion) ; `groupe` dans chaque total (`totaliser`, raccourcis, `plus_emetteur`, `selection`) ; un avertissement de plus dans la réponse. La part du budget carbone annuel reste par personne.
+- **Cohérence** : classement, phrases de comparaison, raccourcis, badges, tri et phrase d'écart portent sur les valeurs par personne ; le total d'un groupe valant toujours la part d'une personne × le nombre de voyageurs, l'ordre est le même pour le groupe. À cinq, la voiture passe devant le car sur Paris–Lyon (10 kg par personne contre 15).
+- **Affichage** : à plusieurs, le total du groupe en grand et la valeur par personne dessous (ligne, détail, total du voyage, fiche, carte) ; la note « Une personne à bord » de la voiture est remplacée par « 5 voyageurs dans 1 véhicule ». **Avec un seul voyageur, rien ne change** : les tests qui existaient avant l'étape B passent sans modification.
+- Valeur fausse (0, 10, « deux », « 2,5 ») : le formulaire affiche « Indiquez un nombre de voyageurs entre 1 et 9, en chiffres. » ; le serveur répond 400 avant d'interroger une source.
+- Tests : `backend/tests/test_groupe.py` (un, deux, cinq et six voyageurs, sources simulées).
+
+Faiblesses connues : ni tarif de groupe, ni réduction, ni carte de transport ; pas de voiture de plus de cinq places ni de minibus ; le poids des passagers sur la consommation n'est pas compté ; tous les voyageurs prennent le même mode ; le texte du facteur dans `facteurs_emission.json` (« Le nombre de passagers n'est pas encore pris en compte par le moteur ») est réécrit par `actualiser_facteurs.py` et n'a pas été retouché ; la phrase de comparaison d'une option dit toujours « sur ce trajet » sans rappeler qu'elle vaut par personne ; à deux, la précision sous chaque chiffre passe sur trois lignes dans les colonnes étroites.
 
 ## Marche et vélo (chantier 3b, décisions du 9 décembre 2026)
 
@@ -336,6 +355,8 @@ Les étapes 1 à 8 de `PLAN_SUITE.md` sont faites, ainsi qu'une étape 8 bis de 
 **Chantier 3 (nouveaux modes), fait le 9 décembre 2026** : liste centrale des modes (3a), puis marche et vélo (3b).
 
 **Chantier 2 (carte interactive), 2a et 2b faites le 9 décembre 2026** : fond de carte, tracés de chaque option, carte du voyage avec Leaflet hébergé sur le site, distance du train et du car mesurée sur le tracé, cache refait (voir « Carte interactive » et « Cache »). La 2c attend l'accord de l'utilisateur.
+
+**Fiche de voyage et nombre de voyageurs (étapes A et B), faites le 10 décembre 2026** : lien partageable, écart avec le voyage le plus émetteur, fiche imprimable, calcul pour un groupe de 1 à 9 voyageurs (voir les deux sections de ce nom). Reste l'étape C, une page « Pour les professionnels ».
 
 Ce qui fonctionne : recherche d'un trajet, six modes (la marche et le vélo sous leur plafond), prix, durée, kg de CO₂e, niveau A–E, source de chaque valeur, page « Méthode et limites ».
 
@@ -397,7 +418,8 @@ backend/
   geometrie.py         # tracés de la carte : décodage des polylignes, simplification, arc de l'avion
   comparateur.py       # pour chaque segment d'un voyage, assemble une option par mode actif ; villes homonymes
   reperes.py           # repères de lecture du CO2 : libellés, classement, phrase de comparaison, budget
-  voyage.py            # voyage en plusieurs segments : totaux, attente, raccourcis
+  voyage.py            # voyage en plusieurs segments : totaux, attente, raccourcis, voyage sélectionné et phrase d'écart
+  groupe.py            # nombre de voyageurs : valeurs du groupe, voiture comptée par véhicule
   serveur.py           # serveur web (local ou hébergé) : /comparer, /lieux, /reference et les fichiers du site
   adaptateurs/
     commun.py          # appel HTTP, cache, repli, barèmes, fabrication d'une Option
@@ -416,7 +438,7 @@ backend/
   tests/               # un fichier de tests par module, sources toujours simulées ; conftest.py coupe la limite par minute ;
                        # test_marche_velo.py tourne avec les six modes, les tests plus anciens avec les quatre premiers
 frontend/
-  index.html, app.js   # recherche et comparaison
+  index.html, app.js   # recherche et comparaison, lien partageable, fiche imprimable
   carte.js             # carte du voyage (Leaflet chargé à la demande), liste des segments, légende
   leaflet/             # Leaflet 1.9.4 (BSD 2 clauses) : leaflet.js, leaflet.css, LICENSE
   methode.html, methode.js  # page « Méthode et limites », tableaux lus dans /reference

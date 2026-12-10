@@ -31,7 +31,7 @@ class Option:
     prix_min: float | None  # fourchette en euros
     prix_max: float | None
     type_prix: str | None  # « reel » ou « indicatif »
-    co2_kg: float  # émissions totales par passager
+    co2_kg: float  # émissions totales par passager (pour tout le groupe : voir « groupe »)
     intensite_g_pkm: float  # g CO2e par passager·km
     niveau: str  # lettre A à E
     incertitude: tuple[float, float] | None  # (CO2 minimum, CO2 maximum) en kg
@@ -75,3 +75,8 @@ class Option:
     # paire de calcul (avion). [{"role": « depart » ou « arrivee », "sorte": « gare », « arrêt » ou
     # « aéroport », "nom", "lon", "lat"}]. Liste vide s'il n'y en a pas.
     positions: list = field(default_factory=list)
+    # Valeurs pour tout le groupe de voyageurs (voir groupe.py) : {"voyageurs", "vehicules" (nombre
+    # de véhicules pour un mode compté par véhicule, None sinon), "places_par_vehicule", "prix_min",
+    # "prix_max", "co2_kg", "incertitude", "co2_indicatif_kg"}. Les autres champs de l'option restent
+    # des valeurs par personne. Rempli par groupe.appliquer quand les options d'un segment sont réunies.
+    groupe: dict | None = None

@@ -52,7 +52,7 @@ const carteDuVoyage = (() => {
   // Le tracé affiché suit le mode choisi pour chaque segment (voyage à étapes) ; sans choix,
   // donc pour un trajet simple, c'est la première option de la liste, dans l'ordre du tri.
   function optionsTracees() {
-    const choisis = reponse.segments.length > 1 ? modesChoisis(reponse) : [];
+    const choisis = modesChoisis(reponse); // null pour un segment sans mode retenu (trajet simple)
     const blocs = document.querySelectorAll("#segments .segment"); // un bloc de lignes par segment
     return reponse.segments.map((segment, rang) => {
       const premiere = blocs[rang] && blocs[rang].querySelector(".option");
@@ -73,7 +73,8 @@ const carteDuVoyage = (() => {
       MODES[option.mode].nom.toLowerCase(),
       `${nombre(option.distance_km)} km`,
       ecrireDuree(option.duree_min),
-      option.co2_kg === 0 ? "aucune émission à l'usage" : ecrireCo2(option.co2_kg),
+      // À plusieurs voyageurs : le CO₂ du groupe, et on le dit (duGroupe et enGroupe : app.js).
+      option.co2_kg === 0 ? "aucune émission à l'usage" : `${ecrireCo2(duGroupe(option).co2_kg)}${enGroupe() ? ` pour ${VOYAGEURS} voyageurs` : ""}`,
     ];
     if (estApproximatif(option)) morceaux.push("tracé approximatif (ligne droite)");
     return { titre, detail: morceaux.join(", ") };

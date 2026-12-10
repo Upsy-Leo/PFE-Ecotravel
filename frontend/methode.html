@@ -47,6 +47,7 @@
           <li><a href="#durees">Les durées</a></li>
           <li><a href="#prix">Les prix</a></li>
           <li><a href="#voyage">Les voyages en plusieurs étapes</a></li>
+          <li><a href="#groupe">Voyager à plusieurs</a></li>
           <li><a href="#fiabilite">Provenance et repli</a></li>
           <li><a href="#controle">Trajets de contrôle</a></li>
           <li><a href="#exclusions">Ce qui n'est pas compté</a></li>
@@ -184,8 +185,20 @@
         <li><strong>La marche et le vélo, gratuits et sans émission, gagnent toujours</strong> « le moins émetteur » et « le moins cher » sur les segments où ils sont proposés. C'est exact sur ces deux critères, mais ne dit rien du temps : regardez la durée.</li>
         <li><strong>L'écart avec le voyage le plus émetteur</strong> : sous le total, une phrase compare le voyage que vous avez composé au voyage le plus émetteur possible avec les modes proposés (l'option la plus émettrice de chaque segment). Elle suit les mêmes règles que les phrases des options : « N fois moins » à partir du double, un pourcentage en dessous, « à peu près autant » sous 5 % d'écart. Si votre voyage est lui-même le plus émetteur, il est comparé au moins émetteur ; s'il n'émet rien (marche ou vélo partout), la phrase le dit sans calculer de rapport. C'est un constat, pas un conseil.</li>
         <li><strong>Le lien et la fiche</strong> : l'adresse de la page décrit tout le voyage affiché (villes et leur position, date, mode choisi pour chaque segment) et rien d'autre : aucun nom, aucun texte libre. « Copier le lien » la copie ; l'ouvrir relance la recherche avec les données du jour, donc les valeurs peuvent avoir changé, et un mode qui n'est plus proposé est signalé. « Imprimer ou enregistrer en PDF » donne une fiche en noir et blanc avec le détail de chaque mode retenu, la source de chaque valeur et la date d'édition.</li>
+        <li><strong>Un mode par segment, y compris sur un trajet simple</strong> : sur un trajet d'une seule traite, aucun mode n'est retenu d'office ; « Choisir » en retient un, repris dans le lien, sur la carte et sur la fiche.</li>
         <li><strong>Une seule date</strong> sert pour tous les segments : le site ne sait pas encore étaler un voyage sur plusieurs jours.</li>
       </ul>
+
+      <h2 id="groupe">Voyager à plusieurs</h2>
+      <p>Le champ « Voyageurs » accepte de 1 à <span id="voyageurs-max">9</span> personnes. Le site affiche alors le total du groupe et la part de chacun. Aucune source n'est interrogée en plus : la distance et la durée ne dépendent pas du nombre de voyageurs.</p>
+      <ul class="liste">
+        <li><strong>Avion, train, car, vélo, marche</strong> : chacun a son billet et sa part des émissions. Le prix et le CO₂ du groupe sont ceux d'une personne, multipliés par le nombre de voyageurs. La valeur par personne ne change pas.</li>
+        <li><strong>Voiture</strong> : le facteur d'émission et le prix (carburant, péages) sont ceux d'un véhicule entier. Le site compte donc par véhicule : <span id="places-par-vehicule">un nombre de places fixé dans la configuration</span>. Le nombre de véhicules est le nombre de voyageurs divisé par ce nombre de places, arrondi au supérieur. Le CO₂ et le prix du groupe sont ceux d'un véhicule multipliés par le nombre de véhicules ; la part de chacun est ce total divisé par le nombre de voyageurs.</li>
+        <li><strong>Le niveau A à E reste celui d'une personne</strong> (grammes de CO₂e par personne et par kilomètre). En voiture, il peut donc changer de lettre à plusieurs : la même voiture émet autant, mais chacun en porte une part plus petite.</li>
+        <li><strong>Le classement, les phrases de comparaison, les trois voyages proposés et l'écart avec le plus émetteur</strong> portent sur les valeurs par personne du groupe. Comme le total d'un groupe vaut toujours la part d'une personne multipliée par le nombre de voyageurs, l'ordre est le même pour le groupe.</li>
+        <li><strong>La fourchette d'incertitude</strong> et la <strong>valeur indicative de l'avion</strong> (Travel Impact Model) sont multipliées de la même façon. La part d'un budget carbone annuel, si elle est affichée, reste celle d'une personne.</li>
+      </ul>
+      <p><strong>À valider</strong> : le nombre de places par voiture est une convention, sans source. Le site ne compte ni le poids des passagers et des bagages sur la consommation, ni les tarifs de groupe ou les réductions en train, en car et en avion, ni les voitures de plus de cinq places.</p>
 
       <h2 id="fiabilite">Provenance et repli</h2>
       <p>Chaque valeur a une provenance. Sur la page de résultats, le bouton « Détail » d'une option dit, pour le prix, la durée, la distance et le CO₂, si la valeur est <strong>mesurée</strong> ou <strong>estimée</strong>. Le nom des sources n'y est plus répété sous chaque valeur (depuis le 10 décembre 2026) : il est donné ici, dans <a href="#sources">Sources et licences</a> et dans les sections qui précèdent.</p>
@@ -218,7 +231,7 @@
         <li>Pour la marche et le vélo : les pauses, les nuits et le dénivelé (dans la durée) ; l'alimentation du voyageur, son équipement, la location ou l'entretien du vélo (dans le prix et le CO₂).</li>
         <li><strong>Les trajets d'approche</strong> : aller à l'aéroport ou en revenir est compté dans la durée de l'avion (temps de trajet en voiture), mais ni dans son prix ni dans son CO₂.</li>
         <li><strong>Le retour</strong> : tout est calculé pour un aller simple.</li>
-        <li><strong>Le covoiturage</strong> : la voiture est comptée avec une seule personne à bord, qui paie tout et porte toutes les émissions.</li>
+        <li><strong>Le covoiturage avec des inconnus</strong> : la voiture ne transporte que les voyageurs indiqués dans la recherche (une seule personne par défaut, qui paie tout et porte toutes les émissions). Voir <a href="#groupe">Voyager à plusieurs</a>.</li>
         <li>Pour la voiture : l'usure, l'assurance, le stationnement. Pour l'avion : les bagages en soute.</li>
       </ul>
 

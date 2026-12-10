@@ -231,6 +231,24 @@ class TestSelection(unittest.TestCase):
         # Et le voyage le plus émetteur, face à lui, ne donne pas de division par zéro.
         self.assertIn("n'émet pas de CO₂ à l'usage", voyage.decrire_selection(segments, ["train", "bus"], attente_min=60)["ecart"])
 
+    def test_trajet_simple_aucun_mode_par_defaut(self):
+        # Un seul segment : la page montre toutes les options, aucune n'est retenue d'office.
+        simple = [{**SEGMENTS[0], "depart": {"ville": "Paris"}, "arrivee": {"ville": "Lyon"}}]
+        selection = voyage.decrire_selection(simple, attente_min=60)
+        self.assertEqual(selection, {"modes": [None], "modes_refuses": [], "total": None, "ecart": None})
+        # Un mode demandé (lien partagé) est retenu, avec sa phrase d'écart.
+        selection = voyage.decrire_selection(simple, ["train"], attente_min=60)
+        self.assertEqual(selection["modes"], ["train"])
+        # Un seul segment : la phrase compare des options, pas des voyages.
+        self.assertEqual(selection["ecart"], "Émet 80 fois moins de CO₂ que l'option la plus émettrice (l'avion).")
+        self.assertEqual(voyage.decrire_selection(simple, ["avion"], attente_min=60)["ecart"],
+                         "Option la plus émettrice parmi les modes proposés : 80 fois plus de CO₂ que l'option la moins émettrice (le train).")
+        # Un mode qui n'est pas proposé : on le dit, et aucun mode n'est retenu.
+        selection = voyage.decrire_selection(simple, ["voiture"], attente_min=60)
+        self.assertEqual(selection["modes"], [None])
+        self.assertEqual(selection["modes_refuses"], [
+            "Le lien demandait la voiture pour Paris → Lyon : ce mode n'est pas proposé pour ce trajet. Aucun mode n'est retenu."])
+
     def test_segment_sans_option_pas_de_selection(self):
         self.assertIsNone(voyage.decrire_selection([SEGMENTS[0], {"options": []}], attente_min=60))
 

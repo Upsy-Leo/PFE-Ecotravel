@@ -19,7 +19,7 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date as Date
 
-from backend import geometrie, modes, reperes, voyage
+from backend import geometrie, groupe, modes, reperes, voyage
 from backend.adaptateurs import aeroports, commun, ors, sncf, tim, transitous
 from backend.moteur_co2 import charger_facteurs, charger_libelle_sans_emission, charger_niveaux, releve_des_facteurs
 
@@ -32,9 +32,20 @@ def _enumerer(noms):
     return noms[0] if len(noms) == 1 else f"{', '.join(noms[:-1])} et {noms[-1]}"
 
 
-def avertissements():
-    """Mises en garde affichées sous les résultats. La première nomme les modes actifs (modes.json)."""
+def avertissements(voyageurs=1):
+    """Mises en garde affichées sous les résultats. La première nomme les modes actifs (modes.json).
+
+    À plusieurs voyageurs, une mise en garde de plus dit comment le groupe est compté.
+    """
     actifs = modes.identifiants_actifs()
+    a_plusieurs = None
+    if voyageurs > 1:
+        par_vehicule = {mode: places for mode, places in groupe.charger_reglages()["places_par_vehicule"].items() if mode in actifs}
+        a_plusieurs = f"Pour {voyageurs} voyageurs : le prix et le CO2 du groupe sont ceux d'une personne multipliés par {voyageurs}."
+        for mode, places in par_vehicule.items():
+            vehicules = groupe.nombre_de_vehicules(voyageurs, places)
+            a_plusieurs += (f" Exception : {modes.article(mode)}, où l'on compte par véhicule ({places} places, convention à valider), "
+                            f"soit {vehicules} véhicule{'s' if vehicules > 1 else ''} ici.")
     avec_horaires = [modes.article(mode) for mode in actifs if mode in MODES_A_HORAIRES]
     sans_horaires = [modes.article(mode) for mode in actifs if mode not in MODES_A_HORAIRES]
     date = "La date ne change aucune valeur."
@@ -45,6 +56,7 @@ def avertissements():
     return [
         date,
         "Les prix sont indicatifs : ce sont des fourchettes, pas des tarifs à la date demandée.",
+        a_plusieurs,
         "La marche et le vélo sont comptés en temps d'effort : ni les pauses, ni les nuits, ni le dénivelé, "
         "ni l'hébergement ne sont comptés." if {"marche", "velo"} & set(actifs) else None,
         "Facteurs d'émission et barèmes sont provisoires (« à valider »).",
@@ -66,7 +78,7 @@ class ErreurDemande(Exception):
         self.code = code
 
 
-def comparer_voyage(etapes, date, cles, modes_demandes=None):
+def comparer_voyage(etapes, date, cles, modes_demandes=None, voyageurs=1):
     """Compare les modes de transport sur chaque segment d'un voyage.
 
     etapes  les lieux du voyage, dans l'ordre : au moins le départ et l'arrivée, au plus
@@ -79,6 +91,8 @@ def comparer_voyage(etapes, date, cles, modes_demandes=None):
     modes_demandes  facultatif : le mode voulu pour chaque segment (["train", "bus"]),
             tel qu'un lien partagé le décrit. Il ne change aucun calcul des options :
             il sert au voyage sélectionné (« selection » : total et phrase d'écart).
+    voyageurs  nombre de voyageurs, de 1 à 9 (1 par défaut). Aucune source n'est interrogée
+            en plus : les valeurs du groupe se déduisent de celles d'une personne (groupe.py).
 
     Renvoie un dictionnaire avec un élément par segment (ses options, ses modes sans
     option), les totaux des trois raccourcis et les réglages utiles à l'affichage.
@@ -89,6 +103,10 @@ def comparer_voyage(etapes, date, cles, modes_demandes=None):
     """
     date = (date or "").strip()
     etapes = [{**etape, "nom": (etape.get("nom") or "").strip()} for etape in etapes]
+    try:
+        voyageurs = groupe.lire_voyageurs(voyageurs)
+    except ValueError as erreur:
+        raise ErreurDemande(400, str(erreur)) from None
     if len(etapes) < 2 or not date or any(not etape["nom"] for etape in etapes):
         raise ErreurDemande(400, "Il faut les trois paramètres : depart, arrivee et date.")
     if len(etapes) - 1 > voyage.SEGMENTS_MAX:
@@ -123,12 +141,15 @@ def comparer_voyage(etapes, date, cles, modes_demandes=None):
 
     # 3. Les segments sont calculés en même temps (3 à la fois) : chacun interroge
     #    plusieurs sources, et les faire l'un après l'autre serait long avec 6 segments.
-    with ThreadPoolExecutor(max_workers=3) as groupe:
-        segments = list(groupe.map(lambda paire: _comparer_segment(paire[0], paire[1], date, cles), paires))
+    with ThreadPoolExecutor(max_workers=3) as fils:
+        segments = list(fils.map(lambda paire: _comparer_segment(paire[0], paire[1], date, cles, voyageurs), paires))
 
     return {
         "etapes": lieux,
         "date": date,
+        # Nombre de voyageurs, et réglage qui dit quels modes sont comptés par véhicule.
+        "voyageurs": voyageurs,
+        "places_par_vehicule": groupe.charger_reglages()["places_par_vehicule"],
         "segments": segments,
         # Totaux des trois raccourcis (meilleure option de chaque segment). None si un
         # segment n'a aucune option.
@@ -147,7 +168,7 @@ def comparer_voyage(etapes, date, cles, modes_demandes=None):
         "budget_carbone": reperes.charger_budget(),
         # Source et date de récupération des facteurs d'émission ADEME, à afficher avec le CO2.
         "facteurs": releve_des_facteurs(),
-        "avertissements": [texte for texte in avertissements() if texte],
+        "avertissements": [texte for texte in avertissements(voyageurs) if texte],
         # Liste centrale des modes (nom, article, ordre d'affichage, pictogramme) : la page n'a pas la sienne.
         "modes": modes.modes_actifs(),
     }
@@ -182,7 +203,7 @@ def comparer(depart, arrivee, date, cles, point_depart=None, point_arrivee=None)
     }
 
 
-def _comparer_segment(lieu_depart, lieu_arrivee, date, cles):
+def _comparer_segment(lieu_depart, lieu_arrivee, date, cles, voyageurs=1):
     """Renvoie un segment : {"depart", "arrivee", "options", "sans_option"}."""
     a = [lieu_depart["lon"], lieu_depart["lat"]]
     b = [lieu_arrivee["lon"], lieu_arrivee["lat"]]
@@ -238,8 +259,8 @@ def _comparer_segment(lieu_depart, lieu_arrivee, date, cles):
 
     # Les modes sont cherchés en même temps : chacun attend surtout la réponse
     # d'une source différente, et les interroger l'un après l'autre additionnait les attentes.
-    with ThreadPoolExecutor(max_workers=len(recherches)) as groupe:
-        resultats = list(groupe.map(chercher_sans_planter, recherches.values()))
+    with ThreadPoolExecutor(max_workers=len(recherches)) as fils:
+        resultats = list(fils.map(chercher_sans_planter, recherches.values()))
     trouvees = dict(zip(recherches, resultats))  # même ordre que « recherches »
     for option, _ in trouvees.values():
         # Pour la carte : toute option a un tracé. Sans tracé reçu d'une source (repli par
@@ -247,6 +268,10 @@ def _comparer_segment(lieu_depart, lieu_arrivee, date, cles):
         if option is not None and option.trace is None:
             option.trace = commun.trace_ligne_droite(a, b)
     options = [dataclasses.asdict(option) for option, _ in trouvees.values() if option is not None]
+    # Nombre de voyageurs : valeurs du groupe, et part de chacun pour les modes comptés par
+    # véhicule (voiture). Avant les repères, pour que le classement et les phrases de
+    # comparaison portent sur les valeurs par personne du groupe.
+    groupe.appliquer(options, voyageurs)
     return {
         "depart": lieu_depart,
         "arrivee": lieu_arrivee,

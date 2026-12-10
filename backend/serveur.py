@@ -13,6 +13,7 @@ Puis, dans un navigateur :
   depart_point, etape1_point... ou arrivee_point). Un voyage avec étapes s'écrit
   ?depart=Paris&etape1=Barcelone&arrivee=Madrid&date=2026-12-01 ; mode1=train&mode2=bus
   (facultatif) dit quel mode est choisi pour chaque segment, comme dans un lien partagé ;
+  voyageurs=3 (facultatif, de 1 à 9) calcule pour un groupe ;
 - /lieux?texte=Bre renvoie les villes proposées pendant la frappe ;
 - /reference renvoie les facteurs, seuils et barèmes (pour la page « Méthode et limites ») ;
 - toute autre adresse sert les fichiers du dossier frontend/ (index.html, style.css, app.js).
@@ -101,7 +102,8 @@ def repondre_a_comparer(parametres, cles):
     # Facultatif : sans lui, le voyage sélectionné est le moins émetteur.
     modes_demandes = [(parametres.get(f"mode{numero}") or "").strip() or None for numero in range(1, len(etapes))]
     try:
-        return 200, comparer_voyage(etapes, parametres.get("date"), cles, modes_demandes)
+        # « voyageurs » (1 à 9, 1 par défaut) : une valeur fausse est refusée avec un message clair.
+        return 200, comparer_voyage(etapes, parametres.get("date"), cles, modes_demandes, parametres.get("voyageurs"))
     except ErreurDemande as erreur:
         return erreur.code, {"erreur": str(erreur)}
     except Exception:

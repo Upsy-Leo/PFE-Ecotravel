@@ -64,6 +64,14 @@
           <input id="date" name="date" type="date" required aria-describedby="erreur-date">
           <p id="erreur-date" class="message-erreur" hidden></p>
         </div>
+        <div class="champ">
+          <label for="voyageurs">Voyageurs</label>
+          <!-- De 1 à 9. Le serveur calcule le total du groupe et la part de chacun (backend/groupe.py). -->
+          <input id="voyageurs" name="voyageurs" type="number" min="1" max="9" step="1" value="1" required
+                 inputmode="numeric" aria-describedby="aide-voyageurs erreur-voyageurs">
+          <p id="aide-voyageurs" class="aide-champ">De 1 à 9 personnes.</p>
+          <p id="erreur-voyageurs" class="message-erreur" hidden></p>
+        </div>
       </div>
       <div class="ajout-etape">
         <button type="button" id="ajouter-etape" class="bouton bouton-secondaire" aria-describedby="aide-etapes">+ Ajouter une étape</button>
@@ -78,7 +86,7 @@
       <p id="aide-villes" class="aide">Tapez au moins trois lettres : des villes vous sont proposées, avec leur région et leur pays.</p>
       <!-- Affiché par app.js quand le service qui propose les villes ne répond pas. -->
       <p id="menu-indisponible" class="aide" role="status" hidden>Les propositions de villes sont indisponibles pour le moment : tapez le nom de la ville en entier.</p>
-      <p class="aide">Pour une personne, en aller simple.</p>
+      <p class="aide">Pour un aller simple. À plusieurs, le site donne le total du groupe et la part de chacun.</p>
     </form>
 
     <!-- Après une recherche, le formulaire laisse la place à cette barre d'une ligne (app.js).
@@ -143,20 +151,29 @@
           <!-- Un bloc par segment (un seul pour un trajet simple), rempli par app.js. -->
           <div id="segments"></div>
 
-          <!-- Total du voyage : affiché seulement quand il y a plusieurs segments. -->
+          <!-- Le voyage composé : total et raccourcis quand il y a plusieurs segments ; pour un
+               trajet simple, le mode retenu (s'il y en a un) et sa phrase d'écart. -->
           <div id="voyage" class="carte voyage" hidden>
-            <h2>Votre voyage</h2>
+            <h2 id="titre-voyage">Votre voyage</h2>
             <p id="voyage-impossible" hidden>Un des segments n'a aucune option : le total du voyage ne peut pas être calculé.</p>
             <div id="voyage-contenu">
-              <p>Choisissez un mode pour chaque segment, plus haut, ou partez d'un de ces trois voyages :</p>
-              <div id="raccourcis" class="raccourcis" role="group" aria-label="Voyages proposés"></div>
-              <dl id="totaux" class="valeurs totaux"></dl>
+              <div id="voyage-plusieurs">
+                <p>Choisissez un mode pour chaque segment, plus haut, ou partez d'un de ces trois voyages :</p>
+                <div id="raccourcis" class="raccourcis" role="group" aria-label="Voyages proposés"></div>
+                <dl id="totaux" class="valeurs totaux"></dl>
+              </div>
+              <!-- Trajet simple, tant qu'aucun mode n'est retenu. -->
+              <p id="choix-vide" hidden>Aucun mode n'est retenu pour l'instant. Cochez « Choisir » sur une ligne, plus haut : ce mode sera repris dans le lien et sur la fiche, et comparé à l'option la plus émettrice.</p>
               <!-- Écart avec le voyage le plus émetteur : phrase calculée par le serveur. -->
               <p id="ecart-voyage" class="comparaison" hidden></p>
               <p id="ecart-reference" class="meta" hidden></p>
-              <h3>Modes choisis</h3>
-              <ul id="recap-voyage" class="liste"></ul>
-              <p class="meta">Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre. La durée compte en plus une attente entre deux segments.</p>
+              <!-- Rempli quand le serveur ne répond pas au changement de mode (lu par les lecteurs d'écran). -->
+              <p id="ecart-indisponible" class="message-erreur" role="status"></p>
+              <div id="voyage-recap">
+                <h3 id="titre-recap">Modes choisis</h3>
+                <ul id="recap-voyage" class="liste"></ul>
+              </div>
+              <p id="note-voyage" class="meta">Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre. La durée compte en plus une attente entre deux segments.</p>
               <!-- Annonce du nouveau total aux lecteurs d'écran, à chaque changement de mode. -->
               <p id="annonce-total" class="visuellement-cache" role="status"></p>
             </div>
@@ -164,7 +181,7 @@
 
           <div class="carte">
             <h2>Lire le niveau CO₂</h2>
-            <p>La lettre dépend des grammes de CO₂e émis par personne et par kilomètre : A est le plus faible, E le plus élevé.</p>
+            <p>La lettre dépend des grammes de CO₂e émis par personne et par kilomètre : A est le plus faible, E le plus élevé. À plusieurs, elle reste calculée par personne.</p>
             <ul id="echelle" class="echelle"></ul>
             <p class="meta">Sur chaque option, une phrase compare ses émissions à celles des autres, et son classement va de la moins à la plus émettrice.</p>
             <p id="note-budget" class="meta"></p>

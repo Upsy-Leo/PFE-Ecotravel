@@ -58,5 +58,12 @@
   "voyage": {
     "attente_entre_segments_min": 60,
     "hypothese": "Temps d'attente compté entre deux segments d'un voyage (changer de gare, attendre le départ suivant). NON VÉRIFIÉ : c'est une convention unique, à valider en équipe. En réalité, on peut aussi bien enchaîner en 20 minutes que passer la nuit sur place."
+  },
+  "groupe": {
+    "voyageurs_max": 9,
+    "places_par_vehicule": {
+      "voiture": 5
+    },
+    "hypothese": "Voyage à plusieurs. Avion, train, car, vélo, marche : prix et CO2 du groupe = valeur d'une personne × nombre de voyageurs. Voiture : comptée par véhicule, nombre de véhicules = voyageurs ÷ places par véhicule, arrondi au supérieur ; CO2 et prix (carburant, péages) du groupe = valeur d'un véhicule × nombre de véhicules ; valeur par personne = total ÷ voyageurs. NON VÉRIFIÉ : 5 places par voiture (conducteur compris) est une convention choisie le 2026-12-10, sans source, à valider en équipe. Le poids des passagers et des bagages sur la consommation n'est pas compté. Le plafond de 9 voyageurs est celui du formulaire."
   }
 }
