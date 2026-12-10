@@ -154,7 +154,7 @@
           <tbody id="tableau-bareme"><tr><td colspan="3">Chargement…</td></tr></tbody>
         </table>
       </div>
-      <p><strong>Distance en train et en car</strong> (depuis le 9 décembre 2026) : c'est la longueur du tracé que Transitous donne pour le train, ou le car, du trajet retenu, de la gare de départ à la gare d'arrivée. Elle est mesurée sur le tracé complet, pas sur le tracé allégé de la carte. Quand ce tracé manque ou s'arrête en route (il serait plus court que la ligne droite entre les deux gares), la distance revient au barème ci-dessus, et « Sources des valeurs » le dit. Le CO₂ du train et du car, et leur prix hors grille SNCF, dépendent de cette distance. Par rapport au barème, la distance mesurée est souvent plus longue : 436 km au lieu de 433 pour Paris–Lyon en train, mais 311 au lieu de 256 pour Lyon–Turin et 1 074 au lieu de 912 pour Paris–Barcelone.</p>
+      <p><strong>Distance en train et en car</strong> (depuis le 9 décembre 2026) : c'est la longueur du tracé que Transitous donne pour le train, ou le car, du trajet retenu, de la gare de départ à la gare d'arrivée. Elle est mesurée sur le tracé complet, pas sur le tracé allégé de la carte. Quand ce tracé manque ou s'arrête en route (il serait plus court que la ligne droite entre les deux gares), la distance revient au barème ci-dessus, et le détail de l'option la dit « estimée ». Le CO₂ du train et du car, et leur prix hors grille SNCF, dépendent de cette distance. Par rapport au barème, la distance mesurée est souvent plus longue : 436 km au lieu de 433 pour Paris–Lyon en train, mais 311 au lieu de 256 pour Lyon–Turin et 1 074 au lieu de 912 pour Paris–Barcelone.</p>
 
       <h2 id="prix">Les prix</h2>
       <p>Tous les prix sont <strong>indicatifs</strong> et donnés en <strong>fourchette</strong>, jamais en valeur unique. Ils ne dépendent pas de la date demandée.</p>
@@ -186,7 +186,7 @@
       </ul>
 
       <h2 id="fiabilite">Provenance et repli</h2>
-      <p>Chaque valeur porte sa provenance : sur chaque option, « Sources des valeurs » indique d'où viennent le prix, la durée, le CO₂ et la distance.</p>
+      <p>Chaque valeur a une provenance. Sur la page de résultats, le bouton « Détail » d'une option dit, pour le prix, la durée, la distance et le CO₂, si la valeur est <strong>mesurée</strong> ou <strong>estimée</strong>. Le nom des sources n'y est plus répété sous chaque valeur (depuis le 10 décembre 2026) : il est donné ici, dans <a href="#sources">Sources et licences</a> et dans les sections qui précèdent.</p>
       <p>Quand une source ne répond pas, le site ne s'arrête pas : il dégrade la précision et le dit. Trois niveaux, dans cet ordre :</p>
       <ol class="liste">
         <li>la source interrogée en direct ;</li>
@@ -239,7 +239,9 @@
         <li><strong>Le fond de carte</strong> ne montre que les contours des pays : ni villes, ni routes, ni relief. Les contours sont simplifiés, les lacs et les plus petits territoires n'y sont pas. Les frontières sont celles que Natural Earth retient par défaut et ne valent pas prise de position.</li>
         <li><strong>Distance du train et du car</strong> : mesurée sur le tracé de Transitous (voir <a href="#durees">Les durées</a>). Ce tracé n'a été examiné de près que sur deux trajets ; un détour de la ligne (Madrid–Lisbonne : 818 km mesurés contre 552 km par barème) est repris tel quel. Le métro ou le bus pris pour rejoindre la gare n'est pas compté.</li>
         <li><strong>Voiture</strong> : aucun itinéraire n'est proposé au-delà de 6 000 km (limite d'OpenRouteService, la même à pied et à vélo).</li>
-        <li><strong>« Le moins émetteur » peut s'afficher sur deux options.</strong> La marche et le vélo sont à égalité, à 0 kg : quand les deux sont proposés, les deux portent ce badge.</li>
+        <li><strong>« Le moins émetteur » et « Le moins cher » peuvent s'afficher sur deux options.</strong> La marche et le vélo sont à égalité, à 0 kg et gratuits : quand les deux sont proposés, les deux portent ces badges.</li>
+        <li><strong>Le badge « Le moins cher »</strong> compare le milieu des fourchettes de prix, comme le tri par prix : deux fourchettes qui se chevauchent ne disent pas vraiment laquelle est la moins chère.</li>
+        <li><strong>Les alertes d'une ligne</strong> (« Vol à vérifier », « Horaires pas encore publiés », « Précision dégradée »…) résument en quelques mots les mises en garde les plus importantes ; le texte complet, et les autres mises en garde, sont dans le détail de l'option.</li>
         <li><strong>Marche et vélo : des plafonds, pas un avis.</strong> Le site ne propose la marche et le vélo qu'en dessous d'une distance à vol d'oiseau (voir <a href="#durees">Les durées</a>). Il ne sait rien du relief, de la saison, de l'état des chemins ni de la forme du voyageur.</li>
         <li><strong>Marche, vélo et ferry</strong> : OpenRouteService fait prendre le ferry aux piétons et aux cyclistes (Marseille–Ajaccio « à pied » : 348 km, dont 343 km de ferry). Quand le ferry dépasse <span id="part-ferry">10 %</span> de la distance, le mode n'est pas proposé, parce que le site ne compte ni le CO₂ ni le prix du ferry. En dessous, l'option le signale. Ce seuil est à valider.</li>
         <li><strong>Trop de demandes en même temps</strong> : OpenRouteService limite le nombre d'itinéraires par minute. Quand le site approche de cette limite, la marche et le vélo passent les premiers à une estimation par barème, et l'option le dit.</li>
@@ -252,7 +254,7 @@
       <h2 id="dates">Date des données</h2>
       <p>Chaque chiffre a un âge. Voici celui des données que le site utilise.</p>
       <ul class="liste">
-        <li><strong>Facteurs d'émission</strong> (Impact CO2, ADEME) : <span id="date-facteurs-dates">date de récupération indiquée plus haut</span>. Cette date s'affiche aussi sur chaque option.</li>
+        <li><strong>Facteurs d'émission</strong> (Impact CO2, ADEME) : <span id="date-facteurs-dates">date de récupération indiquée plus haut</span>. Cette date s'affiche aussi dans le détail de chaque option.</li>
         <li><strong>Durées en train et en car, distance et durée en voiture, à pied et à vélo, valeur indicative des vols</strong> : demandées aux sources au moment de la recherche. Une réponse est gardée 30 jours au plus (7 jours pour la valeur indicative des vols, qui change souvent) ; quand elle vient de cette mémoire, l'option l'indique (« cache du … »). Une réponse « aucun trajet » n'est gardée que 24 heures.</li>
         <li><strong>Prix des trains</strong> : grille SNCF dans sa version du 17 mars 2026.</li>
         <li><strong>Prix des carburants</strong>, pour le coût de la voiture : relevé du 12 novembre 2026.</li>

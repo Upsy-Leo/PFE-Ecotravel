@@ -80,6 +80,14 @@
       <p class="aide">Pour une personne, en aller simple.</p>
     </form>
 
+    <!-- Après une recherche, le formulaire laisse la place à cette barre d'une ligne (app.js).
+         Le bouton le rouvre pour modifier la recherche. -->
+    <div id="barre-recherche" class="carte barre-recherche" hidden>
+      <h2 class="visuellement-cache">Votre recherche</h2>
+      <dl id="barre-lieux" class="barre-lieux"></dl>
+      <button type="button" id="modifier-recherche" class="bouton bouton-secondaire" aria-expanded="false" aria-controls="recherche">Modifier</button>
+    </div>
+
     <!-- Messages d'état (chargement, nombre de résultats) : lus par les lecteurs d'écran. -->
     <p id="etat" class="etat" role="status"></p>
 
@@ -90,7 +98,7 @@
       <!-- Titre de niveau 1 de la page quand les résultats sont affichés (la présentation,
            qui porte l'autre titre de niveau 1, est alors masquée). -->
       <h1 id="titre-resultats" tabindex="-1"></h1>
-      <p id="resume" class="meta"></p>
+      <p class="resume-ligne"><span id="resume" class="meta"></span> <a class="lien-methode" href="methode.html">Sources et méthode</a></p>
 
       <!-- Carte du voyage (carte.js). Tout ce qu'elle montre est aussi écrit dans la liste
            « carte-liste » et dans les cartes de résultats : on peut s'en passer entièrement.
@@ -125,36 +133,50 @@
         </div>
       </section>
 
-      <!-- Tri des options : il s'applique à chaque segment. L'ordre de lecture suit l'ordre affiché. -->
-      <div class="tri">
-        <label for="tri">Trier les options par</label>
-        <select id="tri" aria-describedby="aide-tri">
-          <option value="mode">Mode de transport (ordre habituel)</option>
-          <option value="co2">CO₂, du moins au plus émetteur</option>
-          <option value="duree">Durée, du plus rapide au plus lent</option>
-          <option value="prix">Prix, du moins cher au plus cher</option>
-        </select>
-        <p id="aide-tri" class="meta">Le tri par prix compare le milieu des fourchettes : les prix sont indicatifs.</p>
-      </div>
+      <!-- Deux colonnes sur grand écran : les options à gauche, le détail de l'option ouverte à droite.
+           Sur téléphone, le détail se déplie sous la ligne et ce panneau n'est pas affiché. -->
+      <div class="resultats-grille">
+        <div class="resultats-principal">
+          <!-- Tri des options : il s'applique à chaque segment. L'ordre de lecture suit l'ordre affiché. -->
+          <div class="tri">
+            <label for="tri">Trier les options par</label>
+            <select id="tri" aria-describedby="aide-tri">
+              <option value="mode">Mode de transport (ordre habituel)</option>
+              <option value="co2">CO₂, du moins au plus émetteur</option>
+              <option value="duree">Durée, du plus rapide au plus lent</option>
+              <option value="prix">Prix, du moins cher au plus cher</option>
+            </select>
+            <p id="aide-tri" class="meta">Le tri par prix compare le milieu des fourchettes : les prix sont indicatifs.</p>
+          </div>
 
-      <!-- Total du voyage : affiché seulement quand il y a plusieurs segments. -->
-      <div id="voyage" class="carte voyage" hidden>
-        <h2>Votre voyage</h2>
-        <p id="voyage-impossible" hidden>Un des segments n'a aucune option : le total du voyage ne peut pas être calculé.</p>
-        <div id="voyage-contenu">
-          <p>Choisissez un mode pour chaque segment, plus bas, ou partez d'un de ces trois voyages :</p>
-          <div id="raccourcis" class="raccourcis" role="group" aria-label="Voyages proposés"></div>
-          <dl id="totaux" class="valeurs totaux"></dl>
-          <h3>Modes choisis</h3>
-          <ul id="recap-voyage" class="liste"></ul>
-          <p class="meta">Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre. La durée compte en plus une attente entre deux segments.</p>
-          <!-- Annonce du nouveau total aux lecteurs d'écran, à chaque changement de mode. -->
-          <p id="annonce-total" class="visuellement-cache" role="status"></p>
+          <!-- Un bloc par segment (un seul pour un trajet simple), rempli par app.js. -->
+          <div id="segments"></div>
+
+          <!-- Total du voyage : affiché seulement quand il y a plusieurs segments. -->
+          <div id="voyage" class="carte voyage" hidden>
+            <h2>Votre voyage</h2>
+            <p id="voyage-impossible" hidden>Un des segments n'a aucune option : le total du voyage ne peut pas être calculé.</p>
+            <div id="voyage-contenu">
+              <p>Choisissez un mode pour chaque segment, plus haut, ou partez d'un de ces trois voyages :</p>
+              <div id="raccourcis" class="raccourcis" role="group" aria-label="Voyages proposés"></div>
+              <dl id="totaux" class="valeurs totaux"></dl>
+              <h3>Modes choisis</h3>
+              <ul id="recap-voyage" class="liste"></ul>
+              <p class="meta">Le prix, la durée et le CO₂ s'additionnent d'un segment à l'autre. La durée compte en plus une attente entre deux segments.</p>
+              <!-- Annonce du nouveau total aux lecteurs d'écran, à chaque changement de mode. -->
+              <p id="annonce-total" class="visuellement-cache" role="status"></p>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <!-- Un bloc par segment (un seul pour un trajet simple), rempli par app.js. -->
-      <div id="segments"></div>
+        <aside id="panneau-detail" class="carte panneau-detail" aria-labelledby="titre-panneau">
+          <h2 id="titre-panneau" tabindex="-1">Comprendre l'impact</h2>
+          <div id="panneau-contenu">
+            <p class="meta">Le bouton « Détail » d'une option affiche ici son niveau de CO₂, sa comparaison avec les autres options et ses mises en garde.</p>
+          </div>
+          <button type="button" id="fermer-detail" class="bouton bouton-secondaire" hidden>Fermer le détail</button>
+        </aside>
+      </div>
 
       <div class="carte">
         <h2>Lire le niveau CO₂</h2>

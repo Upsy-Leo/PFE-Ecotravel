@@ -474,129 +474,283 @@ function decrireTrajet(trajet) {
   return `${morceaux.join(", ")}. C'est le trajet le plus rapide de la journée, pas une réservation.`;
 }
 
-// Fabrique la carte d'une option.
-// « choix » n'est fourni que dans un voyage à plusieurs segments : il ajoute le bouton
-// radio qui sert à retenir ce mode pour le segment ({ groupe, libelle, surChoix }).
-function construireOption(option, badges, reponse, choix, villes) {
-  const facteurs = reponse.facteurs;
-  const mode = MODES[option.mode];
-  const carte = creer("li", "carte option");
-  carte.dataset.mode = option.mode;
-  // Valeurs qui servent au tri des cartes (voir trierOptions).
-  carte.dataset.co2 = option.co2_kg;
-  carte.dataset.duree = option.duree_min;
-  carte.dataset.prix = (option.prix_min + option.prix_max) / 2; // milieu de la fourchette
+// --- Une option = une ligne (chantier 4a) ---
+// La ligne ne montre que l'essentiel : mode, badge, une précision courte, une alerte en
+// quelques mots, puis prix, durée et CO₂, alignés d'une ligne à l'autre. Tout le reste
+// (échelle, comparaison, remarques complètes, aéroports…) est dans le détail, à la demande.
 
-  // En-tête : pictogramme, nom du mode, badges éventuels.
-  const tete = creer("div", "option-tete");
-  const nom = creer("div", "option-nom");
-  // L'avion est proposé de ville à ville : le site ne sait pas de quel aéroport partent les vols.
-  nom.append(creer("h3", "", option.mode === "avion" && villes ? `${mode.nom} · ${villes.depart} → ${villes.arrivee}` : mode.nom));
-  if (badges.length) {
-    const liste = creer("ul", "badges");
-    badges.forEach((badge) => liste.append(creer("li", "badge", badge)));
-    nom.append(liste);
+// Alertes à garder visibles sur la ligne. Le serveur n'envoie que des phrases complètes
+// (« remarques ») : on reconnaît ici les plus importantes à leur début, et on les résume.
+// Une remarque qui n'est pas dans cette liste reste lisible, en entier, dans le détail.
+const ALERTES = [
+  [/^Précision dégradée/, "Précision dégradée"],
+  [/^Horaires pas encore publiés/, "Horaires pas encore publiés"],
+  [/grille SNCF/, "Horaires non trouvés"],
+  [/^Probablement avec escale/, "Probablement avec escale"],
+  [/vol à vérifier|^Vol direct non vérifié/i, "Vol à vérifier"],
+  [/ferry/i, "Comprend un ferry"],
+];
+
+function alertesCourtes(option) {
+  const trouvees = [];
+  for (const remarque of option.remarques || []) {
+    const alerte = ALERTES.find(([motif]) => motif.test(remarque));
+    if (alerte && !trouvees.includes(alerte[1])) trouvees.push(alerte[1]);
   }
-  tete.append(construirePicto(option.mode), nom);
+  return trouvees;
+}
 
-  const valeurs = creer("dl", "valeurs");
+// Petit triangle d'avertissement : il double le mot, il ne le remplace pas.
+function construireAlerte(texte) {
+  const alerte = creer("span", "alerte");
+  alerte.innerHTML = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1.5 13 12.5H1Z"/><path d="M7 5.5v3.2M7 10.6v.1"/></svg>';
+  alerte.append(texte);
+  return alerte;
+}
 
-  // Prix : toujours une fourchette, toujours dit « indicatif »... sauf un mode gratuit,
-  // qui s'écrit « Gratuit » sans cette mention.
+// La précision courte d'une ligne, d'après ce que l'option contient :
+// gares et correspondances (train, car), aéroports de calcul (avion), jours d'étape
+// (marche, vélo), sinon la distance et la note du mode (voiture).
+function precisionCourte(option) {
+  const distance = `${nombre(option.distance_km)} km${estEstimee(option.source.distance) ? " (estimation)" : ""}`;
+  const trajet = option.trajet;
+  if (trajet && trajet.depart && trajet.arrivee) {
+    const correspondances = trajet.correspondances === 0 ? "direct"
+      : trajet.correspondances > 0 ? `${trajet.correspondances} correspondance${trajet.correspondances > 1 ? "s" : ""}` : null;
+    return [`${trajet.depart} → ${trajet.arrivee}`, correspondances, distance].filter(Boolean).join(" · ");
+  }
+  if (option.aeroports && option.aeroports.paire_de_calcul) {
+    return `${option.aeroports.paire_de_calcul.join(" → ")} · ${distance} · trajets vers l'aéroport compris`;
+  }
+  if (option.effort) {
+    const jours = option.effort.jours;
+    return `${distance} · ${jours ? `environ ${nombre(jours)} jour${jours > 1 ? "s" : ""} d'étape` : "moins d'une journée d'effort"}`;
+  }
+  return `${distance} · ${MODES[option.mode].note.toLowerCase()}`;
+}
+
+// « Mesuré » ou « estimé » : ce que le détail garde de la provenance de chaque valeur.
+// Le nom des sources, lui, est sur la page « Méthode et limites ».
+function natureDesValeurs(option) {
   const gratuit = option.prix_min === 0 && option.prix_max === 0;
-  const blocPrix = [creer("span", "chiffre", ecrirePrix(option.prix_min, option.prix_max))];
-  if (!gratuit) blocPrix.push(creer("span", "precision", option.type_prix === "reel" ? "Prix réel, par personne" : "Prix indicatif, par personne"));
-  blocPrix.push(creer("span", "precision", `Source : ${sourceCourte(option.source.prix)}`));
-  valeurs.append(construireValeur("Prix", blocPrix));
+  let distance = "mesurée sur l'itinéraire";
+  if (estEstimee(option.source.distance)) distance = "estimée";
+  else if (/vol d'oiseau/i.test(option.source.distance || "")) distance = "mesurée à vol d'oiseau, entre les deux aéroports de calcul";
+  return [
+    ["Prix", gratuit ? "rien à payer" : option.type_prix === "reel" ? "réel" : "estimé (fourchette indicative)"],
+    ["Durée", estEstimee(option.source.duree) ? "estimée" : "mesurée (horaires ou itinéraire)"],
+    ["Distance", distance],
+    ["CO₂", estEstimee(option.source.co2) ? "estimé (valeur de repli)" : "estimé : distance × facteur d'émission moyen"],
+  ];
+}
 
-  // Durée
-  const dureeEstimee = estEstimee(option.source.duree);
-  valeurs.append(construireValeur("Durée", [
-    creer("span", "chiffre", ecrireDuree(option.duree_min)),
-    // Marche et vélo : le temps d'effort est aussi traduit en jours d'étape (phrase calculée par le serveur).
-    ...(option.effort && option.effort.texte ? [creer("span", "precision", `${option.effort.texte}.`)] : []),
-    creer("span", "precision", `${dureeEstimee ? "Estimation. " : ""}${mode.note}`),
-    creer("span", "precision", `Source : ${sourceCourte(option.source.duree)}`),
-  ]));
-
-  // CO2 : la lettre, le niveau en mots et les kg (jamais la couleur seule), puis les
-  // repères qui aident à comprendre le chiffre. Ils sont calculés par le serveur (reperes.py).
+// Le contenu du détail d'une option : tout ce que la ligne ne montre pas.
+function construireDetail(option, reponse, villes) {
+  const mode = MODES[option.mode];
   const reperes = option.reperes || {};
-  const co2 = creer("div", "co2");
+  const detail = creer("div", "detail");
+
+  // Le CO₂ en grand : la lettre, les kg, le niveau en mots (jamais la couleur seule).
+  const co2 = creer("div", "co2 co2-grand");
   const texteCo2 = creer("div");
   texteCo2.append(
     creer("span", "chiffre", ecrireCo2(option.co2_kg)),
-    creer("span", "precision", `Niveau ${option.niveau}, ${reperes.niveau_libelle} · ${nombre(option.intensite_g_pkm, 1)} g par km`),
+    creer("span", "precision", "par personne, aller simple"),
   );
   co2.append(construireLettre(option.niveau), texteCo2);
-  const blocCo2 = [co2, construireEchelle(option.niveau, reponse.niveaux)];
-  // Phrase de comparaison avec les autres options, puis classement.
-  if (reperes.comparaison) blocCo2.push(creer("p", "comparaison", reperes.comparaison));
-  if (reperes.classement) blocCo2.push(creer("span", "precision", reperes.classement));
-  // Fourchette d'incertitude, toujours à côté de la valeur.
+  detail.append(
+    co2,
+    creer("p", "precision", `Niveau ${option.niveau}, ${reperes.niveau_libelle} · ${nombre(option.intensite_g_pkm, 1)} g par km`),
+    construireEchelle(option.niveau, reponse.niveaux),
+  );
+  if (reperes.comparaison) detail.append(creer("p", "comparaison", reperes.comparaison));
+  if (reperes.classement) detail.append(creer("p", "precision", reperes.classement));
   const fourchette = ecrireFourchette(option.incertitude, "Fourchette d'incertitude non disponible pour cette valeur");
-  if (fourchette) blocCo2.push(creer("span", "precision", fourchette));
+  if (fourchette) detail.append(creer("p", "precision", fourchette));
   // Part du budget carbone annuel : seulement si l'équipe a fourni ce budget et sa source.
   if (reponse.budget_carbone && reperes.part_budget_pct !== null && reperes.part_budget_pct !== undefined) {
-    blocCo2.push(construireBudget(reperes.part_budget_pct, reponse.budget_carbone));
+    detail.append(construireBudget(reperes.part_budget_pct, reponse.budget_carbone));
   }
-  if (estEstimee(option.source.co2)) {
-    blocCo2.push(creer("span", "precision", "Estimation de repli."));
-  }
-  blocCo2.push(creer("span", "precision", facteurs && /ADEME/.test(option.source.co2)
-    ? `Source : ${sourceCourte(option.source.co2)}, facteur récupéré le ${ecrireJour(facteurs.date)}`
-    : `Source : ${sourceCourte(option.source.co2)}`));
   if (option.co2_indicatif) {
     // Seconde estimation, par une autre méthode : affichée pour information seulement.
-    blocCo2.push(creer("span", "precision",
+    detail.append(creer("p", "precision",
       `À titre indicatif : ${ecrireKg(option.co2_indicatif.co2_kg)} selon ${sourceCourte(option.co2_indicatif.source)}. Cette valeur ne sert ni au niveau ni au classement.`));
   }
-  valeurs.append(construireValeur("CO₂ par personne", blocCo2));
 
-  valeurs.append(construireValeur("Distance", [
-    creer("span", "", `${nombre(option.distance_km)} km${estEstimee(option.source.distance) ? " (estimation)" : ""}`),
-    creer("span", "precision", `Source : ${sourceCourte(option.source.distance)}`),
-  ]));
-
-  // Sources : une ligne par valeur, dans un bloc dépliable.
-  const sources = creer("details", "sources");
-  const titre = creer("summary", "", "Sources des valeurs");
-  titre.append(creer("span", "", ` (${mode.nom.toLowerCase()})`));
-  sources.append(titre);
-  const liste = creer("dl");
-  const lignes = [["Prix", option.source.prix], ["Durée", option.source.duree], ["CO₂", option.source.co2], ["Distance", option.source.distance]];
-  if (option.co2_indicatif) lignes.splice(3, 0, ["CO₂, valeur indicative", option.co2_indicatif.source]);
-  // Train et car : gares, correspondances et heure du trajet dont la durée est tirée.
+  // Durée : ce qu'elle couvre, et le trajet dont elle est tirée (train, car) ou les jours d'étape.
+  const duree = creer("p", "detail-bloc");
+  duree.append(creer("strong", "", "Durée : "), `${ecrireDuree(option.duree_min)}. ${mode.note}.`);
+  if (option.effort && option.effort.texte) duree.append(` ${option.effort.texte}.`);
+  detail.append(duree);
   const trajet = decrireTrajet(option.trajet);
-  if (trajet) lignes.splice(2, 0, ["Trajet retenu pour la durée", trajet]);
-  for (const [nomValeur, source] of lignes) {
-    liste.append(creer("dt", "", nomValeur), creer("dd", "", source || "Source non précisée"));
+  if (trajet) {
+    const bloc = creer("p", "detail-bloc");
+    bloc.append(creer("strong", "", "Trajet retenu : "), trajet);
+    detail.append(bloc);
   }
-  sources.append(liste);
 
-  carte.append(tete);
-  if (choix) {
-    // Bouton radio : un seul mode par segment. L'état « choisi » est porté par le bouton
-    // lui-même, le cadre plus épais de la carte ne fait que le souligner.
-    const ligne = creer("label", "choisir");
-    const bouton = creer("input");
-    bouton.type = "radio";
-    bouton.name = choix.groupe;
-    bouton.value = option.mode;
-    bouton.addEventListener("change", choix.surChoix);
-    ligne.append(bouton, creer("span", "", choix.libelle));
-    carte.append(ligne);
-  }
-  // Mises en garde propres à cette option (par exemple : vol direct non vérifié).
+  // Mises en garde, en entier (la ligne n'en garde que quelques mots).
   for (const remarque of option.remarques || []) {
     const bloc = creer("p", "remarque");
     bloc.append(creer("strong", "", "À savoir : "), remarque);
-    carte.append(bloc);
+    detail.append(bloc);
   }
   const aeroports = construireAeroports(option, villes);
-  if (aeroports) carte.append(aeroports);
-  carte.append(valeurs, sources);
-  return carte;
+  if (aeroports) detail.append(aeroports);
+
+  // Mesuré ou estimé, valeur par valeur.
+  detail.append(creer("p", "detail-titre", "Mesuré ou estimé ?"));
+  const natures = creer("dl", "natures");
+  for (const [nom, nature] of natureDesValeurs(option)) natures.append(creer("dt", "", nom), creer("dd", "", nature));
+  detail.append(natures);
+  if (reponse.facteurs && /ADEME/.test(option.source.co2 || "")) {
+    detail.append(creer("p", "precision", `Facteur d'émission ADEME récupéré le ${ecrireJour(reponse.facteurs.date)}.`));
+  }
+  const lien = creer("a", "", "Sources et méthode");
+  lien.href = "methode.html";
+  const sources = creer("p", "precision");
+  sources.append("Le nom de chaque source est sur la page ", lien, ".");
+  detail.append(sources);
+  return detail;
+}
+
+// --- Détail à la demande ---
+// Un seul détail ouvert à la fois. Sur grand écran, il s'affiche dans le panneau de droite
+// et le focus y va (son titre est annoncé) ; « Fermer le détail » ramène à la ligne.
+// Sur téléphone, il se déplie sous la ligne, juste après son bouton.
+const GRAND_ECRAN = window.matchMedia("(min-width: 64rem)"); // même seuil que style.css
+const panneau = {
+  titre: document.getElementById("titre-panneau"),
+  contenu: document.getElementById("panneau-contenu"),
+  fermer: document.getElementById("fermer-detail"),
+};
+const PANNEAU_VIDE = [...panneau.contenu.children];
+let detailOuvert = null; // { bouton, ligne, logement, titre, contenu() }
+
+function fermerDetail(rendreLeFocus) {
+  if (!detailOuvert) return;
+  const { bouton, ligne, logement } = detailOuvert;
+  detailOuvert = null;
+  bouton.setAttribute("aria-expanded", "false");
+  ligne.classList.remove("detaillee");
+  logement.hidden = true;
+  logement.replaceChildren();
+  panneau.titre.textContent = "Comprendre l'impact";
+  panneau.contenu.replaceChildren(...PANNEAU_VIDE);
+  panneau.fermer.hidden = true;
+  if (rendreLeFocus) bouton.focus();
+}
+
+function ouvrirDetail(entree, avecFocus) {
+  fermerDetail(false);
+  detailOuvert = entree;
+  entree.bouton.setAttribute("aria-expanded", "true");
+  entree.ligne.classList.add("detaillee");
+  if (GRAND_ECRAN.matches) {
+    entree.bouton.setAttribute("aria-controls", "panneau-detail");
+    panneau.titre.textContent = `Comprendre l'impact · ${entree.titre}`;
+    panneau.contenu.replaceChildren(entree.contenu());
+    panneau.fermer.hidden = false;
+    if (avecFocus) panneau.titre.focus();
+  } else {
+    entree.bouton.setAttribute("aria-controls", entree.logement.id);
+    entree.logement.replaceChildren(entree.contenu());
+    entree.logement.hidden = false;
+  }
+}
+
+panneau.fermer.addEventListener("click", () => fermerDetail(true));
+// La fenêtre passe d'une mise en page à l'autre : le détail ouvert change de place.
+GRAND_ECRAN.addEventListener("change", () => { if (detailOuvert) ouvrirDetail(detailOuvert, false); });
+
+// Fabrique la ligne d'une option.
+// « choix » n'est fourni que dans un voyage à plusieurs segments : il ajoute le bouton
+// radio qui sert à retenir ce mode pour le segment ({ groupe, libelle, surChoix }).
+// « rang » : numéro du segment, pour donner un identifiant unique au détail.
+function construireOption(option, badges, reponse, choix, villes, rang) {
+  const mode = MODES[option.mode];
+  const ligne = creer("li", "carte option");
+  ligne.dataset.mode = option.mode;
+  // Valeurs qui servent au tri des lignes (voir trierOptions).
+  ligne.dataset.co2 = option.co2_kg;
+  ligne.dataset.duree = option.duree_min;
+  ligne.dataset.prix = (option.prix_min + option.prix_max) / 2; // milieu de la fourchette
+
+  // Nom du mode, badges, précision courte, alertes.
+  const nom = creer("div", "option-nom");
+  const tete = creer("div", "option-tete");
+  tete.append(creer("h3", "", mode.nom));
+  if (badges.length) {
+    const liste = creer("ul", "badges");
+    badges.forEach((badge) => liste.append(creer("li", "badge", badge)));
+    tete.append(liste);
+  }
+  nom.append(tete, creer("p", "option-precision", precisionCourte(option)));
+  const alertes = alertesCourtes(option);
+  if (alertes.length) {
+    const bloc = creer("p", "alertes");
+    alertes.forEach((texte) => bloc.append(construireAlerte(texte)));
+    nom.append(bloc);
+  }
+
+  // Prix, durée, CO₂ : trois colonnes, les mêmes sur toutes les lignes. Le nom de chaque
+  // valeur est écrit pour les lecteurs d'écran (et affiché sur téléphone).
+  const valeurs = creer("dl", "option-valeurs");
+  const gratuit = option.prix_min === 0 && option.prix_max === 0;
+  const prix = [creer("span", "chiffre", ecrirePrix(option.prix_min, option.prix_max))];
+  // Une fourchette indicative n'est jamais présentée comme un prix ferme.
+  if (!gratuit) prix.push(creer("span", "precision", option.type_prix === "reel" ? "prix réel" : "indicatif"));
+  const duree = [creer("span", "chiffre", ecrireDuree(option.duree_min))];
+  if (estEstimee(option.source.duree)) duree.push(creer("span", "precision", "estimation"));
+  const co2 = creer("div", "co2");
+  // Sur la ligne, le chiffre seul en gras et l'unité dessous : « 92 kg » puis « CO₂e ».
+  // À 0 kg, la règle du site s'applique : « Aucune émission à l'usage », jamais « 0 kg ».
+  const texteCo2 = creer("div");
+  texteCo2.append(
+    creer("span", "chiffre", option.co2_kg === 0 ? "Aucune" : ecrireKg(option.co2_kg)),
+    creer("span", "precision", option.co2_kg === 0 ? "émission à l'usage" : "CO₂e"),
+    creer("span", "visuellement-cache", `, niveau ${option.niveau}, ${(option.reperes || {}).niveau_libelle || ""}`),
+  );
+  co2.append(construireLettre(option.niveau), texteCo2);
+  valeurs.append(
+    construireValeur("Prix", prix),
+    construireValeur("Durée", duree),
+    construireValeur("CO₂", [co2]),
+  );
+
+  // Bouton « Détail » et l'emplacement où il se déplie sur téléphone.
+  const trajet = villes ? `${villes.depart} → ${villes.arrivee}` : "";
+  const bouton = creer("button", "bouton-detail");
+  bouton.type = "button";
+  bouton.setAttribute("aria-expanded", "false");
+  bouton.append("Détail", creer("span", "visuellement-cache", ` de l'option ${mode.nom.toLowerCase()}${trajet ? `, ${trajet}` : ""}`));
+  const logement = creer("div", "detail-ligne");
+  logement.id = `detail-${rang}-${option.mode}`;
+  logement.hidden = true;
+  bouton.setAttribute("aria-controls", logement.id);
+  const entree = {
+    bouton, ligne, logement,
+    titre: reponse.segments.length > 1 ? `${mode.nom}, ${trajet}` : mode.nom,
+    contenu: () => construireDetail(option, reponse, villes),
+  };
+  bouton.addEventListener("click", () => (detailOuvert === entree ? fermerDetail(false) : ouvrirDetail(entree, true)));
+  ligne.detail = entree; // pour ouvrir un détail d'office (voir afficherResultats)
+
+  if (choix) {
+    // Bouton radio : un seul mode par segment. L'état « choisi » est porté par le bouton
+    // lui-même, le filet épais à gauche de la ligne ne fait que le souligner.
+    const etiquette = creer("label", "choisir");
+    const radio = creer("input");
+    radio.type = "radio";
+    radio.name = choix.groupe;
+    radio.value = option.mode;
+    radio.addEventListener("change", choix.surChoix);
+    etiquette.append(radio, creer("span", "", "Choisir"), creer("span", "visuellement-cache", ` ${choix.libelle}`));
+    ligne.append(etiquette);
+    ligne.classList.add("avec-choix");
+  }
+  ligne.append(construirePicto(option.mode), nom, valeurs, bouton, logement);
+  return ligne;
 }
 
 // Carte « Avion » : les aéroports possibles de chaque ville et leur distance à la ville, la
@@ -650,7 +804,8 @@ function construireAeroports(option, villes) {
 // Badges : seulement quand une option est strictement la meilleure sur un critère.
 // Exception pour le CO₂ : des options à égalité exacte (la marche et le vélo, à 0 kg)
 // portent toutes le badge, tant qu'il reste au moins une option qui émet davantage.
-// Pas de « moins cher » : les prix sont des fourchettes qui se chevauchent.
+// « Le moins cher » compare le milieu des fourchettes : deux fourchettes qui se chevauchent
+// ne disent pas vraiment laquelle est la moins chère (c'est écrit sur la page Méthode).
 function calculerBadges(options) {
   const badges = {};
   options.forEach((option) => { badges[option.mode] = []; });
@@ -663,6 +818,10 @@ function calculerBadges(options) {
   };
   meilleur("co2_kg", "Le moins émetteur", true);
   meilleur("duree_min", "Le plus rapide", false);
+  // Prix : on compare le milieu des fourchettes, comme le raccourci « le moins cher » du
+  // voyage (convention à valider). Deux modes gratuits portent tous deux le badge.
+  options.forEach((option) => { option.prix_milieu = (option.prix_min + option.prix_max) / 2; });
+  meilleur("prix_milieu", "Le moins cher", true);
   return badges;
 }
 
@@ -841,9 +1000,9 @@ function construireSegment(segment, rang, reponse) {
   const liste = creer("ul", "options");
   liste.append(...options.map((option) => construireOption(option, badges[option.mode], reponse, plusieurs ? {
     groupe: `segment-${rang}`,
-    libelle: `Choisir ${MODES[option.mode].article} pour ${trajet}`,
+    libelle: `${MODES[option.mode].article} pour ${trajet}`,
     surChoix: () => afficherTotal(reponse),
-  } : null, { depart: segment.depart.ville, arrivee: segment.arrivee.ville })));
+  } : null, { depart: segment.depart.ville, arrivee: segment.arrivee.ville }, rang)));
   bloc.append(liste);
 
   // Modes sans option : on le dit, avec la raison.
@@ -863,7 +1022,37 @@ function construireSegment(segment, rang, reponse) {
   return bloc;
 }
 
+// Après une recherche : le formulaire se replie, une barre d'une ligne rappelle le trajet.
+const barre = document.getElementById("barre-recherche");
+const boutonModifier = document.getElementById("modifier-recherche");
+
+function afficherBarre(reponse) {
+  const dernier = reponse.etapes.length - 1;
+  const cases = reponse.etapes.map((lieu, rang) => {
+    const role = rang === 0 ? "Départ" : rang === dernier ? "Arrivée" : `Étape${dernier > 2 ? ` ${rang}` : ""}`;
+    return [role, lieu.ville];
+  });
+  // Date courte, pour tenir sur une ligne : « mer. 16 déc. 2026 » (la date complète est sous le titre).
+  const dateCourte = new Date(`${reponse.date}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  cases.push(["Aller", dateCourte]);
+  document.getElementById("barre-lieux").replaceChildren(...cases.map(([nom, valeur]) => {
+    const bloc = creer("div");
+    bloc.append(creer("dt", "", nom), creer("dd", "", valeur));
+    return bloc;
+  }));
+  barre.hidden = false;
+  formulaire.hidden = true;
+  boutonModifier.setAttribute("aria-expanded", "false");
+}
+
+boutonModifier.addEventListener("click", () => {
+  formulaire.hidden = !formulaire.hidden;
+  boutonModifier.setAttribute("aria-expanded", String(!formulaire.hidden));
+  if (!formulaire.hidden) champs.depart.focus();
+});
+
 function afficherResultats(reponse) {
+  fermerDetail(false);
   enregistrerModes(reponse.modes);
   const villes = reponse.etapes.map((lieu) => lieu.ville).join(" → ");
   const nombreDeSegments = reponse.segments.length;
@@ -889,6 +1078,10 @@ function afficherResultats(reponse) {
   trierOptions(); // applique le critère de tri déjà choisi, s'il y en a un
   afficherVoyage(reponse);
   afficherEchelle(reponse);
+  afficherBarre(reponse);
+  // Grand écran : le panneau de droite montre d'emblée le détail de la première option.
+  const premiere = document.querySelector("#segments .option");
+  if (premiere && GRAND_ECRAN.matches) ouvrirDetail(premiere.detail, false);
   carteDuVoyage.preparer(reponse); // carte.js : liste des segments, puis la carte si elle est dépliée
 
   document.getElementById("avertissements").replaceChildren(

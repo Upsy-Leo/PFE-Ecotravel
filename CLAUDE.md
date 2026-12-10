@@ -23,7 +23,7 @@ Comparateur web qui aide un voyageur à arbitrer entre **prix, durée et emprein
 - **Valeurs nulles** : un prix de 0 à 0 s'affiche « Gratuit », 0 kg s'affiche « Aucune émission à l'usage », sans fourchette ; le libellé du niveau A devient alors « aucune émission à l'usage » (`libelle_sans_emission` dans `niveaux_co2.json`), y compris pour le total d'un voyage ; la phrase de comparaison d'une option à 0 kg est « N'émet pas de CO₂ à l'usage. » et les autres options se comparent entre elles. C'est le cas de la marche et du vélo. Une valeur entre 0 et 0,05 kg s'écrit « moins de 0,1 kg », jamais « 0 kg ».
 - **Marche et vélo : faits (chantier 3b, 9 décembre 2026)**, voir « Marche et vélo » plus bas. Bateau : abandonné. Filtres, pondération des critères : plus tard.
 - **Aucune dépendance** : bibliothèque standard de Python uniquement, y compris pour le serveur web (`http.server`). `pytest` sert seulement à lancer les tests.
-- **Interface d'après la direction artistique** du dossier `DA/` : une carte par mode, police Manrope hébergée sur le site. Le nom du site est encore « [NOM] ». Le mode `bus` s'affiche « Car ».
+- **Interface d'après la direction artistique** du dossier `DA/` : une ligne par option depuis le chantier 4 (maquette `DA/maquette_resultats_bureau.png`), police Manrope hébergée sur le site. Le nom du site est encore « [NOM] ». Le mode `bus` s'affiche « Car ».
 
 ## Format commun d'une option
 
@@ -76,7 +76,7 @@ Voyage en plusieurs segments (étape 12, `backend/voyage.py`) :
 - Phrase de comparaison : chaque option est comparée à la plus émettrice du trajet, la plus émettrice à la moins émettrice. « N fois moins » à partir du double, un pourcentage en dessous, « à peu près autant » sous 5 % d'écart.
 - **Budget carbone annuel : toujours à fournir par l'équipe.** Le paramètre est prêt dans `backend/donnees/budget_carbone.json` (`valeur_kg_par_an` et `source`). Tant que l'un des deux manque, le site n'affiche pas ce repère. Ne pas inventer la valeur : la maquette de la DA suppose 2 000 kg, sans source.
 - Les facteurs d'émission doivent venir de la Base Empreinte ADEME et être **validés par l'équipe** avant d'être considérés comme définitifs. Ne pas inventer de facteur : mettre une valeur marquée « à valider » et le signaler.
-- État réel des facteurs (`backend/donnees/facteurs_emission.json`) : récupérés sur l'API Impact CO2 par `scripts/actualiser_facteurs.py`, qui réécrit le fichier avec la date de récupération (dernière : 24 novembre 2026). **Le site lit toujours ce fichier, jamais l'API.** La date s'affiche sur chaque carte et dans « Méthode et limites ». **Tous encore « à valider »** : récupéré ne veut pas dire validé par l'équipe.
+- État réel des facteurs (`backend/donnees/facteurs_emission.json`) : récupérés sur l'API Impact CO2 par `scripts/actualiser_facteurs.py`, qui réécrit le fichier avec la date de récupération (dernière : 24 novembre 2026). **Le site lit toujours ce fichier, jamais l'API.** La date s'affiche dans le détail de chaque option et dans « Méthode et limites ». **Tous encore « à valider »** : récupéré ne veut pas dire validé par l'équipe.
 - Trains distingués par l'API (g/passager·km, relevé du 24 novembre 2026) : TGV 2,3 ; Intercités 5,8 ; RER ou Transilien 6,6 ; TER 22,9. Le site n'utilise que le TGV.
 - Options ADEME actives, les mêmes pour tous les modes (`methode.json`, `options_ademe`) : **construction des véhicules non comptée** ; **traînées de condensation de l'avion comptées** ; une personne par voiture ; TGV pour le train.
 - **À trancher en équipe : les traînées.** Le facteur ADEME de l'avion = carburant + traînées (224,2 g/km sur un vol court, dont 101 g de traînées, soit 45 %). C'est le réglage par défaut d'Impact CO2 et celui du code depuis le début, alors que le portfolio annonçait les exclure. Passer `trainees_de_condensation` à `false` les retire (Paris–Bangkok : 1 677 kg → 921 kg) ; il faut alors recalculer `trajets_reference.json`.
@@ -147,7 +147,7 @@ Ce qui reste une estimation même quand toutes les sources répondent : tous les
 
 ## Règles de fiabilité
 
-1. Chaque valeur porte sa provenance, et le site l'affiche.
+1. Chaque valeur porte sa provenance, et le site l'affiche (depuis le chantier 4a : « mesuré » ou « estimé » dans le détail de l'option, nom des sources sur la page Méthode).
 2. Les prix indicatifs sont toujours des fourchettes.
 3. Repli à trois niveaux : source en direct → cache de la même requête → estimation par barème. Le site ne plante pas : il dégrade la précision et le dit.
 4. Une page « Méthode et limites » détaille sources, formules et exclusions (traînées de condensation, hébergement).
@@ -257,6 +257,33 @@ Faiblesses connues :
 - aucun test automatique de `carte.js` (comme le reste du JavaScript) ; vérifié seulement dans Edge, pas sur un vrai téléphone ni au toucher ;
 - les trajets de référence ne contrôlent pas les tracés ; deux trajets seulement ont servi à vérifier que Transitous suit la voie.
 
+## Refonte de la page de résultats (chantier 4)
+
+Cible : `DA/maquette_resultats_bureau.png`. **Seul le front change.** Principe : moins d'informations sur la page, les plus importantes d'abord ; le reste à la demande, jamais supprimé. Trois sous-étapes : 4a recherche et lignes d'options (**faite le 10 décembre 2026**), 4b carte, tri et bas de page (**pas commencée**), 4c vérifications (**pas commencée**).
+
+À ne pas reproduire de la maquette (décision de l'utilisateur) : le champ « Voyageurs », le sélecteur « FR · € », le tri « Meilleur équilibre », la part du budget carbone tant que sa valeur manque, les horaires précis de vol, le lien « À propos ». Le nom du site reste « [NOM] ».
+
+4a, ce qui est fait (`app.js`, `index.html`, `style.css`) :
+
+- **Barre de recherche compacte** : après une recherche réussie, le formulaire est masqué et une barre d'une ligne rappelle départ, étapes, arrivée et date ; le bouton « Modifier » (`aria-expanded`) rouvre le formulaire et y place le focus. Avant la recherche, et en cas d'erreur ou de question entre homonymes, le formulaire reste complet.
+- **Une ligne par option** (`construireOption`) : pictogramme, nom du mode, badges, précision courte (`precisionCourte` : gares et correspondances pour le train et le car, paire de calcul pour l'avion, jours d'étape pour la marche et le vélo, sinon distance et note du mode), alertes, puis prix, durée et CO₂ dans trois colonnes de largeur fixe, donc alignées. Sur téléphone, les trois valeurs passent sous le nom, avec leur intitulé.
+- **Prix** : toujours la fourchette (« 16 à 115 € ») avec « indicatif » dessous ; « Gratuit » pour 0 à 0.
+- **CO₂ sur la ligne** : lettre, kg, « CO₂e » dessous ; à 0 kg, « Aucune / émission à l'usage ».
+- **Badge « Le moins cher »** ajouté (milieu des fourchettes, égalité admise comme pour le CO₂ : marche et vélo le portent tous deux). Convention à valider.
+- **Alertes courtes** (`ALERTES` dans `app.js`) : le serveur n'envoie que des phrases ; le front reconnaît les plus importantes à leur début et les résume (« Précision dégradée », « Horaires pas encore publiés », « Horaires non trouvés », « Probablement avec escale », « Vol à vérifier », « Comprend un ferry »). **Une nouvelle remarque du serveur qui n'est pas dans cette liste n'apparaît que dans le détail** : penser à compléter la liste.
+- **Détail à la demande** : bouton « Détail » par ligne (`aria-expanded`, `aria-controls`), un seul détail ouvert à la fois. À partir de 64 rem de large, il s'affiche dans le panneau de droite « Comprendre l'impact » (le focus va sur son titre ; « Fermer le détail » le rend à la ligne ; la première option y est ouverte d'office au chargement, sans déplacer le focus). En dessous, il se déplie sous la ligne. Contenu : CO₂ en grand, échelle A–E, phrase de comparaison, classement, fourchette, budget (si fourni), valeur indicative de l'avion, durée et trajet retenu, remarques complètes, aéroports possibles et lien Google Flights, « mesuré ou estimé » pour chaque valeur, date du facteur.
+- **Sources** : plus de nom de source sous chaque valeur ni de bloc « Sources des valeurs ». Un lien « Sources et méthode » sous le titre, un autre dans le détail. **Conséquence pour la règle de fiabilité n° 1** : la page de résultats ne nomme plus la source de chaque valeur, elle dit seulement « mesuré » ou « estimé » (`natureDesValeurs`, déduit du texte des sources) ; les noms sont sur la page Méthode. Les textes complets restent dans la réponse de `/comparer`.
+- **Plusieurs segments** : un bloc par segment avec ses lignes et un bouton radio « Choisir » par ligne (mode choisi : filet épais à gauche), puis le total du voyage et les trois raccourcis, désormais **après** les segments.
+
+Vérifié le 10 décembre 2026 dans Edge piloté par programme, à 1 280 et 320 px : aucune erreur ni violation de la politique de sécurité, pas de défilement horizontal, barre et détail au clavier. **Pas encore refait** : audit axe, parcours complet, captures avant/après (4c).
+
+Faiblesses connues de la 4a :
+
+- la carte du voyage est encore en grand au-dessus des options (4b) : sur 1 280 × 800, les options ne tiennent pas encore sans défiler ;
+- dans un voyage à étapes, la colonne du nom est étroite sur grand écran : la précision courte passe sur quatre ou cinq lignes ;
+- « mesuré » pour la durée du train veut dire « tirée des horaires », pas chronométrée ;
+- les noms de gares sont ceux de la source, parfois en capitales.
+
 ## Marche et vélo (chantier 3b, décisions du 9 décembre 2026)
 
 Pour des voyageurs au long cours : randonnée, voyage à vélo sur plusieurs jours. Réglages dans `backend/donnees/disponibilites.json` (`marche_et_velo`), **tous « à valider »**. Fonction : `ors.option_marche_ou_velo`.
@@ -277,7 +304,7 @@ Faiblesses connues :
 - le dénivelé : la documentation d'OpenRouteService n'a pas été lue sur ce point, on ne sait pas si ses durées à vélo en tiennent compte ;
 - Paris–Barcelone à vélo ressort à 1 310 km (détour de 1,58), bien plus que la route : l'itinéraire n'a pas été examiné ;
 - la durée totale d'un voyage additionne des heures d'effort et des heures de train : elle ne dit pas combien de jours dure le voyage ;
-- gratuits et à 0 kg, ces deux modes prennent « le moins émetteur » et « le moins cher » partout où ils existent, et portent tous deux le badge « Le moins émetteur » (égalité exacte à 0 kg ; les autres badges restent réservés à une option strictement meilleure) quand ils sont à égalité ;
+- gratuits et à 0 kg, ces deux modes prennent « le moins émetteur » et « le moins cher » partout où ils existent, et portent tous deux les badges « Le moins émetteur » et « Le moins cher » (égalité exacte ; « Le plus rapide » reste réservé à une option strictement meilleure) quand ils sont à égalité ;
 - un petit ferry (moins de 10 %) reste compté dans le temps d'effort, sans CO₂ ni prix ;
 - la limite par minute est un compteur en mémoire : il repart de zéro au redémarrage et ne voit pas les autres serveurs ;
 - la voiture, elle, garde son défaut de ferry (aucun contrôle de la part de ferry).
